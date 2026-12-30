@@ -48,9 +48,9 @@
 Fait :
 - **Fiches** : tout ce qui est local s'affiche d'abord (`texteLocal`, `local` dans app.js). Textes Wikipédia dans `donnees/textes/` (128 lots par espèce, 32 lots g* par genre ou famille). Environ 8 900 espèces ont leur propre texte, 15 900 celui de leur genre ou famille, affiché comme tel. Outils : `wiki.py`, `textes2.py`, `nettoie_textes.py`.
 - **Sous l'eau** : poissons, coraux, algues retirés. `MER=True` dans `outils/emballer.py` pour les remettre.
-- **Décor des saisons** : `app/saison.js`, images dans `deco/`, auteurs dans `deco/credits.json`. Mouvement lent, rien ne clignote (utilisateur sensible à la lumière).
+- **Décor des saisons** : `app/saison.js`, images retirées le 31/12 (jugées kitsch). Mouvement lent, rien ne clignote.
 - **Lieux** : `app/lieux.js` (position, carte IGN, lieux gardés). « Je l'ai vu / entendu » dans chaque fiche. Carte IGN non testable depuis l'atelier (réseau fermé), OpenStreetMap prend le relais si elle échoue.
-- **Jeux** : `app/jeux.js`, données par `outils/jeux.py`.
+- **Jeux** : remplacés le 31/12 par `app/apprendre.js`.
 - **Bilan du jour et contacts** : `app/bilan.js`.
 - **Reconnaissance photo** : BioCLIP 2 dans le téléphone, testée de bout en bout dans un navigateur, environ 3 s par vue sur un seul fil.
 
@@ -66,3 +66,18 @@ Textes filtrés par `outils/filtre_textes.py` : pas de légendes, pas de cuisine
 Portée : **Pyrénées-Atlantiques seulement** pour commencer, toute la France ensuite si le résultat plaît. **Pas d'abeilles.** Plus de découpages ni de flocons. Quatre maquettes d'accueil envoyées (`outils/maquettes/`) : un vrai paysage d'iNaturalist par saison, une seule police (Instrument Sans), lumière restante, balade préférée, actualité, leçon du jour, analyse photo et son.
 Ordre : 1. son des jeux, SOS à deux gestes, tri des photos, accueil et décor. 2. Explorer par groupes simples, Apprendre par chapitres, jeux par groupe avec explication de l'erreur. 3. carte public/privé, Ahetze, actualités, espèces protégées. 4. analyse des sons, ciel.
 Wikimedia Commons limite fortement nos demandes : ne pas insister.
+
+## 31 décembre 2026, nuit : refonte complète (validée sur maquette)
+Règles ajoutées : pas de chevaux ni d'animaux domestiques, nulle part. Photo d'accueil : toujours un paysage (forêt, montagne, lac, mer), différent chaque jour. Pour l'instant seulement les Pyrénées-Atlantiques ; la France sert à la reconnaissance. 12 photos au plus par espèce. Rien sur la vie des abeilles.
+- **Style** : `app/style.css`, une palette par saison (hiver vert sapin), version nuit de chacune, police Instrument Sans dans `police/`.
+- **Accueil** : `app/accueil.js`. Paysages : liste choisie à l'œil dans `outils/paysages-choix.json` (id photo, saisons, cadrage), fabriqués par `outils/paysages.py`, données `donnees/paysages.json`. Tri préparé par CLIP (atelier `travail/clip`, planches `pl.py`).
+- **SOS** : `app/sos.js`, appui long puis confirmation. Bouton en haut de chaque page.
+- **Explorer** : `donnees/groupes.json` (outils/groupes.py), route `#/section/<cle>`.
+- **Apprendre** : `app/apprendre.js`, contenu dans `outils/lecons.py` (17 chapitres, 123 espèces, confusions), révisions à 1, 3, 7, 16, 35, 90 jours.
+- **Sons** : `app/audio.js` charge le fichier entier avant de lire (la lecture par morceaux coupait au bout d'une seconde).
+- **Analyse** : `app/resultat.js` (un résultat à la fois), `app/oreille.js` + `app/ia-son.js` (BirdNET v2.4, 32 Mo, modèle gardé sous `/modele-son`). 214 essais : 72 % juste du premier coup, 83 % dans les trois premiers.
+- **Espèces protégées** : `outils/proteges.py`, listes officielles lues le 31/12/2026, `app/proteges.js`. Nouvelle liste régionale de flore en préparation (CSRPN, mars 2026) : à refaire quand l'arrêté paraît.
+- **Carte de terrain** : `app/terrain.js`. Couches IGN FORETS.PUBLIQUES, CADASTRALPARCELS.PARCELLAIRE_EXPRESS, PROTECTEDAREAS.PRSF (noms vérifiés dans la configuration officielle de l'IGN, affichage non testable depuis l'atelier).
+- **Actualités** : `donnees/actualites.json`, relues à la main ; champ `fin` pour les retirer toutes seules.
+- **Photos** : 4 700 portraits vus un par un, 689 écartés, 640 remplacés. Pour les vertébrés, une galerie n'apparaît que si la fiche est dans `liste.json` : iNaturalist montre des rapaces avec leur proie.
+Reste : plus de paysages (surtout hiver et printemps), galeries des vertébrés restants, robot d'actualités gratuit, premiers secours, planètes et constellations.

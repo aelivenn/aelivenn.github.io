@@ -5,25 +5,25 @@
 <title>Aëlivenn</title>
 <meta name="description" content="Carnet d'explorateur pour reconnaître, comprendre et protéger le vivant.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14211b">
+<meta name="theme-color" content="#17352b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="app/icone-192.png">
 <link rel="apple-touch-icon" href="app/icone-192.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="preload" href="police/texte.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body>
 <main id="vue" tabindex="-1"><p class="attente">Ouverture du carnet…</p></main>
+<div id="haut"><a class="marque" href="#/">Aëlivenn</a><button class="sos" data-sos aria-label="SOS, garder appuyé"><b>SOS</b></button><a class="menu" href="#/plus" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></a></div>
 <nav id="barre" aria-label="Navigation">
-  <a href="#/" data-o="accueil"><svg viewBox="0 0 24 24"><path d="M3 18c4-1 6-7 9-7s5 6 9 7M12 11V5m0 0c2 0 3-1 4-2-2-.5-3.5 0-4 2Z"/></svg>Ici</a>
-  <a href="#/explorer" data-o="explorer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Explorer</a>
+  <a href="#/" data-o="accueil"><svg viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5h-5.5V14h-5v5.5H4Z"/></svg>Accueil</a>
+  <a href="#/explorer" data-o="explorer"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.4 15.4 4.6 4.6"/></svg>Explorer</a>
   <div class="direct" role="group" aria-label="Priorité au direct">
     <button id="d-photo" aria-label="Prendre une photo maintenant"><svg viewBox="0 0 24 24"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20V19H4Z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button id="d-son" aria-label="Enregistrer un son maintenant"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
   </div>
-  <a href="#/carnet" data-o="carnet"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17H6zM9 3.5v17M12 8h3.5M12 11.5h3.5"/></svg>Carnet</a>
-  <a href="#/plus" data-o="plus"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><circle cx="16.8" cy="16.8" r="3.3"/></svg>Plus</a>
+  <a href="#/apprendre" data-o="apprendre"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.8 4 5.3v13c3-.5 6-.3 8 1.2 2-1.5 5-1.7 8-1.2v-13c-3-.5-6-.3-8 1.2Zm0 0v13"/></svg>Apprendre</a>
+  <a href="#/carnet" data-o="carnet"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 4v16M12 8.5h3.2"/></svg>Carnet</a>
 </nav>
 <input id="f-photo" type="file" accept="image/*" capture="environment" hidden>
 <div id="feuille" hidden></div>

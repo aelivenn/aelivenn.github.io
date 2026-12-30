@@ -1,16 +1,10 @@
-// Le décor suit la saison. Rien ne clignote : quelques feuilles, pétales ou flocons passent lentement derrière la page.
-export const SAISONS = {
-  hiver: { nom: 'Hiver', titre: 'L’hiver, on lit la neige et la boue', mot: 'Les arbres nus laissent voir les oiseaux. C’est la meilleure saison pour les empreintes.' },
-  printemps: { nom: 'Printemps', titre: 'Le printemps, tout se réveille', mot: 'Les chants reprennent, les nids se cachent. Garde tes distances et reste sur les sentiers.' },
-  ete: { nom: 'Été', titre: 'L’été, la prairie bourdonne', mot: 'Coquelicots, papillons, libellules. Sors tôt le matin ou à la fraîche.' },
-  automne: { nom: 'Automne', titre: 'L’automne, la forêt change de peau', mot: 'Érables en feu, champignons, brame et grands passages dans les cols.' } };
-export const saisonDe = d => { const j = d.getMonth() * 100 + d.getDate(); return j < 220 || j >= 1121 ? 'hiver' : j < 521 ? 'printemps' : j < 822 ? 'ete' : 'automne'; }; // mois de 0 à 11 : 20 mars, 21 juin, 22 septembre, 21 décembre
-const flocon = (n, c) => { let s = ''; for (let i = 0; i < 6; i++) s += `<g transform="rotate(${i * 60})"><path d="M0 0V-44${[14, 24, 33].map((y, k) => { const l = [n % 2 ? 7 : 12, 11, 7][k]; return `M0 ${-y}l${-l} ${-l * .8}M0 ${-y}l${l} ${-l * .8}`; }).join('')}"/>${n === 2 ? '<circle cy="-46" r="2.5"/>' : ''}</g>`; return `<svg viewBox="-52 -52 104 104" style="stroke:${c};stroke-width:3.2;width:100%;height:100%">${s}</svg>`; };
-const N = { automne: 4, printemps: 2, ete: 2 }; let pose;
-export function saison(REG) {
-  const s = SAISONS[REG.saison] ? REG.saison : saisonDe(new Date()), R = document.documentElement; if (pose === s) return s; pose = s; R.dataset.saison = s;
-  const u = n => `url("${new URL(`deco/${s}-${n}.webp`, document.baseURI)}")`; R.style.setProperty('--coin', u('coin')); R.style.setProperty('--sol', u('sol'));
-  let v = document.querySelector('#vent'); if (!v) { v = document.createElement('div'); v.id = 'vent'; v.setAttribute('aria-hidden', 'true'); document.body.prepend(v); const p = document.createElement('div'); p.id = 'sol'; p.setAttribute('aria-hidden', 'true'); document.querySelector('#vue').after(p); }
-  v.innerHTML = Array.from({ length: 7 }, (_, i) => { const t = s === 'hiver' ? 16 + i * 5 % 17 : 24 + i * 7 % 22, d = 30 + i * 7 % 24; return `<span style="left:${(i * 37 + 9) % 94}%;width:${t}px;height:${t}px;animation-duration:${d}s;animation-delay:-${i * 11 % d}s;--dx:${(i % 2 ? -1 : 1) * (30 + i * 9)}px;--r:${s === 'hiver' ? 90 : (i % 2 ? -1 : 1) * 260}deg">${s === 'hiver' ? flocon(i % 3, 'var(--flocon)') : `<img src="deco/${s}-${i % N[s]}.webp" alt="" width="${t}" height="${t}">`}</span>`; }).join('');
-  return s;
+// Les couleurs suivent la saison. Aucun clignotement. L'hiver, un renard traverse la page : ses empreintes apparaissent une par une.
+export const SAISONS = { hiver: { nom: 'Hiver', mois: [12, 1, 2] }, printemps: { nom: 'Printemps', mois: [3, 4, 5] }, ete: { nom: 'Été', mois: [6, 7, 8] }, automne: { nom: 'Automne', mois: [9, 10, 11] } };
+export const saisonDe = d => { const j = d.getMonth() * 100 + d.getDate(); return j < 220 || j >= 1121 ? 'hiver' : j < 521 ? 'printemps' : j < 822 ? 'ete' : 'automne'; }; // 20 mars, 21 juin, 22 septembre, 21 décembre
+export function saison(REG) { const s = SAISONS[REG.saison] ? REG.saison : saisonDe(new Date()); document.documentElement.dataset.saison = s; return s; }
+const PATTE = '<path d="M0 1.3c1 0 2.300 1.900 2.500 3.200.2 1.100-.9 1.300-1.600.9-.5-.3-.6-.4-.9-.4s-.4.1-.9.4c-.7.4-1.800.2-1.600-.9.2-1.300 1.500-3.200 2.500-3.200Z"/><ellipse cx="-2.900" cy=".1" rx=".95" ry="1.750" transform="rotate(-10 -2.900 .1)"/><ellipse cx="2.900" cy=".1" rx=".95" ry="1.750" transform="rotate(10 2.900 .1)"/><ellipse cx="-1.200" cy="-3.300" rx=".95" ry="1.900" transform="rotate(4 -1.200 -3.300)"/><ellipse cx="1.200" cy="-3.300" rx=".95" ry="1.900" transform="rotate(-4 1.200 -3.300)"/>';
+export function empreintes(calme) {
+  const n = 15; let o = ''; const P = t => [408 - 420 * t + 26 * Math.sin(t * 5.4), 14 + 120 * t + 28 * Math.sin(t * 6.2 + .6)];
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = P(t), [u, v] = P(t + .01), a = Math.atan2(v - y, u - x) + Math.PI / 2, c = i % 2 ? 1.6 : -1.6, f = `translate(${(x + c * Math.cos(a)).toFixed(1)} ${(y + c * Math.sin(a)).toFixed(1)}) rotate(${(a * 57.3).toFixed(0)}) scale(1.32)`; o += `<g class="pat" style="animation-delay:${(i * .9).toFixed(1)}s"><g transform="translate(.7 1)"><g transform="${f}" class="creux">${PATTE}</g></g><g transform="${f}" class="pas-n">${PATTE}</g></g>`; }
+  return `<svg class="piste${calme ? ' fixe' : ''}" viewBox="0 0 412 170" aria-hidden="true">${o}</svg>`;
 }

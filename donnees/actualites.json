@@ -1,0 +1,76 @@
+[
+{
+"t": "Comptage des oiseaux des jardins : une heure les 30 ou 31 janvier 2027",
+"s": "LPO et Muséum national d'Histoire naturelle",
+"x": "Installe-toi une heure dans un jardin, sur un balcon ou dans un parc, et note chaque espèce posée. Le résultat s'envoie sur oiseauxdesjardins.fr.",
+"g": "Participer",
+"z": "Toute la France, Pays basque compris",
+"d": null,
+"u": "https://www.oiseauxdesjardins.fr/",
+"fin": "2027-02-01"
+},
+{
+"t": "Ours : 258 indices relevés en octobre et novembre",
+"s": "OFB, réseau Ours brun",
+"x": "De Borce, en vallée d'Aspe, jusqu'à Mérens-les-Vals en Ariège. Poils, crottes, empreintes : le réseau demande qu'on lui signale chaque indice.",
+"g": "Recherche de traces",
+"z": "Vallées d'Aspe et d'Ossau (64)",
+"d": "2026-12-15",
+"u": "https://ofb.gouv.fr/doc/echo-des-tanieres-octobre-novembre-2026"
+},
+{
+"t": "Le grand tétras est protégé dans toute la France",
+"s": "Arrêté du 3 septembre 2026",
+"x": "Il rejoint la liste des oiseaux protégés, trois semaines après le lagopède alpin. Les deux vivent dans les Pyrénées. L'hiver, reste sur les pistes : un oiseau dérangé brûle ses réserves.",
+"g": "Protection",
+"z": "Montagnes de France, Pyrénées comprises",
+"d": "2026-09-03",
+"u": "https://aida.ineris.fr/node/46420"
+},
+{
+"t": "Oiseaux d'eau : le grand comptage de la mi-janvier",
+"s": "Wetlands International et LPO",
+"x": "Chaque année à la mi-janvier, des bénévoles comptent les oiseaux d'eau dans 180 pays. En Nouvelle-Aquitaine, la LPO organise les équipes et accueille les débutants.",
+"g": "Participer",
+"z": "Nouvelle-Aquitaine",
+"d": null,
+"u": "https://www.faune-aquitaine.org/",
+"fin": "2027-01-20"
+},
+{
+"t": "Vison d'Europe : la liste des experts du 64 a été mise à jour",
+"s": "Préfecture et GRIFS",
+"x": "Il ressemble au vison d'Amérique et au putois. Si tu vois un vison près d'un cours d'eau, prends une photo de la face et signale-la. Le vison d'Europe a du blanc sur les deux lèvres ; celui d'Amérique, le plus souvent, seulement en bas.",
+"g": "Espèce recherchée",
+"z": "Nive, Nivelle et leurs affluents (64)",
+"d": "2026-04-20",
+"u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_ap_referents_64.pdf"
+},
+{
+"t": "Au moins 108 ours dans les Pyrénées en 2025",
+"s": "OFB, rapport Ours infos 2025",
+"x": "6 portées et 8 oursons détectés, sur un territoire de 7 000 km². 801 échantillons de poils et de crottes ont été envoyés à l'analyse génétique.",
+"g": "Recherche",
+"z": "Pyrénées",
+"d": "2026-03-26",
+"u": "https://ofb.gouv.fr/doc/ours-infos-2025-rapport-annuel"
+},
+{
+"t": "Gentiane jaune : un inventaire ouvert aux randonneurs",
+"s": "Stratégie pyrénéenne pour la biodiversité",
+"x": "Le but est de cartographier la gentiane jaune et la gentiane de Burser dans toutes les Pyrénées. On signale ses rencontres sur le site du projet, qui dit aussi si la saison est ouverte.",
+"g": "Inventaire participatif",
+"z": "Pyrénées",
+"d": null,
+"u": "https://www.gentianejaune.fr/"
+},
+{
+"t": "Zones naturelles remarquables : la carte du Pays basque actualisée",
+"s": "Conseil scientifique du patrimoine naturel, DREAL",
+"x": "Un avis rendu le 3 février 2026 met à jour des ZNIEFF, les zones inventoriées pour leur faune et leur flore, au Pays basque, en Gironde et en Dordogne.",
+"g": "Cartographie",
+"z": "Pays basque",
+"d": "2026-02-03",
+"u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_04_znieff_aquitaine.pdf"
+}
+]

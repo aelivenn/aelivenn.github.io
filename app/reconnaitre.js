@@ -1,13 +1,14 @@
 // Reconnaître une photo : cadrage à la main, modèle dans le téléphone, puis comparaison côte à côte.
 // Fiabilité mesurée le 30/12/2026 sur 655 photos récentes de France prises au hasard (voir JOURNAL.md).
 const PHOTOS = { Aves: 'de profil, avec la tête et l’aile bien visibles', Mammalia: 'de profil, avec la tête et la queue', Reptilia: 'de la tête vue de côté et du dos, sans t’approcher', Amphibia: 'du dos, puis de la tête de côté', Insecta: 'du dessus, bien nette, puis de côté', Arachnida: 'du dessus, avec le dessin de l’abdomen', Mollusca: 'de la coquille de face, puis de l’ouverture', Animalia: 'd’ensemble, puis d’un détail de près', Plantae: 'de la fleur de face, puis d’une feuille entière', Fungi: 'du dessous du chapeau, puis du pied entier', Protozoa: 'de très près' };
-let w; const attente = [];
+import { resultats } from './resultat.js';
+let w;
 function demande(msg, suivi) { w ||= new Worker(new URL('./ia.js', import.meta.url), { type: 'module' }); return new Promise((ok, ko) => { w.onmessage = ({ data }) => { if ('p' in data) return suivi?.(data.p); data.erreur ? ko(new Error(data.erreur)) : ok(data); }; w.onerror = e => ko(new Error(e.message || 'le moteur ne démarre pas')); w.postMessage(msg); }); }
 export const modelePret = async () => 'caches' in self && !!await (await caches.open('ia')).match('/modele');
 export async function installe(suivi) { navigator.storage?.persist?.(); return demande({}, suivi); }
 
 export async function reconnaitre(o, z, X) {
-  const { C, parId, img, nom, esc, maj, MOIS, choisir, garde } = X;
+  const { C, parId, nom, esc, maj, MOIS, choisir, garde } = X;
   if (!await modelePret()) {
     z.innerHTML = `<h2>Une première fois</h2><p>Je dois télécharger l'outil qui reconnaît les photos : 307 Mo, une seule fois. Ensuite il marche sans réseau, et tes photos ne quittent pas ton téléphone. Fais-le plutôt en Wi-Fi.</p><div class="rang"><button class="btn p" id="ia-dl">Télécharger</button><button class="btn" id="ia-non">Comparer à la main</button></div><div id="ia-av"></div>`;
     z.querySelector('#ia-non').onclick = () => guide(o, z, X);
@@ -39,14 +40,14 @@ export async function reconnaitre(o, z, X) {
   };
   function montre(l, r) {
     const [p, e] = l[0], g = C.g[e[3]], ge = e[1].split(' ')[0], pg = l.filter(x => x[1][1].startsWith(ge + ' ')).reduce((a, x) => a + x[0], 0), fa = e[4].at(-1), pf = l.filter(x => x[1][4].includes(fa)).reduce((a, x) => a + x[0], 0), pc = q => q < .01 ? 'moins de 1 %' : Math.min(99, Math.round(q * 100)) + ' %';
-    const cinq = l.slice(0, 5).filter((x, i) => i < 3 || x[0] > .01); garde(cinq.map(x => ({ i: x[1][0], l: x[1][1], f: x[1][2], p: +x[0].toFixed(3) })));
+    const m = new Date(o.quand).getMonth(), bons = l.filter((x, i) => i < 3 || x[0] > .01).slice(0, 8); garde(bons.slice(0, 5).map(x => ({ i: x[1][0], l: x[1][1], f: x[1][2], p: +x[0].toFixed(3) })));
     const titre = p >= .9 ? 'Très probable' : p >= .5 ? 'Probable, à vérifier' : 'Je ne suis pas sûr';
     const aide = p >= .9 ? '' : pg > .8 && pg > p + .1 ? `<p>Je suis plus sûr du genre <i>${esc(ge)}</i> (${pc(pg)}) que de l'espèce.</p>` : pf > .8 && C.a[fa] ? `<p>Je suis plus sûr de la famille, ${esc(maj(C.a[fa][2] || C.a[fa][1]))} (${pc(pf)}), que de l'espèce.</p>` : '';
-    rep.innerHTML = `<section style="margin-top:22px"><h2>${titre}</h2>${aide}${p < .9 ? `<p>Pour m'aider, prends une autre photo ${PHOTOS[g]}.</p>` : ''}<p>Compare avec ta photo avant de choisir.</p><div class="prop">${cinq.map(([q, r]) => `<article>${img(r)}<div><b style="font-size:20px">${esc(nom(r))}</b><br><span class="latin">${esc(r[1])}</span><div class="barre2" style="--p:${q * 100}%;margin:10px 0 4px"></div><span class="petit">${pc(q)}${r[7] ? r[7] >> new Date(o.quand).getMonth() & 1 ? `, déjà vu dans les Pyrénées-Atlantiques en ${MOIS[new Date(o.quand).getMonth()]}` : ', déjà vu dans les Pyrénées-Atlantiques' : ''}</span><div class="rang"><button class="btn p" data-s="${r[0]}">C'est ça</button><a class="btn" href="#/e/${r[0]}">Fiche</a></div></div></article>`).join('')}</div>${g === 'Fungi' || l.slice(0, 5).some(x => C.g[x[1][3]] === 'Fungi') ? '<p><b>Ne mange jamais un champignon sur la foi de cette appli.</b> Montre-le à un pharmacien ou à une société mycologique.</p>' : ''}<button class="btn l" id="main" style="margin-top:14px">Aucun des cinq : comparer à la main</button><p class="src">BioCLIP 2, Imageomics Institute, licence MIT. Il compare avec ${n0(r.ids.filter(i => parId.has(i)).length)} espèces vues en France. Le pourcentage tient compte du mois et de la fréquence de l'espèce en France. Mesure faite sur 655 photos de terrain : au-dessus de 90 %, il a raison environ 9 fois sur 10 ; sous 50 %, moins d'une fois sur trois.</p></section>`;
-    rep.onclick = e => { const b = e.target.closest('[data-s]'); if (b) choisir(parId.get(+b.dataset.s)); }; rep.querySelector('#main').onclick = () => guide(o, z, X); rep.scrollIntoView({ behavior: 'smooth' });
+    const champi = bons.some(x => C.g[x[1][3]] === 'Fungi') ? '<p style="margin-top:14px"><b>Ne mange jamais un champignon sur la foi de cette appli.</b> Montre-le à un pharmacien ou à une société mycologique.</p>' : '';
+    resultats(rep, bons.map(([q, r]) => ({ r, p: q, d: X.dedans(r) ? `Vu ${r[6].toLocaleString('fr-FR')} fois dans les Pyrénées-Atlantiques${r[7] >> m & 1 ? `, déjà en ${MOIS[m]}` : ''}` : 'Jamais noté dans les Pyrénées-Atlantiques' })), { X, choisir, parle: r => X.sonDe(r[0]), intro: `<h2>${titre}</h2>${aide}${p < .9 ? `<p>Pour m'aider, prends une autre photo ${PHOTOS[g]}.</p>` : ''}`, note: champi, apres: `<button class="btn l" data-main style="margin-top:14px">Aucune ne va : comparer à la main</button><p class="src">BioCLIP 2, Imageomics Institute, licence MIT. Le pourcentage tient compte du mois et de la fréquence de l'espèce en France. Mesuré sur 655 photos de terrain : au-dessus de 90 %, il a raison environ 9 fois sur 10 ; sous 50 %, moins d'une fois sur trois.</p>` });
+    rep.apres = () => rep.querySelector('[data-main]').onclick = () => guide(o, z, X); rep.apres();
   }
 }
-const n0 = n => n.toLocaleString('fr-FR');
 
 // Comparaison à la main avec ce qui a été noté ici ce mois-ci.
 const GROUPES = [['Aves', 'Un oiseau'], ['Mammalia', 'Un mammifère'], ['Insecta', 'Un insecte'], ['Arachnida', 'Une araignée'], ['Reptilia', 'Un reptile'], ['Amphibia', 'Un amphibien'], ['Mollusca', 'Un escargot, une limace'], ['Animalia', 'Un autre animal'], ['Plantae', 'Une plante, un arbre'], ['Fungi', 'Un champignon, un lichen']];
