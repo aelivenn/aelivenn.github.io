@@ -1,0 +1,6 @@
+{
+  // Permet l'hébergement chez Cloudflare. L'appli est faite de simples fichiers, sans construction.
+  "name": "aelivenn",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}

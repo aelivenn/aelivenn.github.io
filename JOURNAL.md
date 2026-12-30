@@ -39,3 +39,5 @@
 - **Mise en ligne bloquée** : GitHub laisse « pages build and deployment » en attente depuis la création du dépôt, les robots (Actions) aussi. À vérifier côté compte : adresse mail confirmée, message sur la page Actions.
 - Hôtes à autoriser pour la suite : huggingface.co et ses serveurs de fichiers (BioCLIP), api.globalbioticinteractions.org (chaîne alimentaire).
 - Chaque nouvel envoi remet la mise en ligne au bout de la file : grouper les envois.
+- Hébergement de secours prévu chez Cloudflare Pages (adresse voulue : aelivenn.pages.dev), relié au dépôt, car la file GitHub ne démarre pas. Garder ensuite une seule adresse : le carnet de l'utilisateur est lié à l'adresse.
+- Hugging Face renvoie ses fichiers vers us.aws.cdn.hf.co : à autoriser aussi.

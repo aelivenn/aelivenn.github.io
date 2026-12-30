@@ -1,0 +1,7 @@
+.git
+.github
+outils
+wrangler.jsonc
+*.md
+.gitignore
+.assetsignore

@@ -170,7 +170,7 @@ function lireTuile(b, f) {
 
 /* ---------- Qui mange qui : GloBI ---------- */
 export async function chaine(latin) {
-  const q = async verbe => { try { const d = await json(`https://api.globalbioticinteractions.org/taxon/${encodeURIComponent(latin)}/${verbe}?type=json.v2&limit=300`, 1); const n = {}; for (const r of d || []) { const c = r.target?.name; if (c && c !== 'no name' && / /.test(c)) n[c] = (n[c] || 0) + 1; } return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 25).map(e => e[0]); } catch { return null; } };
+  const q = async verbe => { try { const d = await json(`https://api.globalbioticinteractions.org/taxon/${encodeURIComponent(latin)}/${verbe}?type=json.v2&limit=300`, 1); const n = {}; for (const r of d || []) for (const c of [].concat(r.target_taxon_name || r.target?.name || [])) if (/^[A-Z][a-z]+ [a-z-]+$/.test(c)) n[c] = (n[c] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 25).map(e => e[0]); } catch { return null; } };
   const [mange, mangePar] = await Promise.all([q('eats'), q('eatenBy')]); return { mange, mangePar };
 }
 

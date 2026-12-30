@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans réseau. Changer V à chaque mise en ligne.
-const V = 'v2', APP = 'app-' + V;
+const V = 'v3', APP = 'app-' + V;
 const BASE = ['./', 'index.html', 'app/style.css', 'app/app.js', 'app/moteur.js', 'app/base.js', 'app/ciel.js', 'app/globe.js', 'app/reconnaitre.js', 'app/icone-192.png', 'manifest.webmanifest', 'donnees/catalogue.json', 'donnees/mesures.json', 'donnees/terres.json', 'donnees/photos-retirees.json', 'donnees/fiches/liste.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('app-') && n !== APP).map(n => caches.delete(n)))).then(() => self.clients.claim())));
