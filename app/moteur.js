@@ -14,6 +14,7 @@ function inat(chemin, p = {}) {
   return r;
 }
 async function json(u, essais = 3) {
+  if (globalThis.navigator?.onLine === false) throw new Error('hors ligne');
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(u);
