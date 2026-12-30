@@ -1,0 +1,54 @@
+{
+ "hiver": [
+  252156806,
+  "https://inaturalist-open-data.s3.amazonaws.com/photos/252156806/square.jpg",
+  "(c) Ricardo Ibáñez, some rights reserved (CC BY-NC)",
+  "cc-by-nc",
+  146641005,
+  "Pinus uncinata",
+  "Huesca, España",
+  "42.79647,-0.3468783333",
+  "2023-01-04",
+  2048,
+  1357
+ ],
+ "printemps": [
+  198471837,
+  "https://inaturalist-open-data.s3.amazonaws.com/photos/198471837/square.jpeg",
+  "(c) raimon anglada, some rights reserved (CC BY-NC)",
+  "cc-by-nc",
+  117514474,
+  "Narcissus",
+  "64440 Laruntz, França",
+  "42.8499995739,-0.4687739341",
+  "2021-05-27",
+  2048,
+  1153
+ ],
+ "ete": [
+  559992070,
+  "https://inaturalist-open-data.s3.amazonaws.com/photos/559992070/square.jpg",
+  "(c) davidcarrier, some rights reserved (CC BY-NC)",
+  "cc-by-nc",
+  310287321,
+  "Equus caballus",
+  "Larrau, Nouvelle-Aquitaine, FR",
+  "43.0355833333,-1.0212471667",
+  "2025-08-30",
+  1536,
+  2048
+ ],
+ "automne": [
+  594676218,
+  "https://inaturalist-open-data.s3.amazonaws.com/photos/594676218/square.jpg",
+  "(c) Lesuridantar, some rights reserved (CC BY-NC)",
+  "cc-by-nc",
+  328201233,
+  "Fagus sylvatica",
+  "31796 Baztan, Navarre, España",
+  "43.0436314796,-1.6023674235",
+  "2025-11-09",
+  2048,
+  1532
+ ]
+}

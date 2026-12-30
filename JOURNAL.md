@@ -61,3 +61,8 @@ Reste : finir la récolte des vertébrés (`node outils/recolte.mjs outils/verte
 Suite, même soir : 160 fiches complètes et contrôlées à l'œil (1 542 photos regardées, 303 écartées). Portraits contrôlés dans `outils/portraits-verifies.json`. Pour un animal, `emballer.py` ne prend une photo de remplacement que si l'espèce est dans `outils/photos-libres-vues.json`.
 
 Textes filtrés par `outils/filtre_textes.py` : pas de légendes, pas de cuisine, pas de chasse racontée.
+
+## 30 décembre 2026, nuit : refonte demandée, en attente d'accord sur le style
+Portée : **Pyrénées-Atlantiques seulement** pour commencer, toute la France ensuite si le résultat plaît. **Pas d'abeilles.** Plus de découpages ni de flocons. Quatre maquettes d'accueil envoyées (`outils/maquettes/`) : un vrai paysage d'iNaturalist par saison, une seule police (Instrument Sans), lumière restante, balade préférée, actualité, leçon du jour, analyse photo et son.
+Ordre : 1. son des jeux, SOS à deux gestes, tri des photos, accueil et décor. 2. Explorer par groupes simples, Apprendre par chapitres, jeux par groupe avec explication de l'erreur. 3. carte public/privé, Ahetze, actualités, espèces protégées. 4. analyse des sons, ciel.
+Wikimedia Commons limite fortement nos demandes : ne pas insister.
