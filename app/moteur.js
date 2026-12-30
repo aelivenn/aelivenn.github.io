@@ -86,7 +86,7 @@ export async function photos(id, groupe, { complet = true, premiers = [] } = {})
   if (complet) for (const [nom, f, max, indice] of RUBRIQUES[t]) {
     let d; try { d = await inat('observations', { ...base, ...f }); } catch { continue; }
     const n = { v: 0 };
-    for (const o of d?.results || []) { if (vivant && !indice && !annot(o)['17:18']) continue; garde(o, nom, max, n); }
+    for (const o of d?.results || []) { const a = annot(o); if (vivant && !indice && !a['17:18']) continue; if (indice && a['22:24']) continue; /* beaucoup cochent « indice » alors que la photo montre l'animal */ garde(o, nom, max, n); }
   }
   return out;
 }
