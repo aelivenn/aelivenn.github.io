@@ -43,3 +43,17 @@
 - Hugging Face renvoie ses fichiers vers us.aws.cdn.hf.co : à autoriser aussi.
 - Chaîne alimentaire GloBI testée puis retirée : trop d'erreurs dans les prédateurs. À reprendre avec un filtre par nombre d'études.
 - 21 h 35 : essai de liaison avec Cloudflare.
+
+## 30 décembre 2026, soir : retour sur le prototype
+Fait :
+- **Fiches** : tout ce qui est local s'affiche d'abord (`texteLocal`, `local` dans app.js). Textes Wikipédia dans `donnees/textes/` (128 lots par espèce, 32 lots g* par genre ou famille). Environ 8 900 espèces ont leur propre texte, 15 900 celui de leur genre ou famille, affiché comme tel. Outils : `wiki.py`, `textes2.py`, `nettoie_textes.py`.
+- **Sous l'eau** : poissons, coraux, algues retirés. `MER=True` dans `outils/emballer.py` pour les remettre.
+- **Décor des saisons** : `app/saison.js`, images dans `deco/`, auteurs dans `deco/credits.json`. Mouvement lent, rien ne clignote (utilisateur sensible à la lumière).
+- **Lieux** : `app/lieux.js` (position, carte IGN, lieux gardés). « Je l'ai vu / entendu » dans chaque fiche. Carte IGN non testable depuis l'atelier (réseau fermé), OpenStreetMap prend le relais si elle échoue.
+- **Jeux** : `app/jeux.js`, données par `outils/jeux.py`.
+- **Bilan du jour et contacts** : `app/bilan.js`.
+- **Reconnaissance photo** : BioCLIP 2 dans le téléphone, testée de bout en bout dans un navigateur, environ 3 s par vue sur un seul fil.
+
+RÈGLE ABSOLUE : aucun animal mort, aucune chasse. iNaturalist classe des oiseaux morts sous « plume ». Donc les photos d'indices d'animaux ne s'affichent que si leur numéro est dans `donnees/indices-ok.json`, vu à l'œil. Une fiche récoltée n'entre dans `donnees/fiches/liste.json` qu'après contrôle visuel de ses photos.
+
+Reste : finir la récolte des vertébrés (`node outils/recolte.mjs outils/vertebres64.txt`, reprend où elle s'est arrêtée), contrôler, puis BirdNET pour les chants, premiers secours, espèces domestiques et disparues, clés xeno-canto et Pl@ntNet.

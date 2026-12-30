@@ -80,13 +80,15 @@ export async function photos(id, groupe, { complet = true, premiers = [] } = {})
     const p = photo(o, libre, genre); if (!p || vus.has(p.i) || (gens[p.q] || 0) >= 3) return;
     vus.add(p.i); vus.add('o' + o.id); gens[p.q] = (gens[p.q] || 0) + 1; out.push(p); n.v++;
   };
-  // Portraits : pour un animal, uniquement des observations où quelqu'un a confirmé qu'il est vivant.
-  const r = await inat('observations', { ...base, ...(vivant ? { term_id: 17, term_value_id: 18 } : {}) });
-  const n0 = { v: 0 };
-  for (const o of r?.results || []) { const a = annot(o); if (vivant && (a['1:6'] || a['1:7'] || a['1:4'])) continue; if (Object.keys(a).some(k => /^22:(23|25|26|27|28|30|35)$/.test(k))) continue; garde(o, 'portrait', premiers.length ? 5 : 8, n0); }
+  // Un seul grand appel, trié par coups de cœur, puis des appels ciblés seulement pour ce qui manque.
+  const r = await inat('observations', { ...base, per_page: 200, ...(vivant ? { term_id: 17, term_value_id: 18 } : {}) });
+  const n0 = { v: 0 }, L = r?.results || [], bete = o => !Object.keys(annot(o)).some(k => /^22:(23|25|26|27|28|30|35)$/.test(k));
+  for (const o of L) { const a = annot(o); if (vivant && (a['1:6'] || a['1:7'] || a['1:4'])) continue; if (bete(o)) garde(o, 'portrait', premiers.length ? 5 : 8, n0); }
   if (complet) for (const [nom, f, max, indice] of RUBRIQUES[t]) {
+    const cle = f.term_id + ':' + f.term_value_id, n = { v: 0 };
+    if (!indice) for (const o of L) if (annot(o)[cle] && bete(o)) garde(o, nom, max, n);
+    if (n.v >= Math.min(2, max) || L.length < 200 && !indice) continue;
     let d; try { d = await inat('observations', { ...base, ...f }); } catch { continue; }
-    const n = { v: 0 };
     for (const o of d?.results || []) { const a = annot(o); if (vivant && !indice && !a['17:18']) continue; if (indice && a['22:24']) continue; /* beaucoup cochent « indice » alors que la photo montre l'animal */ garde(o, nom, max, n); }
   }
   return out;
@@ -194,13 +196,13 @@ export async function taxon(id) {
     statuts: (t.conservation_statuses || []).filter(s => !s.place || /France/.test(s.place.display_name || '')).map(s => ({ s: s.status, a: s.authority, u: s.url || null, p: s.place?.display_name || null }))
   };
 }
-export async function fiche(id, { suivi = () => {}, complet = true } = {}) {
+export async function fiche(id, { suivi = () => {}, complet = true, sansTexte = false } = {}) {
   const t = await taxon(id); if (!t) throw new Error('espèce introuvable');
   const f = { v: VERSION, maj: new Date().toISOString().slice(0, 10), ...t, manque: [] }; suivi(f);
   const pose = (cle, p) => p.then(v => { f[cle] = v; }, () => { f[cle] = null; f.manque.push(cle); }).then(() => suivi(f));
   await Promise.all([
     pose('photos', photos(id, t.g, { complet, premiers: t.choix })), type(t.g) === 'animal' || t.g === 'Insecta' ? pose('sons', sons(id)) : 0,
-    pose('texte', texte(t.wiki || t.l)), pose('gbif', gbif(t.l, t.lignee[0]?.l))]);
+    sansTexte ? 0 : pose('texte', texte(t.wiki || t.l)), pose('gbif', gbif(t.l, t.lignee[0]?.l))]);
   return f;
 }
 export async function chercher(q) {

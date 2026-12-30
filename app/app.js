@@ -2,6 +2,10 @@ import * as Mo from './moteur.js';
 import * as B from './base.js';
 import A from './ciel.js';
 import { globe, spectre } from './globe.js';
+import { blocLieu, mesLieux, oteLieu, gardeLieu, position as positionne, carte, point } from './lieux.js';
+import { bilan, contacts } from './bilan.js';
+import { jeux, missions } from './jeux.js';
+import { saison, saisonDe, SAISONS } from './saison.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,10 +20,12 @@ const RET = ic('<path d="M15 5l-7 7 7 7"/>'), X = ic('<path d="M6 6l12 12M18 6 6
 let mt; const mot = t => { const m = $('#mot'); m.textContent = t; m.className = 'v'; clearTimeout(mt); mt = setTimeout(() => m.className = '', 3200); };
 
 /* ---------- Données de départ ---------- */
-let C, ME, parId, REG = {}, retirees = new Set(), PRETES = new Set();
+let C, ME, parId, REG = {}, retirees = new Set(), PRETES = new Set(), INDICES = new Set();
+// Indices d'animaux (plumes, traces, crottes, nids, œufs) : seules les photos vérifiées une par une s'affichent.
+const INDICE = new Set(['plume', 'empreinte', 'crotte', 'construction', 'œuf']);
 const G = { AN: 'Animalia' };
 const GR = [
-  ['Aves', 'Oiseaux'], ['Mammalia', 'Mammifères'], ['Reptilia', 'Reptiles'], ['Amphibia', 'Amphibiens'], ['Actinopterygii', 'Poissons osseux'], ['Insecta', 'Insectes'], ['Arachnida', 'Araignées et cousins'], ['Mollusca', 'Mollusques'], ['Animalia', 'Autres animaux', 'crustacés, étoiles de mer, méduses, vers, requins…'], ['Plantae', 'Plantes et arbres'], ['Fungi', 'Champignons et lichens'], ['Chromista', 'Algues brunes et plancton'], ['Protozoa', 'Protozoaires et myxomycètes']];
+  ['Aves', 'Oiseaux'], ['Mammalia', 'Mammifères'], ['Insecta', 'Insectes'], ['Plantae', 'Plantes et arbres'], ['Fungi', 'Champignons et lichens'], ['Reptilia', 'Reptiles'], ['Amphibia', 'Grenouilles, crapauds, tritons'], ['Arachnida', 'Araignées et cousins'], ['Mollusca', 'Escargots et limaces'], ['Animalia', 'Mille-pattes, cloportes, vers de terre'], ['Protozoa', 'Myxomycètes, dont les blobs']];
 const nomG = g => GR.find(x => x[0] === g)?.[1] || g;
 const RANG = { p: 'embranchement', c: 'classe', o: 'ordre', f: 'famille' };
 const nomA = a => { const x = C.a[a]; return x ? maj(x[2] || x[1]) : ''; };
@@ -32,10 +38,11 @@ async function depart() {
   const j = u => fetch(u).then(r => r.json());
   [C, ME] = await Promise.all([j('donnees/catalogue.json'), j('donnees/mesures.json')]);
   parId = new Map(C.e.map(r => [r[0], r]));
-  for (const k of ['lum', 'calme', 'lieu', 'niveau']) REG[k] = await B.lis('reglages', k);
+  for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison']) REG[k] = await B.lis('reglages', k);
   retirees = new Set([...await B.cles('retirees'), ...await j('donnees/photos-retirees.json').catch(() => [])]);
+  INDICES = new Set(await j('donnees/indices-ok.json').catch(() => []));
   j('donnees/fiches/liste.json').then(l => PRETES = new Set(l)).catch(() => { });
-  lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
+  saison(REG); lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   navigator.storage?.persist?.();
 }
@@ -52,9 +59,9 @@ let passage = 0; const defil = {};
 let avant = '';
 async function route() {
   const h = decodeURI(location.hash.slice(1) || '/'), [, a, b] = h.split('/'), moi = ++passage; defil[avant] = scrollY; avant = h; fermer(true); stopSon();
-  $$('#barre a').forEach(l => l.dataset.o === ({ '': 'accueil', explorer: 'explorer', groupe: 'explorer', e: 'explorer', carnet: 'carnet', o: 'carnet', outils: 'outils' }[a || ''] || a) ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
+  $$('#barre a').forEach(l => l.dataset.o === ({ '': 'accueil', explorer: 'explorer', groupe: 'explorer', e: 'explorer', carnet: 'carnet', o: 'carnet', plus: 'plus', outils: 'plus', jeux: 'plus', bilan: 'plus', aider: 'plus', sources: 'plus', hors: 'plus', ciel: 'accueil', lieux: 'carnet' }[a || ''] || a) ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   document.documentElement.style.removeProperty('--h');
-  const v = { '': accueil, explorer, groupe, e: fiche, carnet, o: observation, outils, sources, hors: horsLigne, ciel: pageCiel }[a || ''] || accueil;
+  const v = { '': accueil, explorer, groupe, e: fiche, carnet, o: observation, outils, sources, hors: horsLigne, ciel: pageCiel, plus, lieux: pageLieux, jeux: b => jeux(b, OUT), bilan: b => bilan(b, OUT), aider }[a || ''] || accueil;
   try { await v(b, () => moi === passage); } catch (e) { console.error(e); vue.innerHTML = `<div class="w tete"><h1>Cette page n'a pas pu s'ouvrir</h1><p>${navigator.onLine ? 'Une base de données ne répond pas. Réessaie dans un moment.' : 'Tu es sans réseau, et cette page n’est pas encore gardée dans ton téléphone.'}</p><a class="btn" href="#/">Retour à l'accueil</a></div>`; }
   if (moi === passage) { scrollTo(0, a === 'explorer' || a === 'groupe' ? defil[h] || 0 : 0); }
 }
@@ -64,24 +71,25 @@ const lignePuce = (l, vide = '') => l.length ? `<div class="bande">${l.map(r => 
 const hache = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const melange = (l, g) => l.map(r => [hache(g + r[0]), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const ici = (g, m) => C.e.filter(r => C.g[r[3]] === g && r[7] >> m & 1 && vignette(r));
+const ordre = (r, n) => r[4].some(a => C.a[a]?.[1] === n);
+const TUILES = [['#/jeux', 't1', 'Jeux', 'Missions, photos, chants, indices'], ['#/bilan', 't2', 'Bilan du jour', 'Relire et envoyer mes observations'], ['#/aider', 't3', 'Aider la nature', 'Hegalaldia, OFB, cartographie'], ['#/lieux', 't4', 'Mes lieux', 'La carte de mes observations']];
+const tuiles = l => `<div class="tuiles">${l.map(([h, c, t, d]) => `<a class="tuile ${c}" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>`;
 async function accueil() {
-  const d = new Date(), m = d.getMonth(), cle = d.toDateString(), vus = new Set((await B.tout('obs')).map(o => o.e?.i).filter(Boolean));
+  const d = new Date(), m = d.getMonth(), cle = d.toDateString();
   const beaux = ['Aves', 'Mammalia', 'Reptilia', 'Amphibia'].flatMap(g => ici(g, m)).filter(r => r[6] >= 4 && r[2]).sort((a, b) => b[6] - a[6]);
-  const j = melange(beaux, cle)[0], me = j && ME.e[j[1]];
-  const phrase = me?.v?.filter(v => /Longueur|Activité|Déplacements|Longévité|Taille/.test(v[0])).slice(0, 3).map(v => `${v[0]} : ${v[1]}`).join('. ');
+  const j = melange(beaux, cle)[0], me = j && ME.e[j[1]], tj = j && await texteLocal(j).catch(() => null);
+  const phrase = tj?.intro && !tj.de ? court(phrases(tj.intro, 1), 190) : me?.v?.filter(v => /Longueur|Activité|Déplacements|Longévité|Taille/.test(v[0])).slice(0, 3).map(v => `${v[0]} : ${v[1]}`).join('. ');
   const mig = ici('Aves', m).filter(r => etiq(r).includes('migrateur')).sort((a, b) => b[6] - a[6]).slice(0, 40), pl = ici('Plantae', m).sort((a, b) => b[6] - a[6]).slice(0, 120), ch = ici('Fungi', m).sort((a, b) => b[6] - a[6]).slice(0, 60), pt = [...ici('Insecta', m), ...ici('Arachnida', m)].sort((a, b) => b[6] - a[6]).slice(0, 60);
-  const mer = ici('Mollusca', m).concat(ici('Animalia', m), ici('Actinopterygii', m)).sort((a, b) => b[6] - a[6]).slice(0, 60);
-  const s = Math.floor(m / 3), missions = [['Trois oiseaux d’ici', ici('Aves', m)], ['Trois plantes notées en ' + MOIS[m], pl], ['Deux champignons ou lichens', ch, 2]].map(([t, l, n = 3]) => [t, n, Math.min(n, l.filter(r => vus.has(r[0])).length)]);
-  const p = lieu();
-  vue.innerHTML = `${j ? `<a class="jour" href="#/e/${j[0]}"><img crossorigin="anonymous" src="${vignette(j, 'large')}" alt="${esc(nom(j))}"><div class="haut"><span>${maj(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</span><span>${esc(p.nom)}</span></div><div><h1>${esc(nom(j))}</h1><span class="latin">${esc(j[1])}</span>${phrase ? `<p>${esc(phrase)}</p>` : ''}<span class="credit">Déjà vu près de chez toi en ${MOIS[m]}. Photo : ${esc(j[9][2])}, ${LIC[C.k[j[9][3]]]}</span></div></a>` : ''}
+  const [ns, M] = await missions(OUT), s = saisonDe(d);
+  vue.innerHTML = `${j ? `<a class="jour" href="#/e/${j[0]}"><img crossorigin="anonymous" src="${vignette(j, 'large')}" alt="${esc(nom(j))}"><i class="cadre"></i><div class="haut"><span>${maj(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</span></div><div class="legende"><h1>${esc(nom(j))}</h1><span class="latin">${esc(j[1])}</span>${phrase ? `<p>${esc(phrase)}</p>` : ''}<span class="credit">Déjà vu près de chez toi en ${MOIS[m]}. Photo : ${esc(j[9][2])}, ${LIC[C.k[j[9][3]]]}</span></div></a>` : ''}
   <div class="w">
+  <section>${tuiles(TUILES)}</section>
+  <section class="sais"><h2>${SAISONS[s].titre}</h2><p>${SAISONS[s].mot}</p>${M.slice(0, 3).map(x => `<a class="mission" href="#/jeux"><b>${x.t}</b><span class="pts" aria-label="${x.k} sur ${x.n}">${Array.from({ length: x.n }, (_, i) => `<span class="${i < x.k ? 'ok' : ''}"></span>`).join('')}</span></a>`).join('')}</section>
   <section><h2>Migrateurs présents en ${MOIS[m]}</h2>${lignePuce(melange(mig, cle).slice(0, 14), 'Aucun migrateur noté ici ce mois-ci.')}</section>
   <section><h2>Plantes du moment</h2>${lignePuce(melange(pl, cle).slice(0, 14))}</section>
   <section><h2>Champignons et lichens</h2>${lignePuce(melange(ch, cle).slice(0, 14))}</section>
   <section><h2>Le ciel ce soir</h2><a href="#/ciel" style="text-decoration:none">${blocCiel()}</a></section>
   <section><h2>Le petit peuple</h2>${lignePuce(melange(pt, cle).slice(0, 14))}</section>
-  <section><h2>Sur l'estran et sous l'eau</h2>${lignePuce(melange(mer, cle).slice(0, 14))}</section>
-  <section><h2>Missions de ${['l’hiver', 'printemps', 'l’été', 'l’automne'][s]}</h2>${missions.map(([t, n, k]) => `<a class="mission" href="#/carnet"><b>${t}</b><span class="pts" aria-label="${k} sur ${n}">${Array.from({ length: n }, (_, i) => `<span class="${i < k ? 'ok' : ''}"></span>`).join('')}</span></a>`).join('')}<p class="petit" style="margin-top:10px">Les missions se remplissent avec ce que tu notes dans ton carnet.</p></section>
   <p class="src">Listes tirées des observations confirmées d'iNaturalist dans les Pyrénées-Atlantiques. Elles montrent ce que des gens ont vu, pas tout ce qui vit ici.</p></div>`;
   dessineCiel();
 }
@@ -159,25 +167,36 @@ async function groupe(id) {
 
 /* ---------- Fiche ---------- */
 const UICN = { LC: 'Préoccupation mineure', NT: 'Quasi menacée', VU: 'Vulnérable', EN: 'En danger', CR: 'En danger critique', EW: 'Éteinte à l’état sauvage', EX: 'Éteinte', DD: 'Données insuffisantes', NE: 'Non évaluée' }, UC = { LEAST_CONCERN: 'LC' };
-async function chargeFiche(id, suivi) {
-  const g = await B.lis('fiches', id); if (g && (!g.manque?.length || !navigator.onLine)) return g;
-  if (PRETES.has(id)) { try { const f = await (await fetch(`donnees/fiches/${id}.json`)).json(); if (f.manque?.includes('texte')) { const t = await Mo.texte(f.wiki || f.l).catch(() => null); if (t) { f.texte = t; f.manque = f.manque.filter(k => k !== 'texte'); } } delete f.chaine; B.mets('fiches', f); return f; } catch { } }
-  if (g) return g; const f = await Mo.fiche(id, { suivi }); if (f.photos) B.mets('fiches', f); return f;
+const LOTS = {}; const lot = n => LOTS[n] ||= fetch(`donnees/textes/${n}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete LOTS[n]; return {}; });
+async function texteLocal(r) {
+  const t = (await lot(r[0] % 128))[r[0]]; if (!t) return null; const mk = (t, de) => ({ titre: t.t, url: t.u, rev: t.d, licence: 'CC BY-SA 4.0', intro: t.intro, p: t.p, v: de ? null : t.v, de });
+  if (!t.g) return mk(t); const g = (await lot('g' + [...t.g].reduce((a, c) => a + c.charCodeAt(0), 0) % 32))[t.g]; return g ? mk(g, [t.r === 'genus' ? 'genre' : 'famille', t.g]) : null;
 }
+// Ce que le téléphone sait déjà : nom, texte, chiffres, mois, portrait. S'affiche tout de suite.
+async function local(r) { const t = await texteLocal(r), p = r[9]; return { i: r[0], l: r[1], f: r[2] || null, g: C.g[r[3]], lignee: r[4].map(a => ({ i: a, r: { p: 'phylum', c: 'class', o: 'order', f: 'family' }[C.a[a][0]], l: C.a[a][1], f: C.a[a][2] })), statuts: [], photos: p ? [{ i: p[0], e: p[1], u: 1, c: 'portrait', q: p[2], k: C.k[p[3]], o: null }] : [], texte: t, sons: null, gbif: null, maj: C.maj, partiel: true, manque: [] }; }
+async function chargeFiche(id, suivi) {
+  const r = parId.get(id), t = r && await texteLocal(r), fini = f => { if (t && (!f.texte || f.texte.intro.length < t.intro.length || t.v)) f.texte = t; f.manque = (f.manque || []).filter(k => k !== 'texte' && k !== 'chaine'); delete f.chaine; return f; };
+  const g = await B.lis('fiches', id); if (g && (!g.manque?.length || !navigator.onLine)) return fini(g);
+  if (PRETES.has(id)) { try { const f = fini(await (await fetch(`donnees/fiches/${id}.json`)).json()); B.mets('fiches', f); return f; } catch { } }
+  if (g) return fini(g); const f = fini(await Mo.fiche(id, { suivi, sansTexte: !!t })); if (f.photos) B.mets('fiches', f); return f;
+}
+const court = (t, n) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[ ,;:(]+$/, '') + '…';
 const phrases = (t, n) => { const l = (t || '').replace(/\s*\n+\s*/g, ' ').match(/.+?(?:(?<![A-Z(]|\bcf|\benv|\bvar|\bsubsp|\bspp?|\bfl|\bL)[.!?](?=\s+[A-ZÀ-Ý«])|$)/g) || []; return l.slice(0, n).join('').trim(); };
 const paras = t => (t || '').split(/\n+/).filter(Boolean).map(p => /^=/.test(p) ? `<h3>${esc(p.replace(/=/g, '').trim())}</h3>` : `<p>${esc(p)}</p>`).join('');
 const TITRES = { reconnaitre: 'Le reconnaître', confusions: 'Ne pas confondre', voix: 'Sa voix', vie: 'Sa vie', nourriture: 'Ce qu’il mange', petits: 'Naître et grandir', habitat: 'Où il vit', menaces: 'Menaces et protection', danger: 'Prudence' };
 const lienObs = (o, t, i) => o ? `<a href="https://www.inaturalist.org/observations/${o}" target="_blank" rel="noopener">${t}</a>` : `<a href="https://www.inaturalist.org/photos/${i}" target="_blank" rel="noopener">Voir la source</a>`;
 async function fiche(ids, vivante) {
-  const id = +ids, r = parId.get(id); vue.innerHTML = `<div class="heros">${r && vignette(r) ? `<img crossorigin="anonymous" src="${vignette(r, 'medium')}" alt="">` : ''}<a class="retour" href="#/explorer" aria-label="Retour">${RET}</a></div><div class="w nom"><h1>${r ? esc(nom(r)) : 'Recherche…'}</h1><p class="latin">${r ? esc(r[1]) : ''}</p><p class="petit" id="etat">Je lis les bases scientifiques…</p></div>`;
-  const f = await chargeFiche(id, f => { const e = $('#etat'); if (e && vivante()) e.textContent = 'Reçu : ' + ['photos', 'sons', 'texte', 'gbif'].filter(k => f[k]).map(k => ({ gbif: 'cartes et statut' }[k] || k)).join(', ') + '…'; }); if (!vivante()) return;
-  rendFiche(f, r);
+  const id = +ids, r = parId.get(id);
+  if (r) { const f = await local(r); if (!vivante()) return; rendFiche(f, r); scrollTo(0, 0); }
+  else vue.innerHTML = `<div class="heros"><a class="retour" href="#/explorer" aria-label="Retour">${RET}</a></div><div class="w nom"><h1>Recherche…</h1><p class="petit" id="etat">Je lis les bases scientifiques…</p></div>`;
+  let f; try { f = await chargeFiche(id, f => { const e = $('#etat'); if (e && vivante()) e.textContent = 'Reçu : ' + ['photos', 'sons', 'gbif'].filter(k => f[k]).map(k => ({ gbif: 'cartes et statut' }[k] || k)).join(', ') + '…'; }); } catch (e) { if (!r) throw e; const z = $('#etat'); if (z) z.textContent = navigator.onLine ? 'La galerie et les sons ne répondent pas. Réessaie plus tard.' : 'Sans réseau : la galerie et les sons ne sont pas encore gardés.'; return; }
+  if (!vivante()) return; const y = scrollY; rendFiche(f, r); scrollTo(0, y);
 }
 let fEnCours;
 function rendFiche(f, r) {
   if (f.lignee.some(a => a.l === 'Strigiformes')) for (const p of f.photos || []) if (p.c === 'crotte') p.c = 'pelote ou fiente';
-  fEnCours = f; const sci = REG.niveau === 'sci', me = ME.e[f.l] || {}, ph = (f.photos || []).filter(p => !retirees.has(p.i)), h = ph.find(p => p.c === 'portrait') || ph[0], t = f.texte, m = new Date().getMonth(), NOM = maj(f.f || f.l), animal = ['animal', 'insecte'].includes(Mo.type(f.g));
-  const u = f.gbif?.uicn || null, S = (f.sons?.liste || []), src = new Set(me.v?.map(v => v[2]) || []); if (me.r) src.add('elt');
+  fEnCours = f; const sci = REG.niveau === 'sci', m0 = ME.e[f.l] || {}, tv = f.texte?.v || [], racine = v => v[0].split(/[ ,]/)[0], me = { ...m0, v: m0.v || tv.length ? [...(m0.v || []), ...tv.filter(v => !(m0.v || []).some(w => racine(w) === racine(v))).map(v => [...v, 'wk'])] : null }, ph = (f.photos || []).filter(p => (!INDICE.has(p.c) || INDICES.has(p.i)) && !retirees.has(p.i)), h = ph.find(p => p.c === 'portrait') || ph[0], t = f.texte, m = new Date().getMonth(), NOM = maj(f.f || f.l), animal = ['animal', 'insecte'].includes(Mo.type(f.g));
+  const u = f.gbif?.uicn || null, S = (f.sons?.liste || []), src = new Set((me.v || []).map(v => v[2]).filter(k => k !== 'wk')); if (me.r) src.add('elt');
   const partie = k => { const x = t?.p[k]; if (!x) return ''; return `<section><h2>${animal ? TITRES[k] : { reconnaitre: 'La reconnaître', nourriture: 'Se nourrir', petits: 'Fleurir et se reproduire', habitat: 'Où elle pousse', vie: 'Sa vie', voix: '' }[k] || TITRES[k]}</h2>${k === 'nourriture' && me.r ? regime(me.r) : ''}${sci ? paras(x) : `<p>${esc(phrases(x, 3))}</p>`}</section>`; };
   const regime = l => `<div class="reg">${l.map(([n, p]) => `<div style="--p:${p}%"><b>${n}</b><b>${p} %</b><span></span></div>`).join('')}</div>`;
   const ordre = ['reconnaitre', 'confusions', 'vie', 'nourriture', 'petits', 'habitat', 'menaces', 'danger'];
@@ -186,29 +205,34 @@ function rendFiche(f, r) {
   vue.innerHTML = `<article class="entre"><div class="heros">${h ? `<button class="im" data-ph="${ph.indexOf(h)}" aria-label="Voir les ${ph.length} photos"><img id="grand" crossorigin="anonymous" src="${Mo.url(h, 'large')}" alt="${esc(NOM)}"></button>` : ''}<a class="retour" href="#/explorer" aria-label="Retour">${RET}</a>${h ? `<div class="bas"><span class="credit">${esc(h.q)}, ${LIC[h.k]}</span><b>${ph.length} photo${ph.length > 1 ? 's' : ''}</b></div>` : ''}</div>
   <div class="w"><div class="nom"><h1>${esc(NOM)}</h1><span class="latin">${esc(f.l)}</span></div>
   <div class="etat">${u ? `<span><b class="uicn ${u}">${u}</b>${UICN[u] || u} dans le monde</span>` : '<span class="inconnu">Statut mondial : inconnu</span>'}${f.x ? '<span>Espèce disparue</span>' : ''}${me.t?.includes('nocturne') ? '<span>Actif la nuit</span>' : ''}${me.t?.includes('migrateur') ? '<span>Migrateur</span>' : ''}</div>
-  <p style="font-size:20px">${t ? esc(phrases(t.intro, sci ? 99 : 2)) : '<span class="inconnu">Pas encore de texte. Il se chargera avec du réseau.</span>'}</p>
+  <div class="rang" style="margin-top:4px"><button class="btn p" data-n0="vu">Je l'ai vu</button>${animal ? '<button class="btn p" data-n0="entendu">Je l’ai entendu</button>' : ''}</div>
+  ${f.partiel ? '<p class="petit charge" id="etat">Je complète la galerie, les sons et les cartes…</p>' : ''}
+  ${t?.de ? `<p class="petit">Pas encore d'article en français sur cette espèce. Voici ce qu'on sait de son ${t.de[0]}, <i>${esc(t.de[1])}</i>.</p>` : ''}
+  <p style="font-size:20px">${t ? esc(phrases(t.intro, sci ? 99 : 2)) : '<span class="inconnu">Aucun texte en français trouvé, ni sur l’espèce, ni sur son genre, ni sur sa famille.</span>'}</p>
   <div class="choix" role="group" aria-label="Niveau de lecture"><button data-n="simple" aria-pressed="${!sci}">Simple</button><button data-n="sci" aria-pressed="${sci}">Scientifique</button></div>
-  ${animal && f.sons ? `<section><h2>L'écouter</h2>${S.length ? `<div class="sons">${S.slice(0, sci ? 12 : 3).map(son).join('')}</div>${sci ? '' : S.length > 3 ? `<p class="petit" style="margin-top:8px">${S.length - 3} autres sons en mode scientifique.</p>` : ''}` : '<p class="inconnu">Aucun enregistrement libre connu pour cette espèce.</p>'}</section>` : ''}
+  ${animal && f.sons?.liste ? `<section><h2>L'écouter</h2>${S.length ? `<div class="sons">${S.slice(0, sci ? 12 : 3).map(son).join('')}</div>${sci ? '' : S.length > 3 ? `<p class="petit" style="margin-top:8px">${S.length - 3} autres sons en mode scientifique.</p>` : ''}` : '<p class="inconnu">Aucun enregistrement libre connu pour cette espèce.</p>'}</section>` : ''}
   <section><h2>En chiffres</h2>${me.v ? `<dl class="chiffres">${(sci ? me.v : me.v.slice(0, 6)).map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('')}</dl>` : '<p class="inconnu">Mesures inconnues dans les bases consultées. Regarde aussi la description plus bas.</p>'}</section>
   ${ph.length > 1 ? `<section><h2>En images</h2><div class="gal">${ph.map((p, i) => [p, i]).filter(([p]) => p !== h).slice(0, sci ? 40 : 9).map(([p, i]) => `<button data-ph="${i}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'small')}" alt="${esc(p.c)}"><span>${maj(p.c === 'portrait' && p.s ? p.s : p.c)}</span></button>`).join('')}</div></section>` : ''}
   ${indices.length ? `<section><h2>Ses indices</h2><p>Ce qu'il laisse derrière lui, photographié sur le terrain.</p><div class="bande">${indices.map(p => `<button class="carte" data-ph="${ph.indexOf(p)}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'medium')}" alt=""><b>${maj(p.c)}</b></button>`).join('')}</div></section>` : ''}
   ${me.r && !t?.p.nourriture ? `<section><h2>Ce qu'il mange</h2>${regime(me.r)}</section>` : ''}
   ${ordre.map(partie).join('')}
   <section id="proches"></section>
-  <section><h2>Mois par mois</h2>${f.gbif ? `${f.gbif.fr.n ? hist(f.gbif.fr, 'En France') : '<p>Aucune observation en France dans GBIF.</p>'}<div style="height:20px"></div><div class="globe" id="globe"><button class="btn" style="margin:22px 16px 8px;background:none;border-color:#ffffff55" id="bg">Ouvrir le globe des mois</button></div>${sci ? '<div style="height:20px"></div>' + hist(f.gbif.monde, 'Dans le monde') : ''}<p class="petit" style="margin-top:10px">Ces barres montrent quand des gens l'ont noté. Un mois bas peut vouloir dire qu'on est peu sorti, pas que l'espèce est absente.</p>` : '<p class="inconnu">Observations inconnues.</p>'}</section>
+  <section><h2>Mois par mois</h2>${f.gbif ? `${f.gbif.fr.n ? hist(f.gbif.fr, 'En France') : '<p>Aucune observation en France dans GBIF.</p>'}<div style="height:20px"></div><div class="globe" id="globe"><button class="btn" style="margin:22px 16px 8px;background:none;border-color:#ffffff55" id="bg">Ouvrir le globe des mois</button></div>${sci ? '<div style="height:20px"></div>' + hist(f.gbif.monde, 'Dans le monde') : ''}<p class="petit" style="margin-top:10px">Ces barres montrent quand des gens l'ont noté. Un mois bas peut vouloir dire qu'on est peu sorti, pas que l'espèce est absente.</p>` : `${f.partiel ? '' : '<p class="inconnu">Observations inconnues.</p>'}${r ? `<h3>Dans les Pyrénées-Atlantiques</h3>${r[7] ? moisLigne(r[7]) : '<p>Pas encore noté ici.</p>'}<h3 style="margin-top:16px">En France</h3>${moisLigne(r[8] || r[7])}` : ''}`}</section>
   ${f.chaine?.mange || f.chaine?.mangePar ? `<section><h2>Sa place dans la chaîne</h2>${[['mange', 'Il mange'], ['mangePar', 'Il est mangé par']].map(([k, l]) => f.chaine[k]?.length ? `<h3>${l}</h3><div class="sous">${f.chaine[k].slice(0, sci ? 25 : 8).map(x => { const s = C.e.find(r => r[1] === x); return s ? `<a href="#/e/${s[0]}">${esc(nom(s))}</a>` : sci ? `<a class="latin">${esc(x)}</a>` : ''; }).join('')}</div>` : '').join('')}</section>` : ''}
   ${sci ? `<section><h2>Sa place dans le vivant</h2><ul class="liste">${f.lignee.map(a => `<li style="padding:8px 0;border-bottom:1px solid var(--trait)"><b>${esc(maj(a.f || a.l))}</b><span class="latin">${esc(a.l)}</span></li>`).join('')}</ul></section>` : ''}
-  <div class="rang"><button class="btn p" id="vu">Je l'ai vu</button><button class="btn" id="garde">Garder sans réseau</button><button class="btn" id="part">Partager</button></div>
-  <p class="src"><b>Sources.</b> ${t ? `Texte : <a href="${esc(t.url)}" target="_blank" rel="noopener">Wikipédia, « ${esc(t.titre)} »</a>, ${t.licence}${sci ? '' : ', extraits'}. ` : ''}Photos, sons et noms : <a href="https://www.inaturalist.org/taxa/${f.i}" target="_blank" rel="noopener">iNaturalist</a>. ${f.gbif ? `Observations : <a href="https://www.gbif.org/species/${f.gbif.k}" target="_blank" rel="noopener">GBIF</a>. ` : ''}${u ? `Statut : Liste rouge mondiale de l'UICN, via GBIF. ` : ''}${[...src].map(s => `Mesures : <a href="${ME.s[s][1]}" target="_blank" rel="noopener">${ME.s[s][0]}</a>.`).join(' ')} ${f.chaine?.mange ? 'Chaîne alimentaire : <a href="https://www.globalbioticinteractions.org/" target="_blank" rel="noopener">GloBI</a>. ' : ''}Fiche du ${new Date(f.maj).toLocaleDateString('fr-FR')}.</p></div></article>`;
+  <div class="rang"><button class="btn" id="garde">Garder sans réseau</button><button class="btn" id="part">Partager</button></div>
+  <p class="src"><b>Sources.</b> ${t ? `Texte${t.v ? ' et certains chiffres' : ''} : <a href="${esc(t.url)}" target="_blank" rel="noopener">Wikipédia, « ${esc(t.titre)} »</a>, ${t.licence}, extraits${t.rev && isNaN(t.rev) ? ' de la version du ' + new Date(t.rev).toLocaleDateString('fr-FR') : ''}. ` : ''}Photos, sons et noms : <a href="https://www.inaturalist.org/taxa/${f.i}" target="_blank" rel="noopener">iNaturalist</a>. ${f.gbif ? `Observations : <a href="https://www.gbif.org/species/${f.gbif.k}" target="_blank" rel="noopener">GBIF</a>. ` : ''}${u ? `Statut : Liste rouge mondiale de l'UICN, via GBIF. ` : ''}${[...src].map(s => `Mesures : <a href="${ME.s[s][1]}" target="_blank" rel="noopener">${ME.s[s][0]}</a>.`).join(' ')} ${f.chaine?.mange ? 'Chaîne alimentaire : <a href="https://www.globalbioticinteractions.org/" target="_blank" rel="noopener">GloBI</a>. ' : ''}Fiche du ${new Date(f.maj).toLocaleDateString('fr-FR')}.</p></div></article>`;
   const g = $('#grand'); if (g) { const c = () => couleur(g); g.complete ? c() : g.onload = c; }
   $$('[data-ph]').forEach(b => b.onclick = () => visionneuse(ph, +b.dataset.ph, f)); $$('[data-n]').forEach(b => b.onclick = () => { regle('niveau', b.dataset.n); const y = scrollY; rendFiche(f, r); scrollTo(0, y); });
   $$('.son').forEach((e, i) => brancheSon(e, S[i]));
   const bg = $('#bg'); if (bg) bg.onclick = async () => { bg.textContent = 'Lecture des douze mois…'; try { if (!f.mois) { f.mois = []; for (let i = 1; i <= 12; i++) f.mois.push(Object.entries(await Mo.grille(f.gbif.k, i)).flatMap(([k, n]) => [+k, n])); B.mets('fiches', f); } await globe($('#globe'), f.mois, { depart: m, noms: MOIS.map(maj), calme: !!REG.calme || matchMedia('(prefers-reduced-motion:reduce)').matches }); } catch (e) { console.error(e); bg.textContent = 'Il faut du réseau pour cette carte'; } };
-  $('#vu').onclick = () => nouvelle({ e: { i: f.i, l: f.l, f: f.f }, sur: true }); $('#garde').onclick = async e => { e.target.textContent = 'Je garde…'; const n = await garder(f); e.target.textContent = `Gardé, ${n} photos`; };
+  $$('[data-n0]').forEach(b => b.onclick = () => noter({ i: f.i, l: f.l, f: f.f }, b.dataset.n0 === 'entendu')); $('#garde').onclick = async e => { e.target.textContent = 'Je garde…'; const n = await garder(f); e.target.textContent = `Gardé, ${n} photos`; };
   $('#part').onclick = () => partager({ title: NOM, text: `${NOM} (${f.l}), dans Aëlivenn`, url: location.href });
   proches(f);
 }
+const moisLigne = M => `<div class="an gros" aria-label="${MOIS.filter((_, i) => M >> i & 1).join(', ')}">${COURT.map((c, i) => `<i class="${M >> i & 1 ? 'o' : ''}${i === new Date().getMonth() ? ' m' : ''}">${c}</i>`).join('')}</div>`;
 async function proches(f) {
+  if (f.partiel) return;
   const z = $('#proches'); if (!z) return; try { f.proches ||= await Mo.confusions(f.i); if (!z.isConnected) return; const l = f.proches.filter(p => p.i !== f.i).slice(0, 8); if (!l.length) return; B.mets('fiches', f); z.innerHTML = `<h2>On le confond avec</h2><p>Les espèces qu'on prend le plus souvent l'une pour l'autre, d'après les identifications corrigées.</p><div class="bande">${l.map(p => { const r = parId.get(p.i); return `<a class="carte" href="#/e/${p.i}">${r ? img(r) : '<span class="vide"></span>'}<b>${esc(maj(p.f || p.l))}</b><span class="latin">${esc(p.l)}</span></a>`; }).join('')}</div>`; } catch { }
 }
 // La couleur de la fiche vient de la photo.
@@ -219,7 +243,7 @@ function visionneuse(ph, i, f) {
   const v = $('.vis', feuille); v.scrollLeft = i * v.clientWidth; requestAnimationFrame(() => { v.style.scrollBehavior = 'auto'; v.scrollLeft = i * v.clientWidth; v.focus(); }); v.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) v.scrollBy({ left: k * v.clientWidth, behavior: 'smooth' }); };
   $('.fermer', feuille).onclick = () => history.back(); history.pushState({ v: 1 }, ''); $$('[data-r]', feuille).forEach(b => b.onclick = async () => { const n = +b.dataset.r; retirees.add(n); await B.mets('retirees', 1, n); mot('Photo retirée. Tu ne la reverras plus.'); b.closest('figure').remove(); if (f) f.sale = 1; });
 }
-function fermer(muet) { if (feuille.hidden) return; feuille.hidden = true; feuille.innerHTML = ''; document.body.style.overflow = ''; if (fEnCours?.sale && !muet) { delete fEnCours.sale; rendFiche(fEnCours, parId.get(fEnCours.i)); } }
+function fermer(muet) { document.querySelectorAll('.plein').forEach(d => d.remove()); if (feuille.hidden) return; feuille.hidden = true; feuille.innerHTML = ''; document.body.style.overflow = ''; if (fEnCours?.sale && !muet) { delete fEnCours.sale; rendFiche(fEnCours, parId.get(fEnCours.i)); } }
 addEventListener('popstate', () => { if (!feuille.hidden && !feuille.dataset.tenir) fermer(); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !feuille.hidden) history.back(); });
 
 /* ---------- Sons ---------- */
@@ -250,11 +274,19 @@ async function horsLigne() {
 }
 
 /* ---------- Priorité au direct ---------- */
-const positionne = () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), pr: Math.round(p.coords.accuracy) }), () => ok(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }) : ok(null));
 async function meteo(l) { try { const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation`)).json(), c = d.current; return { t: c.temperature_2m, v: c.wind_speed_10m, d: c.wind_direction_10m, n: c.cloud_cover, p: c.precipitation }; } catch { return null; } }
-async function nouvelle(o) {
-  const n = { id: Date.now(), quand: new Date().toISOString(), photos: [], sons: [], texte: '', nb: '', ...o }; await B.mets('obs', n); mot('Gardé dans ton carnet.'); location.hash = '#/o/' + n.id;
+async function nouvelle(o, auto = true) {
+  const n = { id: Date.now(), quand: new Date().toISOString(), photos: [], sons: [], texte: '', nb: '', ...o }; await B.mets('obs', n); mot('Gardé dans ton carnet.'); location.hash = '#/o/' + n.id; if (!auto) return;
   positionne().then(async l => { if (!l) return; const x = await B.lis('obs', n.id); if (!x) return; x.lieu = l; x.meteo = await meteo(l); if (ouverte?.id === x.id) { ouverte.lieu = x.lieu; ouverte.meteo = x.meteo; await B.mets('obs', ouverte); rafraichitLieu(ouverte); } else await B.mets('obs', x); });
+}
+// « Je l'ai vu », « Je l'ai entendu » : tout de suite sur le terrain, ou le soir au chaud.
+const versLocal = d => { const x = new Date(d); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+async function noter(e, entendu) {
+  const o = { id: Date.now(), quand: new Date().toISOString(), photos: [], sons: [], texte: '', nb: '1', e, sur: true, entendu, lieu: null };
+  feuille.hidden = false; document.body.style.overflow = 'hidden'; history.pushState({ v: 1 }, '');
+  feuille.innerHTML = `<div class="w tete"><h1>${entendu ? 'Je l’ai entendu' : 'Je l’ai vu'}</h1><p style="font-size:20px">${esc(maj(e.f || e.l))}</p><h3>Où ?</h3><div id="n-l"></div><label class="champ">Quand ?<input type="datetime-local" id="n-q" value="${versLocal(o.quand)}" max="${versLocal(Date.now() + 6e4)}"></label><label class="champ">Combien ?<input id="n-n" inputmode="numeric" value="1"></label><label class="champ">Une note<textarea id="n-t" placeholder="Ce qu'il faisait, le milieu…"></textarea></label><div class="rang"><button class="btn p" id="n-ok">Garder dans mon carnet</button><button class="btn" id="n-x">Annuler</button></div></div>`;
+  await blocLieu($('#n-l'), null, v => { o.lieu = v; }, OUT); $('#n-x').onclick = () => history.back();
+  $('#n-ok').onclick = async () => { const q = new Date($('#n-q').value); if (!isNaN(q)) o.quand = q.toISOString(); o.nb = $('#n-n').value; o.texte = $('#n-t').value; if (o.lieu && Date.now() - new Date(o.quand) < 36e5) o.meteo = await meteo(o.lieu); await B.mets('obs', o); history.back(); mot(o.lieu ? 'Gardé dans ton carnet.' : 'Gardé, sans lieu. Tu pourras l’ajouter plus tard.'); };
 }
 $('#d-photo').onclick = () => $('#f-photo').click();
 $('#f-photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const p = await reduit(f); const id = location.hash.startsWith('#/o/') && $('#ajoute')?.dataset.attend ? +location.hash.slice(4) : 0; if (id) { const o = await B.lis('obs', id); o.photos.push(p); await B.mets('obs', o); return observation(id, () => true); } nouvelle({ photos: [p] }); };
@@ -274,37 +306,49 @@ async function enregistre(fini) {
 const urls = []; const lien = b => { const u = URL.createObjectURL(b); urls.push(u); if (urls.length > 200) URL.revokeObjectURL(urls.shift()); return u; };
 const date = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 async function carnet() {
-  const l = (await B.tout('obs')).sort((a, b) => b.id - a.id), vus = new Map(); for (const o of l) if (o.e) vus.set(o.e.i, o); const parG = {}; for (const i of vus.keys()) { const r = parId.get(i), g = r ? C.g[r[3]] : 'Animalia'; (parG[g] ||= []).push(i); }
-  vue.innerHTML = `<div class="w tete"><h1>Ton carnet</h1>${l.length ? `<p>${l.length} observation${l.length > 1 ? 's' : ''}, ${vus.size} espèce${vus.size > 1 ? 's' : ''} rencontrée${vus.size > 1 ? 's' : ''}.</p>` : '<p>Il est vide pour l’instant. Dès que tu croises quelque chose, appuie sur l’appareil photo ou sur le micro, en bas. L’appli garde l’image ou le son, l’heure et le lieu. Tu chercheras le nom après.</p>'}
+  const l = (await B.tout('obs')).sort((a, b) => b.id - a.id), vus = new Map(); for (const o of l) if (o.e) vus.set(o.e.i, o); const parG = {}; setTimeout(() => { const b = $('#c-n'); if (b) b.onclick = () => nouvelle({}, false); }); for (const i of vus.keys()) { const r = parId.get(i), g = r ? C.g[r[3]] : 'Animalia'; (parG[g] ||= []).push(i); }
+  vue.innerHTML = `<div class="w tete"><h1>Ton carnet</h1><div class="rang"><a class="btn p" href="#/bilan">Bilan du jour</a><a class="btn" href="#/lieux">Mes lieux</a><button class="btn" id="c-n">Ajouter</button></div>${l.length ? `<p>${l.length} observation${l.length > 1 ? 's' : ''}, ${vus.size} espèce${vus.size > 1 ? 's' : ''} rencontrée${vus.size > 1 ? 's' : ''}.</p>` : '<p>Il est vide pour l’instant. Dès que tu croises quelque chose, appuie sur l’appareil photo ou sur le micro, en bas. L’appli garde l’image ou le son, l’heure et le lieu. Tu chercheras le nom après.</p>'}
   ${l.length ? `<section><div class="obs">${l.map(o => `<a class="carte" style="width:auto" href="#/o/${o.id}">${o.photos[0] ? `<img src="${lien(o.photos[0])}" alt="">` : o.e && parId.get(o.e.i) ? img(parId.get(o.e.i)) : `<span class="vide">${o.sons.length ? 'un son' : 'une note'}</span>`}<b>${o.e ? esc(maj(o.e.f || o.e.l)) + (o.sur ? '' : ' ?') : 'À identifier'}</b><span class="petit">${date(o.quand)}</span></a>`).join('')}</div></section>` : ''}
   <section><h2>Ta collection</h2><p>Chaque groupe se remplit avec ce que tu as vraiment vu.</p>${GR.map(([g, t]) => { const n = C.e.filter(r => r[6] && C.g[r[3]] === g).length, k = (parG[g] || []).length; return `<a class="mission" href="#/groupe/${g}"><b>${t}</b><span>${k} sur ${nf(n)}</span><span class="barre2" style="grid-column:1/-1;--p:${Math.max(k ? 1.5 : 0, k / n * 100)}%"></span></a>`; }).join('')}</section></div>`;
 }
-const rafraichitLieu = o => { const z = $('#ou'); if (z) z.innerHTML = o.lieu ? `<a href="https://www.openstreetmap.org/?mlat=${o.lieu.lat}&mlon=${o.lieu.lon}#map=16/${o.lieu.lat}/${o.lieu.lon}" target="_blank" rel="noopener">${o.lieu.lat}, ${o.lieu.lon}</a>${o.lieu.pr ? `, à ${o.lieu.pr} m près` : ''}${o.meteo ? `<br>${String(o.meteo.t).replace('.', ',')} °C, vent ${Math.round(o.meteo.v)} km/h, nuages ${o.meteo.n} %` : ''}` : 'Lieu inconnu'; };
+const rafraichitLieu = o => { const z = $('#ou'); if (!z) return; z.textContent = o.meteo ? `${String(o.meteo.t).replace('.', ',')} °C, vent ${Math.round(o.meteo.v)} km/h, nuages ${o.meteo.n} %` : ''; if ($('#o-l')) blocLieu($('#o-l'), o.lieu, async v => { o.lieu = v; await B.mets('obs', o); }, OUT); };
 let ouverte = null; // l'observation affichée, pour que le lieu qui arrive après ne soit pas écrasé
 async function observation(id) {
   const o = ouverte = await B.lis('obs', +id); if (!o) return carnet(); const sauve = () => B.mets('obs', o);
   vue.innerHTML = `<div class="w tete"><a class="retour pl" href="#/carnet" aria-label="Retour au carnet">${RET}</a><h1>${o.e ? esc(maj(o.e.f || o.e.l)) : 'Qui est-ce ?'}</h1>${o.e ? `<p><a class="latin" href="#/e/${o.e.i}">${esc(o.e.l)}</a>${o.sur ? '' : ', à confirmer'}</p>` : ''}
   ${o.photos.map(p => `<img class="apercu" src="${lien(p)}" alt="Ta photo" style="margin-bottom:10px">`).join('')}${o.sons.map(s => `<audio controls src="${lien(s)}" style="width:100%;margin:8px 0"></audio>`).join('')}
-  <p class="petit">${date(o.quand)}<br><span id="ou"></span></p>
+  <p class="petit" id="ou"></p>
   <div class="rang">${o.photos.length ? '<button class="btn p" id="qui">Reconnaître la photo</button>' : ''}<button class="btn" id="ajoute">Ajouter une photo</button><button class="btn" id="ajs">Ajouter un son</button></div><div id="prop"></div>
   <label class="champ">C'est quelle espèce ?<input id="esp" type="search" autocomplete="off" placeholder="Écris un nom" value="${o.e ? esc(o.e.f || o.e.l) : ''}"></label><ul class="liste" id="ls"></ul>
-  <label class="champ">Combien ?<input id="nb" inputmode="numeric" value="${esc(o.nb)}"></label><label class="champ">Tes notes<textarea id="tx" placeholder="Ce qu'il faisait, sa taille, le milieu…">${esc(o.texte)}</textarea></label>
+  <h3 style="margin-top:22px">Où ?</h3><div id="o-l"></div><label class="champ">Quand ?<input id="qd" type="datetime-local" value="${versLocal(o.quand)}"></label><div class="puces" style="margin:0"><button id="o-v" aria-pressed="${!o.entendu}">Vu</button><button id="o-e" aria-pressed="${!!o.entendu}">Entendu</button></div><label class="champ">Combien ?<input id="nb" inputmode="numeric" value="${esc(o.nb)}"></label><label class="champ">Tes notes<textarea id="tx" placeholder="Ce qu'il faisait, sa taille, le milieu…">${esc(o.texte)}</textarea></label>
   <div class="rang"><button class="btn p" id="env">Envoyer</button><button class="btn" id="sup">Supprimer</button></div><p class="petit">« Envoyer » ouvre le partage de ton téléphone : un ami, un mail, une association. Rien ne part sans toi. Pour un nid ou une espèce fragile, enlève le lieu avant d'envoyer.</p></div>`;
-  rafraichitLieu(o); $('#nb').oninput = e => { o.nb = e.target.value; sauve(); }; $('#tx').oninput = e => { o.texte = e.target.value; sauve(); };
+  rafraichitLieu(o); $('#qd').onchange = e => { const q = new Date(e.target.value); if (!isNaN(q)) { o.quand = q.toISOString(); sauve(); } }; $('#o-v').onclick = $('#o-e').onclick = e => { o.entendu = e.target.id === 'o-e'; sauve(); $('#o-v').setAttribute('aria-pressed', !o.entendu); $('#o-e').setAttribute('aria-pressed', o.entendu); };
+  $('#nb').oninput = e => { o.nb = e.target.value; sauve(); }; $('#tx').oninput = e => { o.texte = e.target.value; sauve(); };
   $('#ajoute').onclick = e => { e.target.dataset.attend = 1; $('#f-photo').click(); }; $('#ajs').onclick = () => enregistre(async b => { o.sons.push(b); await sauve(); observation(id); });
   $('#esp').oninput = e => { const l = e.target.value.length > 1 ? trouve(e.target.value).slice(0, 6) : []; $('#ls').innerHTML = l.map(r => `<li><a href="#" data-c="${r[0]}">${img(r, 'small')}<span><b>${esc(nom(r))}</b><span class="latin">${esc(r[1])}</span></span></a></li>`).join(''); };
   $('#ls').onclick = async e => { const a = e.target.closest('[data-c]'); if (!a) return; e.preventDefault(); const r = parId.get(+a.dataset.c); o.e = { i: r[0], l: r[1], f: r[2] }; o.sur = true; await sauve(); observation(id); };
-  const q = $('#qui'); if (q) q.onclick = async () => { const z = $('#prop'); z.innerHTML = '<p>J’ouvre l’outil de reconnaissance…</p>'; const { reconnaitre } = await import('./reconnaitre.js'); await reconnaitre(o, z, { C, ME, parId, img, nom, esc, maj, MOIS, choisir: async r => { o.e = { i: r[0], l: r[1], f: r[2] }; o.sur = false; await sauve(); observation(id); } }); };
+  const q = $('#qui'); if (q) q.onclick = async () => { const z = $('#prop'); z.innerHTML = '<p>J’ouvre l’outil de reconnaissance…</p>'; const { reconnaitre } = await import('./reconnaitre.js'); await reconnaitre(o, z, { C, ME, parId, img, nom, esc, maj, MOIS, garde: l => { o.props = l; sauve(); }, choisir: async r => { o.e = { i: r[0], l: r[1], f: r[2] }; o.sur = false; await sauve(); observation(id); } }); };
   $('#sup').onclick = async e => { if (!e.target.dataset.ok) { e.target.dataset.ok = 1; e.target.textContent = 'Appuie encore pour supprimer'; return; } await B.ote('obs', o.id); location.hash = '#/carnet'; };
-  $('#env').onclick = () => { const L = o.lieu ? `Lieu : ${o.lieu.lat}, ${o.lieu.lon} (à ${o.lieu.pr || '?'} m près)\nCarte : https://www.openstreetmap.org/?mlat=${o.lieu.lat}&mlon=${o.lieu.lon}` : 'Lieu : non noté'; const text = `Observation naturaliste\n\nEspèce : ${o.e ? `${maj(o.e.f || o.e.l)} (${o.e.l})${o.sur ? '' : ', à confirmer'}` : 'à identifier'}\nDate : ${new Date(o.quand).toLocaleString('fr-FR')}\n${L}\nNombre : ${o.nb || 'non noté'}\n${o.meteo ? `Météo : ${o.meteo.t} °C, vent ${Math.round(o.meteo.v)} km/h\n` : ''}Notes : ${o.texte || 'aucune'}\n\nEnvoyé depuis Aëlivenn`; partager({ title: 'Observation naturaliste', text }, [...o.photos.map((p, i) => new File([p], `photo-${i + 1}.jpg`, { type: 'image/jpeg' })), ...o.sons.map((s, i) => new File([s], `son-${i + 1}.${/mp4/.test(s.type) ? 'm4a' : 'webm'}`, { type: s.type }))]); };
+  $('#env').onclick = () => { const L = o.lieu ? `Lieu : ${o.lieu.nom ? o.lieu.nom + ', ' : ''}${o.lieu.lat}, ${o.lieu.lon}${o.lieu.pr ? ` (à ${o.lieu.pr} m près)` : ''}\nCarte : https://www.openstreetmap.org/?mlat=${o.lieu.lat}&mlon=${o.lieu.lon}` : 'Lieu : non noté'; const text = `Observation naturaliste\n\nEspèce : ${o.e ? `${maj(o.e.f || o.e.l)} (${o.e.l})${o.sur ? '' : ', à confirmer'}` : 'à identifier'}\n${o.props?.length ? `Propositions de l’appli : ${o.props.map(p => `${maj(p.f || p.l)} ${Math.round(p.p * 100)} %`).join(', ')}\n` : ''}Date : ${new Date(o.quand).toLocaleString('fr-FR')}\n${L}\nNombre : ${o.nb || 'non noté'}\n${o.meteo ? `Météo : ${o.meteo.t} °C, vent ${Math.round(o.meteo.v)} km/h\n` : ''}Notes : ${o.texte || 'aucune'}\n\nEnvoyé depuis Aëlivenn`; partager({ title: 'Observation naturaliste', text }, [...o.photos.map((p, i) => new File([p], `photo-${i + 1}.jpg`, { type: 'image/jpeg' })), ...o.sons.map((s, i) => new File([s], `son-${i + 1}.${/mp4/.test(s.type) ? 'm4a' : 'webm'}`, { type: s.type }))]); };
 }
 async function partager(d, files = []) { try { const f = files.length ? { ...d, files } : d; if (navigator.canShare?.(f)) return await navigator.share(f); if (navigator.share) return await navigator.share(d); await navigator.clipboard.writeText([d.text, d.url].filter(Boolean).join('\n')); mot('Copié. Tu peux le coller où tu veux.'); } catch (e) { if (e.name !== 'AbortError') mot('Le partage n’a pas marché.'); } }
+
+/* ---------- Plus, lieux, aider ---------- */
+async function plus() { vue.innerHTML = `<div class="w tete"><h1>Tout le reste</h1>${tuiles([...TUILES, ['#/ciel', 't5', 'Ciel et marées', 'Soleil, lune, étoiles filantes'], ['#/hors', 't6', 'Emporter sans réseau', 'Avant un bivouac'], ['#/outils', 't7', 'Outils et réglages', 'SOS, boussole, décor, sauvegarde'], ['#/sources', 't8', 'Sources et crédits', 'D’où vient chaque information']])}</div>`; }
+async function aider() { vue.innerHTML = `<div class="w tete"><h1>Aider la nature</h1><p>Qui appeler, et à qui tes observations servent vraiment.</p>${contacts()}<div class="rang"><a class="btn p" href="#/bilan">Préparer mon bilan du jour</a></div></div>`; }
+async function pageLieux() {
+  const T = await mesLieux(), l = (await B.tout('obs')).filter(o => o.lieu);
+  vue.innerHTML = `<div class="w tete"><h1>Mes lieux</h1><p>${l.length ? `${l.length} observation${l.length > 1 ? 's' : ''} sur la carte.` : 'Tes observations apparaîtront ici dès qu’elles auront un lieu.'}</p><div id="ca" class="ca"></div><div class="rang"><button class="btn p" id="l-n">Enregistrer un lieu</button></div><div id="l-f"></div><ul class="liste">${T.map((t, i) => `<li class="ligne-l"><span><b>${esc(t.nom)}</b><span class="petit">${t.lat}, ${t.lon}. ${l.filter(o => Math.hypot(o.lieu.lat - t.lat, (o.lieu.lon - t.lon) * .73) < .008).length} observations autour</span></span><button class="btn" data-o="${i}">Oublier</button></li>`).join('')}</ul></div>`;
+  $('#l-n').onclick = () => blocLieu($('#l-f'), null, async v => { if (v?.nom && (await mesLieux()).some(t => t.nom === v.nom)) pageLieux(); }, OUT); $$('[data-o]').forEach(b => b.onclick = async () => { await oteLieu(T[+b.dataset.o].nom); pageLieux(); });
+  try { const { m, L } = await carte($('#ca'), T[0] || l[0]?.lieu || lieu(), 12), g = []; for (const t of T) { L.marker([t.lat, t.lon], { icon: point(L, 'var(--mousse)', 34), title: t.nom }).bindPopup(esc(t.nom)).addTo(m); g.push([t.lat, t.lon]); } for (const o of l) { L.marker([o.lieu.lat, o.lieu.lon], { icon: point(L) }).bindPopup(`<a href="#/o/${o.id}">${esc(o.e ? maj(o.e.f || o.e.l) : 'À identifier')}</a><br>${date(o.quand)}`).addTo(m); g.push([o.lieu.lat, o.lieu.lon]); } if (g.length > 1) m.fitBounds(g, { padding: [30, 30], maxZoom: 15 }); } catch { $('#ca').innerHTML = '<p style="padding:20px">La carte a besoin de réseau la première fois.</p>'; }
+}
 
 /* ---------- Outils ---------- */
 async function outils() {
   const L = [['auto', 'Selon l’heure'], ['jour', 'Clair'], ['soir', 'Sombre'], ['affut', 'Affût rouge']], l = lieu();
   vue.innerHTML = `<div class="w tete"><h1>Outils</h1>
   <section><h2>Lumière</h2><div class="puces" id="lum" style="flex-wrap:wrap">${L.map(([k, t]) => `<button data-l="${k}" aria-pressed="${(REG.lum || 'auto') === k}">${t}</button>`).join('')}<button id="calme" aria-pressed="${!!REG.calme}">Mouvement réduit</button></div><p class="petit" style="margin-top:10px">L'affût rouge garde tes yeux habitués à la nuit et dérange moins les animaux. Baisse aussi la luminosité du téléphone.</p></section>
+  <section><h2>Décor</h2><div class="puces" id="sai" style="flex-wrap:wrap">${[['auto', 'Selon la saison'], ...Object.entries(SAISONS).map(([k, v]) => [k, v.nom])].map(([k, t]) => `<button data-s="${k}" aria-pressed="${(REG.saison || 'auto') === k}">${t}</button>`).join('')}</div></section>
   <section><h2>Sur le terrain</h2>
   <button class="ligne" id="pos">${ic('<path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>'.replace(/\.500/g, '.5'))}<b>Ma position</b><span class="petit" id="ppos">${l.defaut ? 'Bidart, choisi par défaut. Appuie pour utiliser ta vraie position.' : `${l.lat}, ${l.lon}`}</span></button>
   <button class="ligne" id="sos">${ic('<path d="M12 4 3 19h18ZM12 10v4M12 16.8v.2"/>')}<b>Urgence</b><span class="petit">Appeler le 112 et envoyer ta position</span></button><div id="zs"></div>
@@ -314,6 +358,7 @@ async function outils() {
   <button class="ligne" id="exp">${ic('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>')}<b>Sauvegarder mon carnet</b><span class="petit">Un fichier à ranger ailleurs, avec photos et sons</span></button><label class="ligne">${ic('<path d="M12 20V9m-4 4 4-4 4 4M5 5h14"/>')}<b>Remettre une sauvegarde</b><span class="petit">Choisir le fichier</span><input type="file" accept=".json,application/json" id="imp" hidden></label>
   <a class="ligne" href="#/sources">${ic('<path d="M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>')}<b>Sources et crédits</b><span class="petit">D'où vient chaque information</span></a></section></div>`;
   $('#lum').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'calme') await regle('calme', !REG.calme); else await regle('lum', b.dataset.l); lumiere(); $$('#lum button').forEach(b => b.setAttribute('aria-pressed', b.id === 'calme' ? !!REG.calme : (REG.lum || 'auto') === b.dataset.l)); };
+  $('#sai').onclick = async e => { const b = e.target.closest('button'); if (!b) return; await regle('saison', b.dataset.s); saison(REG); $$('#sai button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   $('#pos').onclick = async () => { $('#ppos').textContent = 'Recherche…'; const p = await positionne(); if (!p) return $('#ppos').textContent = 'Position refusée ou introuvable. Autorise la localisation pour ce site.'; await regle('lieu', { ...p, nom: 'Ta position' }); $('#ppos').textContent = `${p.lat}, ${p.lon}, à ${p.pr} m près`; };
   $('#sos').onclick = async () => { const z = $('#zs'); z.innerHTML = `<div class="rang"><a class="btn p" href="tel:112">Appeler le 112</a><a class="btn" href="sms:114">SMS au 114</a></div><p class="petit">Le 114 répond par écrit, si tu ne peux pas parler ou entendre.</p><p id="sp">Je cherche ta position…</p>`; const p = await positionne(); $('#sp').innerHTML = p ? `<b style="font:700 26px var(--serif)">${p.lat}<br>${p.lon}</b><br>à ${p.pr} m près, ${heure(Date.now())}` : 'Position introuvable. Décris ce que tu vois autour de toi.'; if (p) { const b = document.createElement('button'); b.className = 'btn l'; b.textContent = 'Envoyer ma position à un proche'; b.onclick = () => partager({ title: 'Ma position', text: `Je suis ici, à ${heure(Date.now())} : ${p.lat}, ${p.lon} (à ${p.pr} m près)\nhttps://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}` }); z.append(b); } };
   $('#bou').onclick = () => { const z = $('#zb'); z.innerHTML = '<p style="text-align:center"><svg viewBox="-60 -60 120 120" style="width:220px;height:220px;stroke-width:1.5"><circle r="55"/><g id="ros"><path d="M0-44 9 0H-9Z" fill="var(--vif)" stroke="none"/><path d="M0 44 9 0H-9Z" fill="var(--trait)" stroke="none"/><text y="-46" text-anchor="middle" style="font:700 10px sans-serif;fill:var(--encre);stroke:none">N</text></g></svg><br><b id="cap">En attente du capteur…</b></p>'; let vu = 0; const f = e => { const g = $('#ros'); if (!g) return removeEventListener('deviceorientationabsolute', f); if (e.alpha == null) return; vu = 1; const a = e.alpha; g.setAttribute('transform', `rotate(${a})`); const c = (360 - a) % 360; $('#cap').textContent = `${Math.round(c)}°, ${['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'][Math.round(c / 45) % 8]}`; }; addEventListener('deviceorientationabsolute', f); setTimeout(() => { if (!vu && $('#cap')) $('#cap').textContent = 'Ce téléphone ne donne pas la boussole au navigateur.'; }, 2500); };
@@ -321,6 +366,8 @@ async function outils() {
   $('#imp').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!d.aelivenn) throw 0; const bl = async u => (await fetch(u)).blob(); for (const o of d.obs) { o.photos = await Promise.all(o.photos.map(bl)); o.sons = await Promise.all(o.sons.map(bl)); await B.mets('obs', o); } for (const i of d.retirees || []) { retirees.add(i); await B.mets('retirees', 1, i); } mot(`${d.obs.length} observations remises dans le carnet.`); } catch { mot('Ce fichier n’est pas une sauvegarde d’Aëlivenn.'); } };
 }
 async function sources() {
-  vue.innerHTML = `<div class="w tete"><a class="retour pl" href="#/outils" aria-label="Retour">${RET}</a><h1>D'où viennent les informations</h1><p>Aucune donnée n'est inventée. Quand une base ne sait pas, l'appli écrit « inconnu ».</p><section><h2>Le vivant</h2><p><a href="https://www.inaturalist.org">iNaturalist</a> : noms, photos et sons, avec leur auteur et leur licence. Pour les animaux, seules les photos marquées « vivant » par un observateur sont prises.</p><p><a href="https://www.gbif.org">GBIF</a> : observations par mois et par lieu, statut mondial de la Liste rouge de l'UICN.</p><p><a href="https://fr.wikipedia.org">Wikipédia</a> : textes, sous licence CC BY-SA 4.0.</p></section><section><h2>Les mesures</h2>${Object.values(ME.s).map(s => `<p><a href="${s[1]}">${s[0]}</a></p>`).join('')}<p>Lues grâce à la collection traitdata de RS-eco.</p></section><section><h2>Le reste</h2><p>Météo : <a href="https://open-meteo.com/">Open-Meteo</a>. Contours des terres : Natural Earth. Étoiles filantes : <a href="https://www.imo.net/">International Meteor Organization</a>.</p><p>Tes photos, tes sons et tes lieux restent dans ton téléphone.</p></section></div>`;
+  vue.innerHTML = `<div class="w tete"><a class="retour pl" href="#/outils" aria-label="Retour">${RET}</a><h1>D'où viennent les informations</h1><p>Aucune donnée n'est inventée. Quand une base ne sait pas, l'appli écrit « inconnu ».</p><section><h2>Le vivant</h2><p><a href="https://www.inaturalist.org">iNaturalist</a> : noms, photos et sons, avec leur auteur et leur licence. Pour les animaux, seules les photos marquées « vivant » par un observateur sont prises.</p><p><a href="https://www.gbif.org">GBIF</a> : observations par mois et par lieu, statut mondial de la Liste rouge de l'UICN.</p><p><a href="https://fr.wikipedia.org">Wikipédia</a> : textes, sous licence CC BY-SA 4.0.</p></section><section><h2>Les mesures</h2>${Object.values(ME.s).map(s => `<p><a href="${s[1]}">${s[0]}</a></p>`).join('')}<p>Lues grâce à la collection traitdata de RS-eco.</p></section><section><h2>Le reste</h2><p>Reconnaissance des photos : <a href="https://imageomics.org/bioclip-2/">BioCLIP 2</a>, Imageomics Institute, licence MIT, dans ton téléphone. Moteur : ONNX Runtime Web, licence MIT.</p><p>Météo : <a href="https://open-meteo.com/">Open-Meteo</a>. Cartes et recherche de lieux : <a href="https://geoservices.ign.fr/">IGN Géoplateforme</a>, et <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> hors de France. Carte affichée avec Leaflet. Contours des terres : Natural Earth. Étoiles filantes : <a href="https://www.imo.net/">International Meteor Organization</a>.</p><p>Tes photos, tes sons et tes lieux restent dans ton téléphone.</p></section><section><h2>Le décor des saisons</h2><p>Vraies photos d'iNaturalist, détourées et assemblées. Neige, flocons et empreintes dessinés.</p><p class="petit" id="cd"></p></section></div>`;
+  fetch('deco/credits.json').then(r => r.json()).then(l => { $('#cd').innerHTML = l.map(c => `<a href="https://www.inaturalist.org/observations/${c[3]}"><i>${c[0]}</i></a> : ${esc(c[1])}, ${LIC[c[2]] || c[2].toUpperCase()}`).join('. ') + '.'; }).catch(() => { });
 }
+const OUT = { get C() { return C; }, get ME() { return ME; }, get parId() { return parId; }, get REG() { return REG; }, vue, esc, maj, nom, nomG, img, vignette, ici, etiq, ordre, lignePuce, MOIS, LIC, mot, lieu, lien, partager, nouvelle, spectre };
 depart().catch(e => { console.error(e); vue.innerHTML = '<p class="attente">Le carnet ne s’ouvre pas. Vérifie le réseau pour la première ouverture, puis recharge.</p>'; });
