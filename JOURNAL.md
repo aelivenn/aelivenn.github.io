@@ -41,3 +41,4 @@
 - Chaque nouvel envoi remet la mise en ligne au bout de la file : grouper les envois.
 - Hébergement de secours prévu chez Cloudflare Pages (adresse voulue : aelivenn.pages.dev), relié au dépôt, car la file GitHub ne démarre pas. Garder ensuite une seule adresse : le carnet de l'utilisateur est lié à l'adresse.
 - Hugging Face renvoie ses fichiers vers us.aws.cdn.hf.co : à autoriser aussi.
+- Chaîne alimentaire GloBI testée puis retirée : trop d'erreurs dans les prédateurs. À reprendre avec un filtre par nombre d'études.

@@ -168,7 +168,9 @@ function lireTuile(b, f) {
   });
 }
 
-/* ---------- Qui mange qui : GloBI ---------- */
+/* ---------- Qui mange qui : GloBI ----------
+   Non utilisé pour l'instant : la base mélange parasites et erreurs (elle fait manger la hulotte par le hareng).
+   Avant de l'afficher, il faut compter les études par lien et n'en garder que les solides. */
 export async function chaine(latin) {
   const q = async verbe => { try { const d = await json(`https://api.globalbioticinteractions.org/taxon/${encodeURIComponent(latin)}/${verbe}?type=json.v2&limit=300`, 1); const n = {}; for (const r of d || []) for (const c of [].concat(r.target_taxon_name || r.target?.name || [])) if (/^[A-Z][a-z]+ [a-z-]+$/.test(c)) n[c] = (n[c] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 25).map(e => e[0]); } catch { return null; } };
   const [mange, mangePar] = await Promise.all([q('eats'), q('eatenBy')]); return { mange, mangePar };
@@ -198,7 +200,7 @@ export async function fiche(id, { suivi = () => {}, complet = true } = {}) {
   const pose = (cle, p) => p.then(v => { f[cle] = v; }, () => { f[cle] = null; f.manque.push(cle); }).then(() => suivi(f));
   await Promise.all([
     pose('photos', photos(id, t.g, { complet, premiers: t.choix })), type(t.g) === 'animal' || t.g === 'Insecta' ? pose('sons', sons(id)) : 0,
-    pose('texte', texte(t.wiki || t.l)), pose('gbif', gbif(t.l, t.lignee[0]?.l)), type(t.g) === 'autre' ? 0 : pose('chaine', chaine(t.l))]);
+    pose('texte', texte(t.wiki || t.l)), pose('gbif', gbif(t.l, t.lignee[0]?.l))]);
   return f;
 }
 export async function chercher(q) {
