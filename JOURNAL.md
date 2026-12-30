@@ -57,3 +57,7 @@ Fait :
 RÈGLE ABSOLUE : aucun animal mort, aucune chasse. iNaturalist classe des oiseaux morts sous « plume ». Donc les photos d'indices d'animaux ne s'affichent que si leur numéro est dans `donnees/indices-ok.json`, vu à l'œil. Une fiche récoltée n'entre dans `donnees/fiches/liste.json` qu'après contrôle visuel de ses photos.
 
 Reste : finir la récolte des vertébrés (`node outils/recolte.mjs outils/vertebres64.txt`, reprend où elle s'est arrêtée), contrôler, puis BirdNET pour les chants, premiers secours, espèces domestiques et disparues, clés xeno-canto et Pl@ntNet.
+
+Suite, même soir : 160 fiches complètes et contrôlées à l'œil (1 542 photos regardées, 303 écartées). Portraits contrôlés dans `outils/portraits-verifies.json`. Pour un animal, `emballer.py` ne prend une photo de remplacement que si l'espèce est dans `outils/photos-libres-vues.json`.
+
+Textes filtrés par `outils/filtre_textes.py` : pas de légendes, pas de cuisine, pas de chasse racontée.
