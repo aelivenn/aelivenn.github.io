@@ -1,0 +1,4 @@
+// Ajoute les portraits choisis aux fiches déjà récoltées.
+import { readdirSync, readFileSync, writeFileSync } from 'fs'; import { choisies } from '../app/moteur.js';
+const L = readdirSync('donnees/fiches').filter(f => /^\d+\.json$/.test(f)).filter(f => !JSON.parse(readFileSync('donnees/fiches/' + f)).choix);
+for (let k = 0; k < L.length; k += 20) { const ids = L.slice(k, k + 20).map(f => f.slice(0, -5)); const d = await (await fetch('https://api.inaturalist.org/v1/taxa/' + ids.join(','))).json(); for (const t of d.results) { const p = `donnees/fiches/${t.id}.json`, f = JSON.parse(readFileSync(p)), c = choisies(t), s = new Set(c.map(x => x.i)); f.choix = c; f.photos = [...c, ...(f.photos || []).filter(x => !s.has(x.i))]; writeFileSync(p, JSON.stringify(f)); console.log(t.name, c.length, f.photos.length); } await new Promise(r => setTimeout(r, 1500)); }
