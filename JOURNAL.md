@@ -33,3 +33,9 @@
 7. Écouter la Terre, entendre comme un animal, récits.
 8. Espèces disparues, animaux domestiques.
 9. Recherche d'une photo libre pour les 5 800 espèces qui n'en ont pas.
+
+## État au 30 décembre 2026, 21 h 20
+- Version 2 rangée dans le dépôt. Testée sur écran de téléphone simulé : recherche, tris, fiches, globe, carnet, photo, micro, sauvegarde, sans réseau. Pas encore essayée sur un vrai téléphone.
+- **Mise en ligne bloquée** : GitHub laisse « pages build and deployment » en attente depuis la création du dépôt, les robots (Actions) aussi. À vérifier côté compte : adresse mail confirmée, message sur la page Actions.
+- Hôtes à autoriser pour la suite : huggingface.co et ses serveurs de fichiers (BioCLIP), api.globalbioticinteractions.org (chaîne alimentaire).
+- Chaque nouvel envoi remet la mise en ligne au bout de la file : grouper les envois.
