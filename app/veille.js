@@ -14,6 +14,6 @@
     return O;
   }
   // En fond : on ne dit que le nouveau, et jamais plus de deux choses à la fois.
-  async function veille(reg) { const O = await regarde(), D = await lis('alertes-dites') || {}, N = O.filter(o => !D[o.c] || Date.now() - D[o.c] > o.n * 864e5).sort((a, b) => !!b.fort - !!a.fort).slice(0, 2); for (const o of N) { await reg.showNotification(o.t, { body: o.d, icon: 'app/aube-192.png', badge: 'app/aube-192.png', tag: o.c, lang: 'fr', data: { u: o.u } }); D[o.c] = Date.now(); } for (const k in D) if (Date.now() - D[k] > 120 * 864e5) delete D[k]; await mets(D, 'alertes-dites'); return N.length; }
+  async function veille(reg) { const O = await regarde(), D = await lis('alertes-dites') || {}, N = O.filter(o => !D[o.c] || Date.now() - D[o.c] > o.n * 864e5).sort((a, b) => !!b.fort - !!a.fort).slice(0, 2); for (const o of N) { await reg.showNotification(o.t, { body: o.d, icon: 'app/clairiere-192.png', badge: 'app/clairiere-192.png', tag: o.c, lang: 'fr', data: { u: o.u } }); D[o.c] = Date.now(); } for (const k in D) if (Date.now() - D[k] > 120 * 864e5) delete D[k]; await mets(D, 'alertes-dites'); return N.length; }
   self.Veille = { regarde, veille, COTES, pres };
 })(self);
