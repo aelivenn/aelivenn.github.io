@@ -97,3 +97,4 @@ Demandes : analyses sans téléchargement à lancer, réseau mobile accepté ; p
 - **Robot des actualités** : `.github/workflows/actualites.yml` lance `outils/actus.mjs` chaque nuit, écrit `donnees/actualites-auto.json`. Filtre NON : chasse, animaux morts, domestiques.
 - **Balade** (`app/balade.js`), **écoute de l'aube** (`app/aube.js`, `app/capte.js`), **qui croiser maintenant** (`app/croiser.js`).
 - **Deuxième oreille** : `ia/voix.bin`, apprise sur les empreintes de BirdNET (atelier travail/voix.py, fond.py, appr.py ; `outils/voix.py` l'écrit). Changer `?v=` dans `app/ia-son.js` à chaque nouvelle version. Le sanglier n'est pas annoncé : trop peu fiable.
+- **Galeries** : 325 environ contrôlées. Reprise : `node outils/recolte.mjs liste` (ne touche plus aux fiches de liste.json), puis lot.py, garde.py.
