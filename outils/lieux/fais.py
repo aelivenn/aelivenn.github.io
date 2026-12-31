@@ -15,6 +15,14 @@ for i,x in json.load(open(W+'choix.json')).items():p[int(i)]=[x[0],x[1],x[2],au(
 B=json.load(open(W+'bat.json'))
 for k in (9,21,39,52,68):p[B[k][5]]=['i',B[k][0],B[k][1],au(B[k][2]),K.index(B[k][3])]
 for i in json.load(open(W+'non.json')) if os.path.exists(W+'non.json') else []:p.pop(i,None)
+# La même photo va aussi dans « Ses indices » : outils/traces-choix.json, en tête de l'espèce
+TC=json.load(open(R+'outils/traces-choix.json'));deja={x[2][0] for x in TC};neuf=[]
+src={int(i):x[1:] for i,x in json.load(open(W+'choix.json')).items()};src.update({B[k][5]:B[k][:5] for k in (9,21,39,52,68)})
+for i,x in src.items():
+    if i not in p or x[0] in deja or i not in ES:continue
+    q=p[i][0];ins=ES[i][1] not in('Aves','Mammalia','Reptilia','Amphibia');c={'n':'abri' if ins else 'nid','t':'terrier','j':'terrier','h':'terrier','k':'terrier','i':'terrier','a':'abri' if ins else 'terrier','c':'cocon','y':'cocon','b':'cocon','w':'toile','o':'oeuf','p':'oeuf','l':0}.get(q)
+    if c:neuf.append([i,c,x[:5]])
+json.dump(neuf+TC,open(R+'outils/traces-choix.json','w'),ensure_ascii=False,separators=(',',':'));print('indices en plus',len(neuf))
 # exemples posés à la main : mammifères, reptiles et amphibiens sans photo à eux
 T={};x={}
 def ex(k,src,nom):T[k]=[*p[src],nom]

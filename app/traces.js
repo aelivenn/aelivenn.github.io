@@ -12,7 +12,7 @@ export const CAT = {
   oeuf: ['Œufs et pontes', 'On ne touche à rien. Une coquille vide au sol est souvent portée là par les parents.'],
   terrier: ['Terriers et abris', 'Reste à côté de l’entrée, jamais devant. Des toiles d’araignée en travers veulent dire que personne n’est passé.'],
   toile: ['Toiles', 'La forme de la toile suffit parfois à nommer la famille. La rosée du matin les fait apparaître.'],
-  cocon: ['Cocons et nids de soie', 'Ne touche jamais un nid de processionnaires : leurs poils brûlent la peau et les yeux.'],
+  cocon: ['Cocons, chrysalides et nids de soie', 'Ne touche jamais un nid de processionnaires : leurs poils brûlent la peau et les yeux.'],
   mue: ['Mues', 'La peau vide qu’un animal laisse en grandissant. Sur les roseaux, celles des libellules.'],
   galle: ['Galles', 'La plante les fabrique autour d’une larve. Une forme, une espèce, souvent un seul arbre.'],
   poil: ['Poils, piquants et bois', 'Sur un barbelé, une écorce ou une souche. Frotte un poil entre tes doigts : celui du blaireau roule mal, il est ovale. Les bois de cerf tombent chaque année, à la fin de l’hiver.'],

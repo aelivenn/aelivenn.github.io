@@ -31,7 +31,7 @@ export const MI = {
   estran: ['Rochers à marée basse', /\bestran\b|\bintertidale?\b|\bzones? de balancement\b|\brochers? (littoraux|côtiers|marins)|\bcôtes? rocheuses?\b|\bmarée basse\b|\blittoral rocheux\b/],
   fond: ['Fond marin', /\bposidonies?\b|\bherbiers? marins?\b|\bfonds? (marins?|sableux|rocheux|vaseux)|\bzostères?\b|\bsubstrats? (durs?|meubles?)/],
   recif: ['Récif de corail', /\brécifs?\b|\bcoralliens?\b/],
-  ocean: ['Pleine mer', /\bpleine mer\b|\bhaute mer\b|\bau large\b|\bpélagiques?\b|\bmilieu marin\b|\beaux (côtières|marines)|\bocéanique\b/, 'mer'],
+  ocean: ['Océan', /\bpleine mer\b|\bhaute mer\b|\bau large\b|\bpélagiques?\b|\bmilieu marin\b|\beaux (côtières|marines)|\bocéanique\b/, 'mer'],
   mangrove: ['Mangrove', /\bmangroves?\b/], savane: ['Savane', /\bsavanes?\b/, 'savane'], desert: ['Désert', /\bdéserts?\b|\bdésertiques?\b|\bsemi-arides?\b/, 'desert'], toundra: ['Toundra', /\btoundras?\b/, 'toundra'], glace: ['Banquise', /\bbanquises?\b/]
 };
 export function milieux(texte, tags = [], n = 4) {
