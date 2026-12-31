@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#17352b"/>
+<path d="M0 352C90 326 170 330 256 338S430 326 512 344V512H0Z" fill="#2c5f49"/>
+<!-- étang -->
+<ellipse cx="318" cy="381" rx="100" ry="27" fill="#8fc6c4"/>
+<path d="M262 387q14-7 28 0t28 0M322 396q12-6 24 0t24 0" fill="none" stroke="#3f8585" stroke-width="5" stroke-linecap="round"/>
+<!-- sapin -->
+<rect x="223" y="318" width="22" height="42" rx="3" fill="#7b5136"/>
+<path d="M234 84 192 158h17l-41 66h20l-48 101h94Z" fill="#5f9c78"/>
+<path d="M234 84 276 158h-17l41 66h-20l48 101h-94Z" fill="#83bd97"/>
+<!-- papillon -->
+<g transform="translate(136 160) rotate(-18)" fill="#f2a65a"><path d="M-2 2C-10-30-46-36-44-12-43 4-24 8-4 8-26 10-34 22-26 34-17 45-4 26-1 12Z"/><path d="M2 2C10-30 46-36 44-12 43 4 24 8 4 8 26 10 34 22 26 34 17 45 4 26 1 12Z"/><path d="M0-10V28M0-10-9-24M0-10 9-24" stroke="#f3ead6" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>
+<!-- oiseau -->
+<path transform="translate(368 158)" d="M-46 10C-38 0-28-2-18 0-14-24-2-42 22-50 18-32 18-18 20-6 32-4 44 2 56 16 42 12 32 12 22 14 8 26-14 26-28 14-34 12-40 12-46 10Z" fill="#dfe7d8"/>
+<!-- champignon -->
+<g transform="translate(114 346)"><path d="M-9 0C-8 14-10 26-14 32H14C10 26 8 14 9 0Z" fill="#f3ead6"/><path d="M-36 4C-34-22-18-34 0-34S34-22 36 4C20 9-20 9-36 4Z" fill="#e2643c"/><circle cx="-14" cy="-12" r="5" fill="#f3ead6"/><circle cx="6" cy="-20" r="5.5" fill="#f3ead6"/><circle cx="19" cy="-6" r="4" fill="#f3ead6"/></g>
+<!-- poisson -->
+<g transform="translate(318 324) rotate(-58) scale(.86)"><path d="M36 0C24-17-2-19-22-4L-42-17C-38-6-38 6-42 17L-22 4C-2 19 24 17 36 0Z" fill="#e9f1f0"/><circle cx="20" cy="-3" r="3.6" fill="#17352b"/></g>
+<path d="M286 372q-7-7-6-15M330 370q3-9 10-13" stroke="#dff0ef" stroke-width="5" stroke-linecap="round" fill="none"/>
+<!-- renard -->
+<g transform="translate(395 305) scale(.92)"><path d="M-40-8-22-14-20-36-9-24-2-34 4-16C22-2 28 18 26 42 44 40 48 24 40 6 58 20 58 58 26 60H-16C-17 54-13 51-7 50-9 36-11 22-13 8-22 6-32 0-40-8Z" fill="#e2783c"/><path d="M40 6C58 20 57 40 46 52 48 36 46 20 40 6Z" fill="#f3ead6"/></g>
+</svg>

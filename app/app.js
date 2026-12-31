@@ -22,6 +22,7 @@ import { loin, charge as chargeMonde, cherche as chercheMonde, portrait } from '
 import { pageAlbum, livreDe, rencontres } from './album.js';
 import { pageQuete } from './quete.js';
 import { blocLieu, mesLieux, oteLieu, gardeLieu, position as positionne, carte, point } from './lieux.js';
+import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris } from './cris.js';
 import { bilan, contacts } from './bilan.js';
 import { saison, SAISONS } from './saison.js';
 import { accueil } from './accueil.js';
@@ -68,7 +69,7 @@ const etiq = r => ME.e[r[1]]?.t || (r[11] ? r[11].split(' ') : []), dedans = r =
 async function depart() {
   const j = u => fetch(u).then(r => r.json());
   [C, ME, GRP] = await Promise.all([j('donnees/catalogue.json'), j('donnees/mesures.json'), j('donnees/groupes.json')]); OTE = new Set(GRP.ote);
-  j('donnees/jeux.json').then(d => { for (const [i, u, q, k, o] of d.sons) { QUI.set(u, { i, loc: u, q, k, o }); SONS.has(i) ? SONS.get(i).push(u) : SONS.set(i, [u]); } }).catch(() => { }); j('donnees/sons-liens.json').then(d => LOIN = d).catch(() => { });
+  j('donnees/jeux.json').then(d => { for (const [i, u, q, k, o] of d.sons) { QUI.set(u, { i, loc: u, q, k, o }); SONS.has(i) ? SONS.get(i).push(u) : SONS.set(i, [u]); } }).catch(() => { }); j('donnees/sons-liens.json').then(d => LOIN = d).catch(() => { }); chargeCris();
   GRP.r = new Map(C.e.map((r, i) => [r[0], GRP.f[i]])); C.e = C.e.filter(r => !OTE.has(r[0])); parId = new Map(C.e.map(r => [r[0], r])); C.m = []; F.ou = await B.lis('reglages', 'portee') || 0; await ZO.rouvre().catch(() => { });
   try { for (const o of await B.tout('obs')) if (o.e?.g !== undefined && !parId.has(o.e.i)) { const r = [o.e.i, o.e.l, o.e.f || 0, o.e.g, o.e.a || [], 0, 0, 0, 0, o.e.p || 0, -1, null, 1]; parId.set(r[0], r); C.m.push(r); } } catch { } // espèces d'ailleurs déjà au carnet
   for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison', 'meteo', 'balade', 'pas', 'accueilli', 'alertes']) REG[k] = await B.lis('reglages', k);
@@ -262,7 +263,7 @@ const douze = (l, h) => { const o = h ? [h] : [], par = {}; for (const p of l) i
 function rendFiche(f, r) {
   if (f.lignee.some(a => a.l === 'Strigiformes')) for (const p of f.photos || []) if (p.c === 'crotte') p.c = 'pelote ou fiente';
   fEnCours = f; const sci = REG.niveau === 'sci', m0 = ME.e[f.l] || {}, tv = f.texte?.v || [], racine = v => v[0].split(/[ ,]/)[0], me = { ...m0, v: m0.v || tv.length ? [...(m0.v || []), ...tv.filter(v => !(m0.v || []).some(w => racine(w) === racine(v))).map(v => [...v, 'wk'])] : null }, sure = PRETES.has(f.i) || !['Aves', 'Mammalia', 'Reptilia', 'Amphibia'].includes(f.g), ph0 = (sure ? f.photos || [] : r?.[9] ? [{ i: r[9][0], e: r[9][1], u: 1, c: 'portrait', q: r[9][2], k: C.k[r[9][3]], o: null }] : []).filter(p => (!INDICE.has(p.c) || INDICES.has(p.i)) && !retirees.has(p.i)), h = ph0.find(p => p.c === 'portrait') || ph0[0], ph = douze(ph0, h), t = f.texte, m = new Date().getMonth(), NOM = maj(f.f || f.l), animal = ['animal', 'insecte'].includes(Mo.type(f.g));
-  const u = f.gbif?.uicn || null, S = tousSons(f), src = new Set((me.v || []).map(v => v[2]).filter(k => k !== 'wk')); if (me.r) src.add('elt');
+  const u = f.gbif?.uicn || null, S = varies(tousSons(f)), src = new Set((me.v || []).map(v => v[2]).filter(k => k !== 'wk')); if (me.r) src.add('elt');
   const partie = k => { const x = t?.p[k]; if (!x) return ''; return `<section><h2>${animal ? TITRES[k] : { reconnaitre: 'La reconnaître', nourriture: 'Se nourrir', petits: 'Fleurir et se reproduire', habitat: 'Où elle pousse', vie: 'Sa vie', voix: '' }[k] || TITRES[k]}</h2>${k === 'nourriture' && me.r ? regime(me.r) : ''}${sci ? paras(x) : leger(x)}</section>`; };
   const regime = l => `<div class="reg">${l.map(([n, p]) => `<div style="--p:${p}%"><b>${n}</b><b>${p} %</b><span></span></div>`).join('')}</div>`;
   const ordre = ['reconnaitre', 'confusions', 'vie', 'nourriture', 'petits', 'habitat', 'menaces', 'danger'];
@@ -277,7 +278,7 @@ function rendFiche(f, r) {
   ${t?.de ? `<p class="petit">Pas encore d'article en français sur cette espèce. Voici ce qu'on sait de son ${t.de[0]}, <i>${esc(t.de[1])}</i>.</p>` : ''}
   <p style="font-size:20px">${t ? esc(phrases(t.intro, sci ? 99 : 2)) : '<span class="inconnu">Aucun texte en français trouvé, ni sur l’espèce, ni sur son genre, ni sur sa famille.</span>'}</p>
   <div class="choix" role="group" aria-label="Niveau de lecture"><button data-n="simple" aria-pressed="${!sci}">Simple</button><button data-n="sci" aria-pressed="${sci}">Scientifique</button></div>
-  ${animal && (f.sons?.liste || S.length || LOIN[f.i]) ? `<section><h2>L'écouter</h2>${S.length ? `<div class="sons">${S.slice(0, sci ? 12 : 6).map(son).join('')}</div>${sci ? '' : S.length > 6 ? `<p class="petit" style="margin-top:8px">${S.length - 6} autres sons en mode scientifique.</p>` : ''}` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}</section>` : ''}
+  ${animal && (f.sons?.liste || S.length || LOIN[f.i]) ? `<section><h2>L'écouter</h2>${S.length ? `${resumeCris(S.slice(0, sci ? 12 : 6))}<div class="sons">${S.slice(0, sci ? 12 : 6).map(son).join('')}</div>${sci ? '' : S.length > 6 ? `<p class="petit" style="margin-top:8px">${S.length - 6} autres sons en mode scientifique.</p>` : ''}` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}</section>` : ''}
   <section><h2>En chiffres</h2>${me.v ? `<dl class="chiffres">${(sci ? me.v : me.v.slice(0, 6)).map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('')}</dl>` : '<p class="inconnu">Mesures inconnues dans les bases consultées. Regarde aussi la description plus bas.</p>'}</section>
   ${ph.length > 1 ? `<section><h2>En images</h2><div class="gal">${ph.map((p, i) => [p, i]).filter(([p]) => p !== h).slice(0, 11).map(([p, i]) => `<button data-ph="${i}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'small')}" alt="${esc(p.c)}"><span>${maj(p.c === 'portrait' && p.s ? p.s : p.c)}</span></button>`).join('')}</div></section>` : ''}
   ${sure || f.partiel ? '' : '<p class="petit">Les autres photos de cette espèce ne sont pas encore contrôlées une par une. Je ne te les montre pas tant que ce n’est pas fait.</p>'}
@@ -319,8 +320,9 @@ function fermer(muet) { document.querySelectorAll('.plein').forEach(d => d.remov
 addEventListener('popstate', () => { if (!feuille.hidden && !feuille.dataset.tenir) fermer(); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !feuille.hidden) history.back(); });
 
 /* ---------- Sons ---------- */
+const resumeCris = S => { const n = bilanCris(S), k = Object.keys(CRIS).filter(k => n[k]); return k.length ? `<div class="ty-l">${k.map(k => `<p><b>${CRIS[k][0]}</b> ${CRIS[k][1]}</p>`).join('')}</div>${S.some(s => TC(s)?.[1] === 'm') ? '<p class="petit">« Sans doute » : l’auteur ne l’a pas précisé, c’est l’avis de l’appli.</p>' : ''}` : ''; };
 let bSon; const stopSon = () => { arrete(); bSon = null; };
-const son = s => `<div class="son"><div class="j"><button class="jouer" aria-label="Écouter">${JOUE}</button><div>${s.loc ? '<canvas></canvas>' : `<b>Enregistrement de terrain</b>`}</div></div><p class="petit" style="margin:8px 0 0">${s.n && REG.niveau === 'sci' ? `Note de l'auteur : « ${esc(s.n)} »<br>` : ''}${esc(s.q)}, ${LIC[s.k]}${s.d ? ', ' + new Date(s.d).toLocaleDateString('fr-FR') : ''}. ${lienObs(s.o, 'Source')}</p></div>`;
+const TC = typeCri, son = s => `<div class="son"><div class="j"><button class="jouer" aria-label="Écouter">${JOUE}</button><div>${s.loc ? '<canvas></canvas>' : `${TC(s) ? '' : '<b>Enregistrement de terrain</b>'}`}</div></div>${TC(s) ? `<p class="ty"><b>${CRIS[TC(s)[0]][0]}</b>${TC(s)[1] === 'a' ? '' : ', sans doute'}</p>` : ''}<p class="petit" style="margin:8px 0 0">${s.n && REG.niveau === 'sci' ? `Note de l'auteur : « ${esc(s.n)} »<br>` : ''}${esc(s.q)}, ${LIC[s.k]}${s.d ? ', ' + new Date(s.d).toLocaleDateString('fr-FR') : ''}. ${lienObs(s.o, 'Source')}</p></div>`;
 function brancheSon(e, s) {
   const b = $('.jouer', e), cv = $('canvas', e); b.onclick = () => { if (bSon === b) return stopSon(); joue(s.loc || s.f, v => { b.innerHTML = v ? PAUSE : JOUE; bSon = v ? b : null; }).catch(() => mot(navigator.onLine ? 'Ce son ne se lit pas sur ce téléphone.' : 'Il faut du réseau pour ce son.')); };
   if (cv) new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); tampon(s.loc).then(a => spectre(cv, a, getComputedStyle(cv).color)).catch(() => { }); } }).observe(cv);

@@ -1,0 +1,12 @@
+// Le type d'un son d'oiseau : chant, appel, alarme, jeune qui réclame, tambourinage.
+// D'abord ce que l'auteur de l'enregistrement a écrit, sinon l'avis de l'appli s'il est assez sûr (donnees/cris.json, fabriqué par outils/cris.py).
+export const CRIS = { chant: ['Chant', 'Plus long et plus travaillé qu’un cri. Il sert à défendre son territoire ou à séduire.'], appel: ['Cri d’appel', 'Un cri court, pour garder le lien avec les autres.'], alarme: ['Cri d’alarme', 'Il signale un danger.'], petit: ['Jeune qui réclame', 'Un petit réclame à manger à ses parents.'], tambour: ['Tambourinage', 'Un pic frappe du bec, ce n’est pas une voix.'] };
+let T; export const charge = async () => T ||= await fetch('donnees/cris.json').then(r => r.json()).catch(() => ({}));
+const OTE = /song ?(thrush|sparrow|birds?|meter)\w*|songbirds?|car alarm|https?:\/\/\S+/gi, DOUTE = /\?|\b(not|no|maybe|perhaps|possib\w*|probabl\w*|unsure|wonder\w*|think|sounds? like|like an?|also|other|and|with|then|plus|followed|background|end|or|et|puis|und|dann|y)\b|&|\+|;/i;
+const MOTS = { alarme: /\b(alarm(?:ing|ed)?(?: ?calls?| ?calling)?|alarmrufe?|cris? d.alarme|scold\w*|mobbing)\b/i, petit: /\b(begging|fledglings?|nestlings?|quémand\w*|juveniles? call\w*|chicks? call\w*|bettel\w*)\b/i, tambour: /\b(drumming|drums?|tambour\w*|trommel\w*)\b/i, chant: /\b(songs?|singing|sang|sings|chant(?:e|eur|ant|s)?|gesang|singend\w*|canto|cantando|subsong|zang)\b/i, appel: /\b(calls?|calling|cris?|rufe?|reclamo|roep)\b/i };
+export function note(d) { d = (d || '').replace(OTE, ' ').trim(); if (!d || d.length > 70 || DOUTE.test(d)) return; const h = Object.keys(MOTS).filter(k => MOTS[k].test(d)).filter((k, _, l) => k !== 'appel' || l.length < 2); return h.length === 1 ? h[0] : undefined; }
+// Rend [type, 'a' (écrit par l'auteur) ou 'm' (avis de l'appli)], ou rien.
+export const type = s => { const a = note(s.n), i = s.i || /(\d+)\.\w+(\?|$)/.exec(s.loc || s.f || '')?.[1]; return a ? [a, 'a'] : T?.[/^sons\//.test(s.loc || '') ? /(\d+)\./.exec(s.loc)[1] : i]; };
+// Montrer des sons variés d'abord : un de chaque type, puis le reste.
+export function varies(S) { const v = new Set(), un = [], r = []; for (const s of S) { const t = type(s)?.[0]; t && !v.has(t) ? (v.add(t), un.push(s)) : r.push(s); } const o = Object.keys(CRIS); return [...un.sort((a, b) => o.indexOf(type(a)[0]) - o.indexOf(type(b)[0])), ...r]; }
+export const bilan = S => { const n = {}; for (const s of S) { const t = type(s)?.[0]; if (t) n[t] = (n[t] || 0) + 1; } return n; };
