@@ -1,6 +1,6 @@
 // Mettre le carnet à l'abri : une copie de tout dans un fichier, et un rappel discret quand elle devient vieille.
 import * as B from './base.js';
-const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 async function copie() {
   const obs = await B.tout('obs'), P = ['{"aelivenn":2,"le":' + JSON.stringify(new Date().toISOString()) + ',"obs":[']; for (let i = 0; i < obs.length; i++) { const o = obs[i]; P.push((i ? ',' : '') + JSON.stringify({ ...o, photos: await Promise.all((o.photos || []).map(v64)), sons: await Promise.all((o.sons || []).map(v64)) })); }
   const reg = {}; for (const k of CLES) { const v = await B.lis('reglages', k); if (v !== undefined) reg[k] = v; } P.push('],"retirees":' + JSON.stringify(await B.cles('retirees')) + ',"reglages":' + JSON.stringify(reg) + '}'); return { b: new Blob(P, { type: 'application/json' }), n: obs.length };
