@@ -1,6 +1,7 @@
 // L'écran d'accueil : un paysage différent chaque jour, la lumière qui reste, la balade préférée, une actualité, la leçon du jour.
 import { loin } from './ailleurs.js';
 import { ouEsTu } from './endroits.js';
+import { aSavoir } from './alertes.js';
 import { enQuete } from './quete.js';
 import A from './ciel.js';
 import * as B from './base.js';
@@ -35,12 +36,13 @@ export async function accueil(X) {
   const { vue, esc, maj, nom, vignette, REG, LIC } = X, b = balade(REG), [t1, t2] = lumiereDuJour(b), p = await paysageDuJour(REG).catch(() => null);
   vue.innerHTML = `<header class="pay"><div class="car" tabindex="0" aria-label="Photos à faire glisser">${p ? diapo(p, X) : ''}</div><button class="fl g" aria-label="Photo précédente" hidden><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><button class="fl d" aria-label="Photo suivante"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button></header>
   <div class="nappe"><div class="w"><h1>${t1}</h1><p>${esc(b.nom)}, ${t2}</p><div class="deux"><label class="btn p">${X.ic('<path d="M4 8h3.2L8.8 5.5h6.4L16.8 8H20v11H4Z"/><circle cx="12" cy="13.2" r="3.4"/>')}<span>Analyser une photo ou une vidéo</span><input type="file" accept="image/*,video/*" multiple id="a-ph" hidden></label><label class="btn">${X.ic('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>')}<span>Analyser un son</span><input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac,.flac" multiple id="a-so" hidden></label></div></div></div>
-  <div class="w suite"><section id="h-o"></section><section class="dehors"><a href="#/quete" id="h-q"><b>Quête du jour</b><span>Si tu en as envie</span></a><a href="#/croiser"><b>Qui croiser maintenant</b><span>Selon l’endroit et l’heure</span></a><a href="#/balade"><b>${enBalade() ? 'Balade en cours' : 'Partir en balade'}</b><span>${enBalade() ? 'Touche pour y revenir' : 'Le chemin et tes prises'}</span></a><a href="#/aube"><b>Écoute de l’aube</b><span>Il note qui chante</span></a><a href="#/carte"><b>Carte</b><span>Qui vit dans un endroit</span></a><a href="#/meteo"><b>Météo et ciel</b><span>15 jours, Lune, télescope</span></a></section><section id="h-b"></section><section id="h-a"></section><section id="h-l"></section></div>`;
+  <div class="w suite"><div id="h-v"></div><section id="h-o"></section><section class="dehors"><a href="#/quete" id="h-q"><b>Quête du jour</b><span>Si tu en as envie</span></a><a href="#/croiser"><b>Qui croiser maintenant</b><span>Selon l’endroit et l’heure</span></a><a href="#/balade"><b>${enBalade() ? 'Balade en cours' : 'Partir en balade'}</b><span>${enBalade() ? 'Touche pour y revenir' : 'Le chemin et tes prises'}</span></a><a href="#/aube"><b>Écoute de l’aube</b><span>Il note qui chante</span></a><a href="#/carte"><b>Carte</b><span>Qui vit dans un endroit</span></a><a href="#/meteo"><b>Météo et ciel</b><span>15 jours, Lune, télescope</span></a></section><section id="h-b"></section><section id="h-a"></section><section id="h-l"></section></div>`;
   enQuete().then(q => { const h = document.querySelector('#h-q'); if (q && h) h.innerHTML = `<b>${q.faite ? 'Quête réussie' : 'Quête en cours'}</b><span>${esc(q.titre)}</span>`; });
   carrousel(vue.querySelector('.car'), p, X);
   document.querySelector('#a-ph').onchange = e => X.importe(e.target, 'photo'); document.querySelector('#a-so').onchange = e => X.importe(e.target, 'son');
   const H = '#/' === (location.hash || '#/') || location.hash === ''; if (!H) return;
   if (!REG.accueilli && !REG.lieu && !REG.balade && !(await B.tout('obs')).length) ouEsTu(document.querySelector('#h-o'), X, () => accueil(X));
+  aSavoir(document.querySelector('#h-v'), X).catch(() => { });
   const z = document.querySelector('#h-b'), mes = (await B.tout('obs')).filter(o => o.lieu && Math.hypot(o.lieu.lat - b.lat, (o.lieu.lon - b.lon) * .73) < .02);
   z.innerHTML = `<h2>${esc(b.nom)}</h2><p class="petit" id="b-t">Je regarde ce que d’autres ont vu autour…</p><div id="b-v"></div><div class="nb" id="b-n"></div><div class="rang"><a class="btn" href="#/carte/balade">Voir sur la carte</a><button class="btn" id="b-c">${b.approx ? 'Placer ma forêt au bon endroit' : 'Changer de lieu'}</button></div><div id="b-l"></div>`;
   document.querySelector('#b-c').onclick = () => blocLieu(document.querySelector('#b-l'), b.approx ? null : b, async v => { if (v) { await X.regle('balade', { nom: v.nom || b.nom, lat: v.lat, lon: v.lon }); X.mot('Balade enregistrée.'); accueil(X); } }, X);
