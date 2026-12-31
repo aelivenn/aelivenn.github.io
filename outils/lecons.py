@@ -144,9 +144,11 @@ Corylus avellana | Plusieurs tiges dès la base ; Feuille ronde et velue, pointe
 Ilex aquifolium | Feuille luisante et piquante ; Baies rouges l'hiver, sur les pieds femelles ; Feuilles du haut souvent sans piquants | Hêtraies et chênaies | Ses baies sont toxiques pour nous, et précieuses pour les grives. | Ruscus aculeatus = Le fragon est un petit buisson, et sa baie rouge pousse au milieu de la « feuille ».
 '''
 K=json.load(open('donnees/catalogue.json'));D=set(json.load(open('donnees/groupes.json'))['e']);I={r[1]:r for r in K['e']};ch=[];L={};man=set()
-for l in T.strip().split('\n'):
+ORDRE='jardins fauvettes hirondelles champs pics corvides pigeons rapaces-jour rapaces-nuit herons canards limicoles mer carnivores ongules petits-mammiferes chauves-souris serpents lezards grenouilles tritons arbres buissons fleurs-printemps fleurs-ete fleurs-montagne orchidees fougeres champignons papillons-jour papillons-nuit libellules coleopteres sauterelles guepes araignees escargots'.split()
+for l in (T.strip()+'\n'+open('outils/lecons2.txt').read().strip()).split('\n'):
     p=[x.strip() for x in l.lstrip('# ').split('|')]
-    if l[0]=='#':ch.append({'id':p[0],'t':p[1],'g':p[2],'e':[]});continue
+    if l[0]=='#' and len(p)==1:cur=next(c for c in ch if c['id']==p[0]);continue
+    if l[0]=='#':ch.append({'id':p[0],'t':p[1],'g':p[2],'e':[]});cur=ch[-1];continue
     n=p[0]
     if n not in I or str(I[n][0]) not in D:man.add(('chapitre',n));continue
     c={}
@@ -154,5 +156,8 @@ for l in T.strip().split('\n'):
         k,v=x.split(' = ')
         if k in I:c[I[k][0]]=v
         else:man.add(('confusion',k))
-    ch[-1]['e'].append(I[n][0]);L[I[n][0]]={'s':[x.strip() for x in p[1].split(' ; ')],'o':p[2],'v':p[3],'c':c}
+    for q in ch:
+        if I[n][0] in q['e']:q['e'].remove(I[n][0])
+    cur['e'].append(I[n][0]);L[I[n][0]]={'s':[x.strip() for x in p[1].split(' ; ')],'o':p[2],'v':p[3],'c':c}
+ch.sort(key=lambda c:ORDRE.index(c['id']))
 json.dump({'ch':ch,'l':L},open('donnees/lecons.json','w'),ensure_ascii=False,separators=(',',':'));print(len(ch),'chapitres',len(L),'espèces');print(man)
