@@ -175,3 +175,7 @@ Demandes : voir où et par qui une espèce a été notée ; tri par nombre d'obs
 - « Mes endroits » : appui long pour renommer. Le même nom peut servir plusieurs fois. Ses propres notes sont comptées dans ses zones, sans copie (`zone.js` : relis, sienne, aRanger). Une question quand un lieu de notes est tout près d'une zone.
 - Carnet : bouton « Enregistrer » qui relit ce qui est gardé, « Photo de ma galerie » et « Prendre une photo » séparés, « Voir la fiche », billets de voyage plus petits.
 - Croix de la recherche à la taille des lettres. Album : silhouettes de la première page réparées.
+- **Sons rangés par type** : 221 des 245 oiseaux d'ici ont au moins un cri étiqueté par son auteur, 174 en ont trois ou plus (chant, appel, alarme, vol, jeune…). Chaîne : BirdSet (Hugging Face), `outils/atelier/ecoute.py`, `ajoute.py`, `cris/fais.py`. Aucun son écouté à l'oreille : contrôle par ordinateur.
+- **Vie dans l'eau** : suit l'endroit choisi, cachée s'il n'y a rien. Échelles : endroit, Pyrénées-Atlantiques (département GBIF et mer devant sa côte), France, monde. `outils/eau2/`.
+- **Carte des observations** : la commune touchée devient violette, la carte reste en vue. Plus d'écran blanc au démarrage la nuit (script dans `index.html`).
+- **Mises à jour** : l'appli regarde toutes les deux minutes et s'ouvre dans la nouvelle version au prochain changement de page, sauf en balade ou pendant une note.
