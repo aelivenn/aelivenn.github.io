@@ -63,7 +63,7 @@ async function depart() {
   j('donnees/jeux.json').then(d => { for (const [i, u] of d.sons) SONS.has(i) ? SONS.get(i).push(u) : SONS.set(i, [u]); }).catch(() => { });
   GRP.r = new Map(C.e.map((r, i) => [r[0], GRP.f[i]])); C.e = C.e.filter(r => !OTE.has(r[0])); parId = new Map(C.e.map(r => [r[0], r])); C.m = []; F.ou = await B.lis('reglages', 'portee') || 0; await ZO.rouvre().catch(() => { });
   try { for (const o of await B.tout('obs')) if (o.e?.g !== undefined && !parId.has(o.e.i)) { const r = [o.e.i, o.e.l, o.e.f || 0, o.e.g, o.e.a || [], 0, 0, 0, 0, o.e.p || 0, -1, null, 1]; parId.set(r[0], r); C.m.push(r); } } catch { } // espèces d'ailleurs déjà au carnet
-  for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison', 'meteo', 'balade']) REG[k] = await B.lis('reglages', k);
+  for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison', 'meteo', 'balade', 'pas', 'accueilli', 'alertes']) REG[k] = await B.lis('reglages', k);
   retirees = new Set([...await B.cles('retirees'), ...await j('donnees/photos-retirees.json').catch(() => [])]);
   TRACES = await tousIndices().catch(() => ({}));
   INDICES = new Set(await j('donnees/indices-ok.json').catch(() => []));
