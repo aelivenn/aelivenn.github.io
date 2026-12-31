@@ -22,6 +22,7 @@ import { loin, charge as chargeMonde, cherche as chercheMonde, portrait } from '
 import { pageAlbum, livreDe, rencontres } from './album.js';
 import { pageQuete } from './quete.js';
 import { blocLieu, mesLieux, oteLieu, gardeLieu, position as positionne, carte, point } from './lieux.js';
+import { leger, savant } from './texte.js';
 import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris } from './cris.js';
 import { bilan, contacts } from './bilan.js';
 import { saison, SAISONS } from './saison.js';
@@ -241,13 +242,6 @@ async function chargeFiche(id, suivi) {
 }
 const court = (t, n) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[ ,;:(]+$/, '') + '…';
 const phrases = (t, n) => { const l = (t || '').replace(/\s*\n+\s*/g, ' ').match(/.+?(?:(?<![A-Z(]|\bcf|\benv|\bvar|\bsubsp|\bspp?|\bfl|\bL)[.!?](?=\s+[A-ZÀ-Ý«])|$)/g) || []; return l.slice(0, n).join('').trim(); };
-// Mode simple : une ou deux phrases, le reste derrière « Lire la suite », en petits paragraphes.
-const leger = x => {
-  const P = x.split('\n').filter(l => l && !l.startsWith('== ')).join('\n'), T = []; for (let r = P, i = 0; r && i < 14; i++) { const p = phrases(r, 1); if (!p) break; T.push(p); r = r.replace(/\s*\n+\s*/g, ' ').trim().slice(p.length).trim(); }
-  const l = T.map(p => p.replace(/\s*\((?:1[89]|20)\d\d\)/g, '')), n = l[0]?.length < 110 && l[1] ? 2 : 1, R = l.slice(n, 9), G = []; for (const p of R) G.length && G.at(-1).length + p.length < 190 ? G[G.length - 1] += ' ' + p : G.push(p);
-  return `<p>${esc(l.slice(0, n).join(' '))}</p>${G.length ? `<details class="suite2"><summary>Lire la suite</summary>${G.map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`;
-};
-const paras = t => (t || '').split(/\n+/).filter(Boolean).map(p => /^=/.test(p) ? `<h3>${esc(p.replace(/=/g, '').trim())}</h3>` : `<p>${esc(p)}</p>`).join('');
 const TITRES = { reconnaitre: 'Le reconnaître', confusions: 'Ne pas confondre', voix: 'Sa voix', vie: 'Sa vie', nourriture: 'Ce qu’il mange', petits: 'Naître et grandir', habitat: 'Où il vit', menaces: 'Menaces et protection', danger: 'Prudence' };
 const lienObs = (o, t, i) => /^http/.test(o || '') ? `<a href="${esc(o)}" target="_blank" rel="noopener">${t}</a>` : o ? `<a href="https://www.inaturalist.org/observations/${o}" target="_blank" rel="noopener">${t}</a>` : `<a href="https://www.inaturalist.org/photos/${i}" target="_blank" rel="noopener">Voir la source</a>`;
 async function fiche(ids, vivante) {
@@ -264,7 +258,7 @@ function rendFiche(f, r) {
   if (f.lignee.some(a => a.l === 'Strigiformes')) for (const p of f.photos || []) if (p.c === 'crotte') p.c = 'pelote ou fiente';
   fEnCours = f; const sci = REG.niveau === 'sci', m0 = ME.e[f.l] || {}, tv = f.texte?.v || [], racine = v => v[0].split(/[ ,]/)[0], me = { ...m0, v: m0.v || tv.length ? [...(m0.v || []), ...tv.filter(v => !(m0.v || []).some(w => racine(w) === racine(v))).map(v => [...v, 'wk'])] : null }, sure = PRETES.has(f.i) || !['Aves', 'Mammalia', 'Reptilia', 'Amphibia'].includes(f.g), ph0 = (sure ? f.photos || [] : r?.[9] ? [{ i: r[9][0], e: r[9][1], u: 1, c: 'portrait', q: r[9][2], k: C.k[r[9][3]], o: null }] : []).filter(p => (!INDICE.has(p.c) || INDICES.has(p.i)) && !retirees.has(p.i)), h = ph0.find(p => p.c === 'portrait') || ph0[0], ph = douze(ph0, h), t = f.texte, m = new Date().getMonth(), NOM = maj(f.f || f.l), animal = ['animal', 'insecte'].includes(Mo.type(f.g));
   const u = f.gbif?.uicn || null, S = varies(tousSons(f)), src = new Set((me.v || []).map(v => v[2]).filter(k => k !== 'wk')); if (me.r) src.add('elt');
-  const partie = k => { const x = t?.p[k]; if (!x) return ''; return `<section><h2>${animal ? TITRES[k] : { reconnaitre: 'La reconnaître', nourriture: 'Se nourrir', petits: 'Fleurir et se reproduire', habitat: 'Où elle pousse', vie: 'Sa vie', voix: '' }[k] || TITRES[k]}</h2>${k === 'nourriture' && me.r ? regime(me.r) : ''}${sci ? paras(x) : leger(x)}</section>`; };
+  const partie = k => { const x = t?.p[k]; if (!x) return ''; return `<section><h2>${animal ? TITRES[k] : { reconnaitre: 'La reconnaître', nourriture: 'Se nourrir', petits: 'Fleurir et se reproduire', habitat: 'Où elle pousse', vie: 'Sa vie', voix: '' }[k] || TITRES[k]}</h2>${k === 'nourriture' && me.r ? regime(me.r) : ''}${sci ? savant(x) : leger(x)}</section>`; };
   const regime = l => `<div class="reg">${l.map(([n, p]) => `<div style="--p:${p}%"><b>${n}</b><b>${p} %</b><span></span></div>`).join('')}</div>`;
   const ordre = ['reconnaitre', 'confusions', 'vie', 'nourriture', 'petits', 'habitat', 'menaces', 'danger'];
   const hist = (o, titre) => { const mx = Math.max(1, ...o.m); return `<h3>${titre}</h3><p class="petit">${nf(o.n)} observations</p><div class="hist">${o.m.map((n, i) => `<div class="${i === m ? 'm' : ''}" title="${MOIS[i]} : ${nf(n)}"><span style="height:${Math.round(n / mx * 104)}px"></span>${COURT[i]}</div>`).join('')}</div>`; };
