@@ -96,7 +96,8 @@ const lieu = () => REG.lieu || { lat: 43.44, lon: -1.59, nom: 'Bidart', defaut: 
 const regle = (k, v) => { REG[k] = v; return B.mets('reglages', v, k); };
 function lumiere() {
   const p = lieu(), h = A.hor(A.sun(Date.now()), Date.now(), p).alt; const v = REG.lum && REG.lum !== 'auto' ? REG.lum : h > -2 ? 'jour' : 'soir';
-  document.documentElement.dataset.lum = v; REG.calme ? document.documentElement.dataset.calme = 1 : delete document.documentElement.dataset.calme;
+  document.documentElement.dataset.lum = v; try { localStorage.lum = v; const s = document.documentElement.dataset.saison; s ? localStorage.saison = s : localStorage.removeItem('saison'); } catch { }
+  REG.calme ? document.documentElement.dataset.calme = 1 : delete document.documentElement.dataset.calme;
   $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--f').trim();
 }
 

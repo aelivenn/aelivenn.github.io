@@ -10,6 +10,8 @@
 <link rel="icon" href="app/crayon-192.png">
 <link rel="apple-touch-icon" href="app/crayon-192.png">
 <link rel="preload" href="police/texte.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* La bonne lumière avant le premier affichage : jamais d'éclair blanc la nuit. */(function(){var d=document.documentElement,h=new Date().getHours(),l,s;try{l=localStorage.lum;s=localStorage.saison}catch(e){}d.dataset.lum=l||(h<8||h>17?'soir':'jour');if(s)d.dataset.saison=s})()</script>
+<style>html{background:#0f1a16}html[data-lum=jour]{background:#f1f2ec}html[data-lum=affut]{background:#080000}</style>
 <link rel="stylesheet" href="app/style.css">
 </head>
 <body>
