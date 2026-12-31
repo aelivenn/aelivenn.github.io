@@ -157,3 +157,13 @@ Demandes : voir où et par qui une espèce a été notée ; tri par nombre d'obs
 - **Logo** : `outils/logo/`. Vraies photos libres découpées (`coupe*.py`), composées (`logo.py`), puis un seul passage crayon et aquarelle sur tout (`style.py`). Essais refusés : chouette, dessin plat, image fabriquée par IA. Changer le nom des fichiers d'icône à chaque nouvelle version, sinon Android garde l'ancienne. Licence CC BY-SA 4.0 à cause de la photo de la truite.
 - **Notifications** : `renotify` et une clé neuve, sinon Android remplace en silence. La bannière se règle dans ColorOS pour chaque appli, le site ne peut pas l'allumer.
 - **Grand test** : `outils/atelier/grand.py` ouvre chaque écran et appuie sur chaque sorte de bouton. Ses « sans effet visible » sont à vérifier à la main.
+
+### Soir du 31 décembre, deuxième partie
+
+- **Chapitres dans les listes triées** : dans Explorer, dès qu'un tri est allumé (Ahetze, Ici, France, Monde), une rangée de chapitres (Oiseaux, Mammifères, Insectes…) avec les nombres, puis une rangée de familles pour le chapitre choisi. `app/app.js`, `F.g` et `F.s`.
+- **Sa maison** : case en tête de « Où il vit ». Données `donnees/abris.json`, fabriquées par `outils/abris/fais.py`. Oiseaux : NestTrait v2 (Chia et al., 2023, CC BY 4.0) et Storchová et Hořák 2018. Mammifères, reptiles, amphibiens : `outils/abris/cure.py`, une phrase écrite à la main avec sa source. Insectes et araignées : par famille, `groupes_abri.py`. Rien trouvé = « Inconnu ».
+- **Types de cris** : Xeno-canto note le type de chaque enregistrement. Étiquettes lues par GBIF (`outils/atelier/recolte.py`), fichiers pris dans le jeu ouvert BirdSet (Hugging Face), contrôlés comme les autres (`ecoute.py`), extraits de 14 s en `sons/xc*.ogg`. Licences « pas de modification » (ND) exclues. Dans `sons.json`, champ `t`.
+- **Tous ses cris sur Xeno-canto** : sous « L'écouter », un bouton par type, déjà réglé sur l'espèce (`donnees/banque.json`).
+- **Portraits** : 1 180 photos principales remplacées après comparaison à l'œil, avant et après.
+- Merlin (Macaulay) et Picture Bird : leurs sons ne sont pas réutilisables dans une appli sans contrat, donc non utilisés.
+- Reconnaître le type de cri automatiquement : toujours pas assez fiable (voir `appr2.py`), donc pas activé.
