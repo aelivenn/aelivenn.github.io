@@ -133,3 +133,14 @@ Demandes : album en silhouettes grises qui prennent leurs couleurs avec sa photo
 - **Décor** : `app/decor.js`, derrière la page, très pâle. Traces de pas en fondus de plusieurs secondes, coupées en mode calme et si le téléphone demande moins de mouvement. Aucun clignotement.
 - **Fiches** : en mode simple, une ou deux phrases puis « Lire la suite », avec des photos entre les parties.
 - Depuis l'atelier, Open-Meteo, 7Timer, l'IGN et OpenStreetMap ne répondent pas : ces pages sont essayées avec de fausses réponses (`outils/atelier/meteo_faux.py`). À vérifier sur un vrai téléphone.
+
+## 31 décembre 2026, soir : une seule liste, balades, vidéo, sons, alertes, contrôle des photos
+Demandes : mêmes nombres partout ; supprimer un endroit d'un appui long ; accueil qui défile ; balades (revenir sur ses pas, image à partager) ; plusieurs espèces dans une série ; vidéo ; sons manquants ; vérifier chaque photo ; alertes. Refusé : le mode affût. L'appli Android viendra plus tard, quand il sera sûr de la version.
+- **Listes uniques** : leçons, jeux et groupes partent tous de `X.parCategorie()`. Un nombre ne s'écrit jamais à la main.
+- **Lieux** : `tousLieux` dans `app/lieux.js` réunit lieux des observations, endroits de la carte et lieu de balade, chacun une fois (`meme` compare sans accents ni majuscules). `supprimeLieu` l'ôte partout.
+- **Balades** : `app/retour.js` suit la trace réelle à l'envers, jamais à vol d'oiseau. `app/parcours.js` : chiffres, relief, image, carte gardée.
+- **Vidéo** : `app/film.js` (60 s au plus), `app/vivants.js` donne une carte par être vivant, image et son. `app/serie.js` sépare les espèces d'une même série : 94 % de bonnes séparations quand elles sont très différentes, difficile entre cousines.
+- **Alertes** : `app/veille.js` sert à la page et à `sw.js` (Periodic Background Sync, appli installée seulement, le téléphone choisit l'heure). Aucun serveur, aucune clé. Au départ : tempête, échouage et nuit en balade allumées. `app/alertes.js` : page et rendez-vous de saison, tirés des mois d'observation.
+- **Ton coin** : `app/coin.js`, clés `coin:<date>` dans les réglages, comprises dans la copie du carnet comme les balades.
+- **Sons** : 226 extraits pour 81 espèces (`outils/atelier/son1.py`, `son2.py`), oiseaux réécoutés par BirdNET (score au-dessus de 0,35). `donnees/sons-liens.json` : 15 espèces avec un lien vers la page de l'enregistrement, car xeno-canto et Observation.org refusent la lecture depuis ailleurs. Les anciennes adresses de fichiers du musée de Berlin ne répondent plus.
+- **Sites proposés** : observatoire-fauna.fr (5 538 espèces animales dans le 64, contre 3 662 dans l'appli) et inpn.mnhn.fr, si l'utilisateur ouvre l'accès.

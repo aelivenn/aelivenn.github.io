@@ -1,76 +1,213 @@
 [
-{
-"t": "Comptage des oiseaux des jardins : une heure les 30 ou 31 janvier 2027",
-"s": "LPO et Muséum national d'Histoire naturelle",
-"x": "Installe-toi une heure dans un jardin, sur un balcon ou dans un parc, et note chaque espèce posée. Le résultat s'envoie sur oiseauxdesjardins.fr.",
-"g": "Participer",
-"z": "Toute la France, Pays basque compris",
-"d": null,
-"u": "https://www.oiseauxdesjardins.fr/",
-"fin": "2027-02-01"
-},
-{
-"t": "Ours : 258 indices relevés en octobre et novembre",
-"s": "OFB, réseau Ours brun",
-"x": "De Borce, en vallée d'Aspe, jusqu'à Mérens-les-Vals en Ariège. Poils, crottes, empreintes : le réseau demande qu'on lui signale chaque indice.",
-"g": "Recherche de traces",
-"z": "Vallées d'Aspe et d'Ossau (64)",
-"d": "2026-12-15",
-"u": "https://ofb.gouv.fr/doc/echo-des-tanieres-octobre-novembre-2026"
-},
-{
-"t": "Le grand tétras est protégé dans toute la France",
-"s": "Arrêté du 3 septembre 2026",
-"x": "Il rejoint la liste des oiseaux protégés, trois semaines après le lagopède alpin. Les deux vivent dans les Pyrénées. L'hiver, reste sur les pistes : un oiseau dérangé brûle ses réserves.",
-"g": "Protection",
-"z": "Montagnes de France, Pyrénées comprises",
-"d": "2026-09-03",
-"u": "https://aida.ineris.fr/node/46420"
-},
-{
-"t": "Oiseaux d'eau : le grand comptage de la mi-janvier",
-"s": "Wetlands International et LPO",
-"x": "Chaque année à la mi-janvier, des bénévoles comptent les oiseaux d'eau dans 180 pays. En Nouvelle-Aquitaine, la LPO organise les équipes et accueille les débutants.",
-"g": "Participer",
-"z": "Nouvelle-Aquitaine",
-"d": null,
-"u": "https://www.faune-aquitaine.org/",
-"fin": "2027-01-20"
-},
-{
-"t": "Vison d'Europe : la liste des experts du 64 a été mise à jour",
-"s": "Préfecture et GRIFS",
-"x": "Il ressemble au vison d'Amérique et au putois. Si tu vois un vison près d'un cours d'eau, prends une photo de la face et signale-la. Le vison d'Europe a du blanc sur les deux lèvres ; celui d'Amérique, le plus souvent, seulement en bas.",
-"g": "Espèce recherchée",
-"z": "Nive, Nivelle et leurs affluents (64)",
-"d": "2026-04-20",
-"u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_ap_referents_64.pdf"
-},
-{
-"t": "Au moins 108 ours dans les Pyrénées en 2025",
-"s": "OFB, rapport Ours infos 2025",
-"x": "6 portées et 8 oursons détectés, sur un territoire de 7 000 km². 801 échantillons de poils et de crottes ont été envoyés à l'analyse génétique.",
-"g": "Recherche",
-"z": "Pyrénées",
-"d": "2026-03-26",
-"u": "https://ofb.gouv.fr/doc/ours-infos-2025-rapport-annuel"
-},
-{
-"t": "Gentiane jaune : un inventaire ouvert aux randonneurs",
-"s": "Stratégie pyrénéenne pour la biodiversité",
-"x": "Le but est de cartographier la gentiane jaune et la gentiane de Burser dans toutes les Pyrénées. On signale ses rencontres sur le site du projet, qui dit aussi si la saison est ouverte.",
-"g": "Inventaire participatif",
-"z": "Pyrénées",
-"d": null,
-"u": "https://www.gentianejaune.fr/"
-},
-{
-"t": "Zones naturelles remarquables : la carte du Pays basque actualisée",
-"s": "Conseil scientifique du patrimoine naturel, DREAL",
-"x": "Un avis rendu le 3 février 2026 met à jour des ZNIEFF, les zones inventoriées pour leur faune et leur flore, au Pays basque, en Gironde et en Dordogne.",
-"g": "Cartographie",
-"z": "Pays basque",
-"d": "2026-02-03",
-"u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_04_znieff_aquitaine.pdf"
-}
+ {
+  "t": "Compter les milans royaux à leur dortoir",
+  "s": "LPO Aquitaine",
+  "x": "En hiver, les milans royaux se rassemblent au crépuscule aux mêmes endroits, par dizaines ou par centaines. La LPO cherche des compteurs dans toutes les Pyrénées. Le contact du Pays basque est sur la page.",
+  "g": "Participer",
+  "z": "Pays basque, Béarn et toutes les Pyrénées",
+  "q": "9 et 10 janvier 2027. Possible du 6 au 13.",
+  "d": null,
+  "u": "https://www.lpo.fr/lpo-locales/la-lpo-en-nouvelle-aquitaine/lpo-aquitaine/actus-aquitaine/actus-2027-aquitaine/comptage-des-milans-royaux-hivernants-dans-les-pyrenees",
+  "deb": "2027-01-06",
+  "fin": "2027-01-14"
+ },
+ {
+  "t": "Compter les oiseaux d'eau de la baie de Txingudi",
+  "s": "CPIE Littoral basque",
+  "x": "Le grand comptage mondial de la mi-janvier, avec les équipes d'Irun et de Hondarribia. Gratuit, inscription obligatoire. Il faut installer l'appli FAUNA et créer un compte avant de venir.",
+  "g": "Participer",
+  "z": "Hendaye",
+  "q": "Dimanche 17 janvier 2027, de 9 h à 11 h 30",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1595-sortie_aire_marine_protegee_baie_de_txingudi_comptage_des_oiseaux_d_eau_a_hendaye",
+  "deb": "2027-01-17",
+  "fin": "2027-01-18"
+ },
+ {
+  "t": "Apprendre à reconnaître la vie des rochers",
+  "s": "CPIE Littoral basque",
+  "x": "Un atelier en salle pour nommer les algues et les animaux photographiés au bord de la mer, et les envoyer à BioLit. 6 €, sur inscription.",
+  "g": "Participer",
+  "z": "Asporotsttipi, Hendaye",
+  "q": "Samedi 23 janvier 2027, de 10 h à 12 h",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1598-atelier_en_salle_biolit_biodiversite_littorale_a_hendaye",
+  "deb": "2027-01-23",
+  "fin": "2027-01-24"
+ },
+ {
+  "t": "Comptage des oiseaux des jardins",
+  "s": "LPO et Muséum national d'Histoire naturelle",
+  "x": "Installe-toi une heure dans un jardin, sur un balcon ou dans un parc. Note, pour chaque espèce, le plus grand nombre d'oiseaux vus en même temps. Le résultat s'envoie sur oiseauxdesjardins.fr.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "30 et 31 janvier 2027, une heure",
+  "d": null,
+  "u": "https://www.oiseauxdesjardins.fr/",
+  "deb": "2027-01-30",
+  "fin": "2027-02-01"
+ },
+ {
+  "t": "Une nuit avec les tritons, salamandres et crapauds",
+  "s": "CPIE Littoral basque",
+  "x": "Une balade facile de 2,6 km, qui sert aussi au programme « Un Dragon ! Dans mon jardin ? ». Gratuit, inscription obligatoire. Prends une lampe.",
+  "g": "Participer",
+  "z": "Massif de Larrun, Urrugne",
+  "q": "Jeudi 18 février 2027, de 20 h à 22 h",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1601-sortie_nocturne_a_la_decouverte_des_amphibiens_tritons_salamandres_grenouilles_crapauds_",
+  "deb": "2027-02-18",
+  "fin": "2027-02-19"
+ },
+ {
+  "t": "Observer la vie de l'estran pour le Muséum",
+  "s": "CPIE Littoral basque",
+  "x": "À marée basse, avec un guide, on cherche et on photographie les espèces des rochers. Tes photos servent à suivre les effets du climat. 6 €, sur inscription.",
+  "g": "Participer",
+  "z": "Crique d'Haizabia, Hendaye",
+  "q": "24 février, 21 avril, 1er septembre et 29 octobre 2027, de 10 h à 12 h 30",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1603-devenez_observateur_du_littoral_basque_et_decouvrez_la_richesse_de_la_biodiversite_action_pavillon_bleu_a_hendaye_",
+  "deb": "2027-02-24",
+  "fin": "2027-10-30"
+ },
+ {
+  "t": "Reconnaître les oiseaux à l'oreille au lac Mouriscot",
+  "s": "CPIE Littoral basque",
+  "x": "Un ornithologue apprend à nommer les oiseaux par leur chant et présente un suivi du Muséum. Gratuit, inscription obligatoire.",
+  "g": "Participer",
+  "z": "Lac Mouriscot, Biarritz et Bidart",
+  "q": "Samedi 27 mars 2027, de 9 h 30 à 12 h",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1608-a_l_ecoute_des_chants_d_oiseaux_au_lac_mouriscot_a_biarritz_bidart",
+  "deb": "2027-03-27",
+  "fin": "2027-03-28"
+ },
+ {
+  "t": "Libellules et demoiselles du lac Mouriscot",
+  "s": "CPIE Littoral basque",
+  "x": "Une sortie nature au bord du lac, dans un site protégé. Les conditions d'inscription sont sur la page.",
+  "g": "Participer",
+  "z": "Lac Mouriscot, Biarritz et Bidart",
+  "q": "Mercredi 25 août 2027, de 15 h à 17 h",
+  "d": null,
+  "u": "https://cpie-littoral-basque.eu/agenda/1625-sortie_natura_2000_libellules_et_demoiselles_du_lac_mouriscot_a_biarritz_bidart",
+  "deb": "2027-08-25",
+  "fin": "2027-08-26"
+ },
+ {
+  "t": "BirdLab : cinq minutes devant une mangeoire",
+  "s": "LPO et Muséum",
+  "x": "Une appli gratuite. Tu suis en direct les oiseaux qui se posent sur deux mangeoires. Les chercheurs regardent comment ils se partagent la place.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "Chaque hiver, de mi-novembre à fin mars",
+  "d": null,
+  "u": "https://www.lpo.fr/s-engager-a-nos-cotes/sciences-participatives/birdlab"
+ },
+ {
+  "t": "Un Dragon ! Dans mon jardin ?",
+  "s": "CPIE et Société herpétologique de France",
+  "x": "Photographie une grenouille, un crapaud, un triton, un lézard ou un serpent, sans le toucher. Dépose la photo sur undragon.org : un spécialiste confirme l'espèce.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "Toute l'année",
+  "d": null,
+  "u": "https://www.open-sciences-participatives.org/fiche-observatoire/90"
+ },
+ {
+  "t": "Mission Hérisson",
+  "s": "LPO et Muséum",
+  "x": "Un tunnel à empreintes, à fabriquer ou à acheter, posé cinq nuits de suite au même endroit. Le matin, tu lis les traces. Ne rien trouver compte aussi.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "Toute l'année, au mieux une fois par saison",
+  "d": null,
+  "u": "https://www.lpo.fr/s-engager-a-nos-cotes/sciences-participatives/mission-herisson"
+ },
+ {
+  "t": "Vers luisants et lucioles",
+  "s": "Observatoire Asterella",
+  "x": "Signale les petites lumières vues le soir dans un jardin ou en balade. Dire qu'il n'y en a pas aide autant.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "Surtout de juin à août",
+  "d": null,
+  "u": "https://asterella.eu/observe"
+ },
+ {
+  "t": "BioLit, les observateurs du littoral",
+  "s": "CPIE Littoral basque, relais local",
+  "x": "Photographie la vie des rochers, des algues et des laisses de mer pendant tes balades, puis dépose tes photos.",
+  "g": "Participer",
+  "z": "Côte basque et tout le littoral",
+  "q": "Toute l'année",
+  "d": null,
+  "u": "https://larretxea.cpie-littoral-basque.eu/projets/biolit"
+ },
+ {
+  "t": "Gentiane jaune : un inventaire ouvert aux randonneurs",
+  "s": "Stratégie pyrénéenne pour la biodiversité",
+  "x": "Le but est de cartographier la gentiane jaune et la gentiane de Burser dans toutes les Pyrénées. On signale ses rencontres sur le site du projet, qui dit aussi si la saison est ouverte.",
+  "g": "Participer",
+  "z": "Pyrénées",
+  "q": "En randonnée",
+  "d": null,
+  "u": "https://www.gentianejaune.fr/"
+ },
+ {
+  "t": "Trouver un autre programme",
+  "s": "OPEN, le portail des sciences participatives",
+  "x": "La liste de tous les programmes de France ouverts au public, par espèce, par région et par niveau.",
+  "g": "Participer",
+  "z": "Toute la France",
+  "q": "Toute l'année",
+  "d": null,
+  "u": "https://www.open-sciences-participatives.org/"
+ },
+ {
+  "t": "Ours : 258 indices relevés en octobre et novembre",
+  "s": "OFB, réseau Ours brun",
+  "x": "De Borce, en vallée d'Aspe, jusqu'à Mérens-les-Vals en Ariège. Poils, crottes, empreintes : le réseau demande qu'on lui signale chaque indice.",
+  "g": "Recherche de traces",
+  "z": "Vallées d'Aspe et d'Ossau (64)",
+  "d": "2026-12-15",
+  "u": "https://ofb.gouv.fr/doc/echo-des-tanieres-octobre-novembre-2026"
+ },
+ {
+  "t": "Le grand tétras est protégé dans toute la France",
+  "s": "Arrêté du 3 septembre 2026",
+  "x": "Il rejoint la liste des oiseaux protégés, trois semaines après le lagopède alpin. Les deux vivent dans les Pyrénées. L'hiver, reste sur les pistes : un oiseau dérangé brûle ses réserves.",
+  "g": "Protection",
+  "z": "Montagnes de France, Pyrénées comprises",
+  "d": "2026-09-03",
+  "u": "https://aida.ineris.fr/node/46420"
+ },
+ {
+  "t": "Vison d'Europe : la liste des experts du 64 a été mise à jour",
+  "s": "Préfecture et GRIFS",
+  "x": "Il ressemble au vison d'Amérique et au putois. Si tu vois un vison près d'un cours d'eau, prends une photo de la face et signale-la. Le vison d'Europe a du blanc sur les deux lèvres ; celui d'Amérique, le plus souvent, seulement en bas.",
+  "g": "Espèce recherchée",
+  "z": "Nive, Nivelle et leurs affluents (64)",
+  "d": "2026-04-20",
+  "u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_ap_referents_64.pdf"
+ },
+ {
+  "t": "Au moins 108 ours dans les Pyrénées en 2025",
+  "s": "OFB, rapport Ours infos 2025",
+  "x": "6 portées et 8 oursons détectés, sur un territoire de 7 000 km². 801 échantillons de poils et de crottes ont été envoyés à l'analyse génétique.",
+  "g": "Recherche",
+  "z": "Pyrénées",
+  "d": "2026-03-26",
+  "u": "https://ofb.gouv.fr/doc/ours-infos-2025-rapport-annuel"
+ },
+ {
+  "t": "Zones naturelles remarquables : la carte du Pays basque actualisée",
+  "s": "Conseil scientifique du patrimoine naturel, DREAL",
+  "x": "Un avis rendu le 3 février 2026 met à jour des ZNIEFF, les zones inventoriées pour leur faune et leur flore, au Pays basque, en Gironde et en Dordogne.",
+  "g": "Cartographie",
+  "z": "Pays basque",
+  "d": "2026-02-03",
+  "u": "https://www.nouvelle-aquitaine.developpement-durable.gouv.fr/IMG/pdf/2026_04_znieff_aquitaine.pdf"
+ }
 ]
