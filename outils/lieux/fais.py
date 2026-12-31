@@ -20,7 +20,7 @@ TC=json.load(open(R+'outils/traces-choix.json'));deja={x[2][0] for x in TC};neuf
 src={int(i):x[1:] for i,x in json.load(open(W+'choix.json')).items()};src.update({B[k][5]:B[k][:5] for k in (9,21,39,52,68)})
 for i,x in src.items():
     if i not in p or x[0] in deja or i not in ES:continue
-    q=p[i][0];ins=ES[i][1] not in('Aves','Mammalia','Reptilia','Amphibia');c={'n':'abri' if ins else 'nid','t':'terrier','j':'terrier','h':'terrier','k':'terrier','i':'terrier','a':'abri' if ins else 'terrier','c':'cocon','y':'cocon','b':'cocon','w':'toile','o':'oeuf','p':'oeuf','l':0}.get(q)
+    q=p[i][0];ins=ES[i][1] not in('Aves','Mammalia','Reptilia','Amphibia');c={'n':'abri' if ins else 'nid','t':'terrier','j':'terrier','h':'terrier','k':'terrier','i':'terrier','a':'abri' if ins else 'terrier','c':'cocon','y':'cocon','z':'abri','f':'abri','e':'abri','v':'abri','b':'cocon','w':'toile','o':'oeuf','p':'oeuf','l':0}.get(q)
     if c:neuf.append([i,c,x[:5]])
 json.dump(neuf+TC,open(R+'outils/traces-choix.json','w'),ensure_ascii=False,separators=(',',':'));print('indices en plus',len(neuf))
 # exemples posés à la main : mammifères, reptiles et amphibiens sans photo à eux
