@@ -152,7 +152,7 @@ function blocsCiel(p) {
 
 /* ---------- Explorer ---------- */
 let tousNoms = Promise.resolve(); // les autres noms et le monde entier arrivent juste après l'ouverture
-const F = { ou: 0, mois: false, tags: new Set(), q: '', tri: '' };
+const F = { ou: 0, mois: false, tags: new Set(), q: '', tri: '', g: '', s: '' };
 const TAGS = [['nocturne', 'La nuit'], ['diurne', 'Le jour'], ['migrateur', 'Migrateurs'], ['sedentaire', 'Sédentaires'], ['foret', 'Forêt'], ['montagne', 'Montagne'], ['rocher', 'Rochers et falaises'], ['prairie', 'Prairie'], ['buisson', 'Buissons'], ['douce', 'Rivières et lacs'], ['marais', 'Marais'], ['roseliere', 'Roselières'], ['mer', 'Mer'], ['ville', 'Villes et villages']];
 // Jusqu'où regarder : 0 le Pays basque et le Béarn, 1 toute la France, 2 le monde entier.
 const duMonde = r => r[12] === 1;
@@ -187,6 +187,7 @@ let NOMS = {}, MOTS = {}, index; function trouve(q) {
   if (!o.length) T.forEach((r, i) => { const T = (index[i][0] + ' ' + index[i][1].replaceAll('|', ' ')).split(' '); let s = 0; for (const w of m) { const d = Math.min(...T.map(t => dist(w, t))); if (d > (w.length > 5 ? 2 : 1)) return; s -= d; } o.push([s * 3 + Math.log10(1 + r[5]), r, true]); });
   o.sort((a, b) => dedans(b[1]) - dedans(a[1]) || b[0] - a[0]); const l = o.filter(x => !vrai || x[2]).map(x => x[1]); l.autres = vrai ? o.filter(x => !x[2]).map(x => x[1]) : []; return l;
 }
+const COURTG = { Plantae: 'Plantes', Fungi: 'Champignons', Amphibia: 'Grenouilles', Arachnida: 'Araignées', Mollusca: 'Coquillages', Animalia: 'Vie marine', Chromista: 'Algues', Protozoa: 'Blobs' };
 const COUV = { Aves: 'Alcedo atthis', Mammalia: 'Vulpes vulpes', Insecta: 'Papilio machaon', Plantae: 'Fagus sylvatica', Fungi: 'Amanita muscaria', Reptilia: 'Lacerta bilineata', Amphibia: 'Hyla meridionalis' };
 async function explorer(quoi) {
   if (quoi === 'zone' && ZO.Z) { if (!C.m.pret) await tousNoms; F.ou = 3; F.q = ''; history.replaceState(null, '', '#/explorer'); }
@@ -200,7 +201,15 @@ async function explorer(quoi) {
       $('#bm').onclick = async () => { $('#monde').innerHTML = '<p class="petit">Recherche…</p>'; try { const w = await Mo.chercher(F.q); $('#monde').innerHTML = `<ul class="liste">${w.map(t => `<li><a href="#/e/${t.i}">${t.p?.license_code ? `<img loading="lazy" src="${esc(t.p.square_url || t.p.url)}" alt="">` : '<span class="vide"></span>'}<span><b>${esc(maj(t.f || t.l))}</b><span class="latin">${esc(t.l)}</span></span></a></li>`).join('') || '<p>Rien trouvé.</p>'}</ul>`; } catch { $('#monde').innerHTML = '<p>Il faut du réseau pour chercher dans le monde entier.</p>'; } };
       return;
     }
-    if (F.tags.size || F.tri) { const l = filtre(fonds()); res.innerHTML = `<p class="petit">${nf(l.length)} espèces${F.tri ? ', ' + dansOrdre() : ''}.${F.tags.size ? ' Ces tris utilisent les bases de mesures : surtout des oiseaux, des mammifères, des reptiles et des amphibiens.' : ''}</p><ul class="liste" id="l"></ul><button class="btn l" data-suite="1" style="margin:16px 0">En voir plus</button>`; listeLongue($('#l'), l); return; }
+    // Une liste triée garde ses chapitres : d'abord oiseaux, mammifères, insectes…, puis les familles du chapitre choisi.
+    if (F.tags.size || F.tri) {
+      const T = filtre(fonds()), N = {}; for (const r of T) N[C.g[r[3]]] = (N[C.g[r[3]]] || 0) + 1; if (!N[F.g]) F.g = F.s = '';
+      const A = F.g ? T.filter(r => C.g[r[3]] === F.g) : T, M = new Map(); if (F.g) for (const r of A) { const k = groupeDe(r); k >= 0 && M.set(k, (M.get(k) || 0) + 1); } if (F.s !== '' && !M.has(F.s)) F.s = '';
+      const l = F.s === '' ? A : A.filter(r => groupeDe(r) === F.s), bt = (d, on, t, n) => `<button ${d} aria-pressed="${on}">${esc(t)} <small>${nf(n)}</small></button>`;
+      res.innerHTML = `<div class="chap" role="group" aria-label="Chapitres">${bt('data-g=""', !F.g, 'Tout', T.length)}${GR.filter(([g]) => N[g]).map(([g, t]) => bt(`data-g="${g}"`, F.g === g, COURTG[g] || t, N[g])).join('')}</div>${M.size > 1 ? `<div class="chap fam" role="group" aria-label="Familles">${[...M].sort((a, b) => b[1] - a[1]).map(([k, n]) => bt(`data-s="${k}"`, F.s === k, titreG(k), n)).join('')}</div>` : ''}<p class="petit">${nf(l.length)} espèce${l.length > 1 ? 's' : ''}${F.ou === 3 ? ` ${LIEU()}` : ''}${F.tri ? ', ' + dansOrdre() : ''}.${F.tags.size ? ' Ces tris utilisent les bases de mesures : surtout des oiseaux, des mammifères, des reptiles et des amphibiens.' : ''}</p><ul class="liste" id="l"></ul><button class="btn l" data-suite="1" style="margin:16px 0">En voir plus</button>`; listeLongue($('#l'), l);
+      $$('.chap button', res).forEach(b => b.onclick = () => { if ('g' in b.dataset) { F.g = F.g === b.dataset.g ? '' : b.dataset.g; F.s = ''; } else F.s = F.s === +b.dataset.s ? '' : +b.dataset.s; const y = scrollY; rend(); scrollTo(0, y); }); return;
+    }
+    F.g = F.s = '';
     res.innerHTML = `<div class="groupes" style="margin-top:14px">${GR.filter(x => x[0] !== 'Actinopterygii').map(([g, t]) => { const l = filtre(fonds().filter(r => C.g[r[3]] === g)); if (!l.length) return ''; const c = l.find(r => r[1] === COUV[g] && vignette(r)) || l.find(r => vignette(r)); return `<a href="#/groupe/${g}">${c ? `<img loading="lazy" crossorigin="anonymous" src="${vignette(c)}" alt="">` : ''}<span>${t}<small>${nf(l.length)} espèce${l.length > 1 ? 's' : ''}</small></span></a>`; }).join('')}<a href="#/traces" class="large"><img loading="lazy" crossorigin="anonymous" src="https://inaturalist-open-data.s3.amazonaws.com/photos/285839124/large.jpeg" alt=""><span>Traces et indices<small>Empreintes, plumes, nids</small></span></a></div><a class="rl" href="#/proteges" style="margin-top:18px"><b>Espèces protégées</b><span>Celles de ton territoire</span></a><section id="x-eau"></section><p class="src">${['Espèces confirmées dans les Pyrénées-Atlantiques, ou à moins de 30 km', 'Espèces confirmées en France métropolitaine et illustrées', 'Espèces de France, plus une sélection du monde entier : celles qui ont une photo et de quoi remplir leur fiche', `Espèces notées dans « ${esc(ZO.Z?.nom || '')} », d’après GBIF, qui réunit iNaturalist, les atlas et les muséums`][F.ou]}, sur iNaturalist, au ${new Date(C.maj).toLocaleDateString('fr-FR')}.</p>`; carteEau($('#x-eau'), OUT);
   };
   let t; $('#q').oninput = e => { F.q = e.target.value; clearTimeout(t); t = setTimeout(rend, 180); }; branche(rend); branchePortee(rend); rend();
