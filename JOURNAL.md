@@ -108,3 +108,12 @@ Demande : un oiseau vu à Madrid, impossible d'y noter le lieu. Et il manque un 
 - Photos des espèces d'ailleurs : prises au moment de l'affichage, marquées « vivant » sur iNaturalist, pas contrôlées à l'œil.
 - Une table changée dans `ia/table-*.bin` demande un nouveau `?v=` dans `app/ia.js`.
 - Essai : `outils/essai-madrid.py`.
+
+## 31 décembre 2026, après-midi : album, herbier, quête, monde
+Demandes : album en silhouettes grises qui prennent leurs couleurs avec sa photo, la date et le lieu ; un herbier pareil pour les plantes ; quête du jour qu'il lance lui-même (surtout pas de culpabilité) ; recherche par mots-clés (« chouette » doit donner aussi la chevêche et l'effraie) ; beaucoup plus d'espèces, faune et flore. Refusés : mystère du soir, bingo, carte qui se révèle.
+- **Album et herbier** : `app/album.js`, `donnees/silhouettes/<groupe>.json` (contours ; un nombre = silhouette d'une proche parente). Fabriqués par `outils/silhouettes.py` à partir de l'atelier `travail/plus/faitsil.py` (ISNet, U²-Net) et `faitsil2.py` (deuxième essai avec d'autres photos). Noms cachés par défaut, bouton « Montrer les noms ».
+- **Quête** : `app/quete.js`. Rien n'est affiché ni compté tant qu'il n'appuie pas. Aucune quête manquée n'est montrée.
+- **Recherche** : `outils/mots.py` → `donnees/mots.json` (mot de tous les jours → familles), `donnees/noms.json` (autres noms français d'iNaturalist et de Wikipédia).
+- **Ici, France, Monde** dans Explorer. Groupes étendus dans `outils/groupes.py` (`f` = groupe de chaque ligne du catalogue, `LOIN` = titres hors du Pays basque).
+- **Monde** : `outils/monde.py` (24 395 lignes, dont 20 469 avec photo et texte), textes `outils/textes3.py` → `textes/m*.json`, photos choisies par `travail/plus/risque.py`, planches regardées avec `planche.py` et `ref.py` (environ 2 300 photos vues, 280 refusées dans `outils/monde-refus.json`). Équidés et domestiques exclus.
+- Tout l'atelier `travail/plus/` est recopié dans `outils/atelier/`.
