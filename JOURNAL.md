@@ -90,3 +90,10 @@ Demandes : analyses sans téléchargement à lancer, réseau mobile accepté ; p
 - **Outils d'analyse chez nous** : `ia/` en morceaux de 8 Mo (outils/couper.py), car son téléphone n'atteignait pas Hugging Face et Chrome refusait de ranger 307 Mo d'un bloc. `app/outils-ia.js` les range en silence. Rapide (BioCLIP, 87 Mo) et sons (32 Mo) sur tout réseau, précis (BioCLIP 2, 307 Mo) en Wi-Fi ou sur demande. Mesure sur 387 photos d'espèces du 64 : 65 % et 80 % du premier coup.
 - **Prises à la suite** : `app/capture.js`, une seule observation reçoit tout, rangée à chaque prise.
 - **Accueil** : un jour un paysage, le lendemain un oiseau ou un mammifère (`outils/accueil-betes.json`, choisis à l'œil).
+- **Rangement** : `outils/groupes.py`, chapitres et ordre dans `ORDRE`. `outils/voisins.py` ajoute les espèces confirmées à moins de 30 km (`groupes.json`, clé `v`).
+- **Traces** : `app/traces.js`, photos choisies à l'œil dans `outils/traces-choix.json`, fabriquées par `outils/traces.py`. Tailles d'empreintes : Société d'histoire naturelle d'Autun. Pas d'os, pas d'oiseau plumé.
+- **Leçons** : `outils/lecons.py` + `outils/lecons2.txt`, 37 chapitres, 336 espèces.
+- **Carte** : `teinte` dans `app/lieux.js` repeint les carreaux (forêts vertes, eau bleu léger). Couche IGNF_MASQUE-FORET.2021-2023. Vérifiée avec de faux carreaux seulement.
+- **Robot des actualités** : `.github/workflows/actualites.yml` lance `outils/actus.mjs` chaque nuit, écrit `donnees/actualites-auto.json`. Filtre NON : chasse, animaux morts, domestiques.
+- **Balade** (`app/balade.js`), **écoute de l'aube** (`app/aube.js`, `app/capte.js`), **qui croiser maintenant** (`app/croiser.js`).
+- **Deuxième oreille** : `ia/voix.bin`, apprise sur les empreintes de BirdNET (atelier travail/voix.py, fond.py, appr.py ; `outils/voix.py` l'écrit). Changer `?v=` dans `app/ia-son.js` à chaque nouvelle version. Le sanglier n'est pas annoncé : trop peu fiable.
