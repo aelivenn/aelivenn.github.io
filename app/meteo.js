@@ -2,7 +2,7 @@
 import * as B from './base.js';
 import './veille.js';
 import A from './ciel.js';
-import { choisirSurCarte, mesLieux, carte, point, leaflet } from './lieux.js';
+import { choisirSurCarte, tousLieux, carte, point, leaflet } from './lieux.js';
 import { commune } from './album.js';
 import { km, vers, jr, court, verrou, pays } from './mois.js';
 const SV = [['meteofrance_seamless', 'Météo-France', 'France'], ['ecmwf_ifs', 'Centre européen', 'Europe'], ['icon_seamless', 'DWD', 'Allemagne'], ['gfs_seamless', 'NOAA', 'États-Unis']], SECOURS = { ecmwf_ifs: 'ecmwf_ifs025', icon_seamless: 'dwd_icon_seamless' };
@@ -33,7 +33,7 @@ export const jours = p => garde(p, 'jours', async () => {
 const astro = p => garde(p, 'astro', async () => { const d = await lis('https://www.7timer.info/bin/api.pl?' + new URLSearchParams({ lon: p.lon.toFixed(3), lat: p.lat.toFixed(3), product: 'astro', output: 'json' })), i = d.init, t0 = Date.UTC(+i.slice(0, 4), i.slice(4, 6) - 1, +i.slice(6, 8), +i.slice(8, 10)); return d.dataseries.map(x => ({ t: t0 + x.timepoint * 36e5, s: x.seeing, tr: x.transparency, li: x.lifted_index })); }, 3 * 36e5);
 /* ---------- Page ---------- */
 export async function pageMeteo(quoi, X) {
-  const { vue, esc } = X, o = ['jours', 'ciel', 'mer'].includes(quoi) ? quoi : 'comparer', p = X.REG.meteo || X.REG.balade || X.lieu(), L = await mesLieux();
+  const { vue, esc } = X, o = ['jours', 'ciel', 'mer'].includes(quoi) ? quoi : 'comparer', p = X.REG.meteo || X.REG.balade || X.lieu(), L = await tousLieux(X);
   vue.innerHTML = `<div class="w tete meteo"><h1>Météo, ciel et mer</h1><button class="btn l lieum" id="m-l">${X.ic('<path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>')}<span>${esc(p.nom || `${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`)}</span></button><div id="m-c" hidden></div><nav class="onglets">${[['comparer', 'Comparer'], ['jours', '15 jours'], ['ciel', 'Ciel'], ['mer', 'Mer']].map(([k, t]) => `<a href="#/meteo/${k}" ${k === o ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div id="m-z"><p>Je demande les prévisions…</p></div></div>`;
   const z = vue.querySelector('#m-z'), c = vue.querySelector('#m-c'), va = async v => { await X.regle('meteo', v); pageMeteo(quoi, X); };
   vue.querySelector('#m-l').onclick = () => { c.hidden = !c.hidden; if (c.hidden) return; c.innerHTML = `<div class="rang"><button class="btn" data-a="ici">Où je suis</button><button class="btn" data-a="carte">Chercher une ville</button></div>${L.length ? `<div class="puces" style="flex-wrap:wrap">${L.map((l, i) => `<button data-i="${i}">${esc(l.nom)}</button>`).join('')}</div>` : ''}`; c.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return va({ nom: L[+b.dataset.i].nom, lat: L[+b.dataset.i].lat, lon: L[+b.dataset.i].lon }); if (b.dataset.a === 'ici') { b.textContent = 'Je cherche…'; const q = await X.positionne(); if (!q) return X.mot('Position introuvable.'); const n = await Promise.race([commune(q), new Promise(r => setTimeout(r, 3000, null))]); return va({ nom: n || 'Où je suis', lat: q.lat, lon: q.lon }); } const q = await choisirSurCarte(p, X); if (q) va({ nom: q.nom || await commune(q) || 'Lieu choisi', lat: q.lat, lon: q.lon }); }; };
