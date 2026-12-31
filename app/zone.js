@@ -5,7 +5,7 @@ export let Z = null; // la zone choisie : { nom, g: [[[lon, lat]…]…], n: Map
 const vers = z => z && { ...z, n: [...z.n], mois: Object.fromEntries(Object.entries(z.mois).map(([k, v]) => [k, [...v]])) }, de = z => z && { ...z, n: new Map(z.n), mois: Object.fromEntries(Object.entries(z.mois || {}).map(([k, v]) => [k, new Map(v)])) };
 export const rouvre = async () => Z = de(await B.lis('reglages', 'zone')) || null;
 export const zones = async () => (await B.lis('reglages', 'zones') || []).map(de);
-export async function choisit(z) { Z = z; await B.mets('reglages', vers(z), 'zone'); const l = (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== z.nom); l.unshift(vers(z)); await B.mets('reglages', l.slice(0, 12), 'zones'); }
+export async function choisit(z) { Z = z; await B.mets('reglages', vers(z), 'zone'); const l = (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== z.nom); l.unshift(vers(z)); await B.mets('reglages', l.slice(0, 60), 'zones'); }
 export const oublie = async nom => { await B.mets('reglages', (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== nom), 'zones'); if (Z?.nom === nom) { Z = null; await B.ote('reglages', 'zone'); } };
 /* ---------- Formes ---------- */
 const aire = r => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return s / 2; };
