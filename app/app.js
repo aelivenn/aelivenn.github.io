@@ -1,4 +1,4 @@
-import { pageBalade, reprend } from './balade.js';
+import { pageBalade, reprend, enBalade } from './balade.js';
 import { pageCroiser } from './croiser.js';
 import { pageAube } from './aube.js';
 import { pageTraces, tousIndices, CAT } from './traces.js';
@@ -87,8 +87,8 @@ async function depart() {
   saison(REG); lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
   // Une version neuve est prête : on le dit, et un bouton l'ouvre tout de suite. On regarde aussi à chaque retour dans l'appli.
   if ('serviceWorker' in navigator) {
-    const avant = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!avant || $('.neuf')) return; const d = document.createElement('div'); d.className = 'neuf'; d.innerHTML = '<span>Nouvelle version prête</span><button>Ouvrir</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); });
-    navigator.serviceWorker.register('sw.js').then(g => addEventListener('visibilitychange', () => document.visibilityState === 'visible' && g.update().catch(() => { }))).catch(() => { });
+    const avant = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!avant || $('.neuf')) return; prete = true; const d = document.createElement('div'); d.className = 'neuf'; d.innerHTML = '<span>Nouvelle version prête</span><button>Ouvrir</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); });
+    navigator.serviceWorker.register('sw.js').then(g => { let vu = Date.now(); const va = () => { if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - vu < 4e4) return; vu = Date.now(); g.update().catch(() => { }); }; addEventListener('visibilitychange', va); addEventListener('hashchange', va); setInterval(va, 12e4); }).catch(() => { });
   }
   navigator.storage?.persist?.();
 }
@@ -103,7 +103,10 @@ function lumiere() {
 /* ---------- Navigation ---------- */
 let passage = 0; const defil = {};
 let avant = '';
+// Une version neuve s'ouvre toute seule au prochain changement de page, sauf si on est en train de faire quelque chose.
+let prete = false; const occupe = () => enBalade() || paquet || !feuille.hidden || $('audio,video') && [...$$('audio,video')].some(m => !m.paused) || /^#\/(balade|aube|o\/)/.test(avant ? '#' + avant : '');
 async function route() {
+  if (prete && !occupe()) { prete = false; return location.reload(); }
   const h = decodeURI(location.hash.slice(1) || '/'), [, a, b] = h.split('/'), moi = ++passage; defil[avant] = scrollY; avant = h; fermer(true); stopSon();
   const o = { '': 'accueil', section: 'explorer', groupe: 'explorer', traces: 'explorer', endroits: 'explorer', eau: 'explorer', coin: 'carnet', e: 'explorer', o: 'carnet', lieux: 'carnet', bilan: 'carnet', album: 'carnet', herbier: 'carnet', jeux: 'apprendre' }[a || ''] || a; $$('#barre a').forEach(l => l.dataset.o === o ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')); $('#haut').className = !a ? 'ac' : a === 'e' ? 'im' : '';
   document.documentElement.style.removeProperty('--h');
