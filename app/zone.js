@@ -2,10 +2,29 @@
 import * as B from './base.js';
 const lis = (u, t = 9000) => fetch(u, { signal: AbortSignal.timeout?.(t) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 export let Z = null; // la zone choisie : { nom, g: [[[lon, lat]…]…], n: Map(espèce → nombre), total, mois: { numéro: Map } }
-const vers = z => z && { ...z, n: [...z.n], mois: Object.fromEntries(Object.entries(z.mois).map(([k, v]) => [k, [...v]])) }, de = z => z && { ...z, n: new Map(z.n), mois: Object.fromEntries(Object.entries(z.mois || {}).map(([k, v]) => [k, new Map(v)])) };
+const vers = z => z && { ...z, base: undefined, moi: undefined, moisMoi: undefined, n: [...(z.base || z.n)], mois: Object.fromEntries(Object.entries(z.mois).map(([k, v]) => [k, [...v]])) }, de = z => z && { ...z, n: new Map(z.n), mois: Object.fromEntries(Object.entries(z.mois || {}).map(([k, v]) => [k, new Map(v)])) };
 export const rouvre = async () => Z = de(await B.lis('reglages', 'zone')) || null;
-export const zones = async () => (await B.lis('reglages', 'zones') || []).map(de);
-export async function choisit(z) { Z = z; await B.mets('reglages', vers(z), 'zone'); const l = (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== z.nom); l.unshift(vers(z)); await B.mets('reglages', l.slice(0, 60), 'zones'); }
+export const zones = async () => (await B.lis('reglages', 'zones') || []).map(de).map(mele);
+/* ---------- Ses propres observations ---------- */
+// Elles ne sont jamais recopiées dans la zone : on les compte à chaque ouverture. Donc pas de doublon, et une observation corrigée ou supprimée se corrige partout.
+let OBS = [], LIENS = {}; const cle = t => plat(t).replace(/[^a-z0-9]+/g, ' ').trim(), idZ = z => z.le || cle(z.nom), cleO = o => o.lieu?.nom ? cle(o.lieu.nom) : 'o' + o.id;
+export async function relis() { OBS = (await B.tout('obs')).filter(o => o.e?.i && o.lieu); LIENS = await B.lis('reglages', 'liens') || {}; if (Z) mele(Z); }
+export const parMoi = i => OBS.filter(o => o.e.i === i).length;
+export const mesNotes = nom => OBS.filter(o => o.lieu.nom && cle(o.lieu.nom) === cle(nom));
+const dedans = (y, x, g) => g.some(r => { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [c, d] = r[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) k = !k; } return k; });
+// Distance au bord de la zone, en km. 0 : dedans.
+export function ecart(l, z) { const { lat: y, lon: x } = l; if (y == null || x == null) return Infinity; if (dedans(y, x, z.g)) return 0; const k = Math.cos(y * Math.PI / 180) * 111.32; let m = Infinity; for (const r of z.g) for (let i = 1; i < r.length; i++) { const a = [(r[i - 1][0] - x) * k, (r[i - 1][1] - y) * 111.32], b = [(r[i][0] - x) * k, (r[i][1] - y) * 111.32], d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, -(a[0] * d[0] + a[1] * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); m = Math.min(m, Math.hypot(a[0] + t * d[0], a[1] + t * d[1])); } return m; }
+const sienne = (o, z) => { const l = LIENS[cleO(o) + '|' + idZ(z)]; return l === 1 || l !== 0 && (cle(o.lieu.nom) === cle(z.nom) || ecart(o.lieu, z) <= Math.min(.25, (o.lieu.pr || 0) / 1000)); };
+function mele(z) { z.base ||= z.n; z.n = new Map(z.base); z.moi = new Map(); z.moisMoi = {}; for (const o of OBS) if (sienne(o, z)) { const i = o.e.i; z.moi.set(i, (z.moi.get(i) || 0) + 1); z.n.set(i, (z.n.get(i) || 0) + 1); (z.moisMoi[new Date(o.quand).getMonth() + 1] ||= new Set()).add(i); } return z; }
+export const lie = async (k, z, v) => { const l = await B.lis('reglages', 'liens') || {}; if (v === null) delete l[k + '|' + idZ(z)]; else l[k + '|' + idZ(z)] = v; await B.mets('reglages', l, 'liens'); await relis(); };
+export const lien = (nom, z) => { const o = mesNotes(nom)[0]; return o ? sienne(o, z) : LIENS[cle(nom) + '|' + idZ(z)] === 1; }, cleNom = cle;
+// Ses notes prises tout près d'un endroit, mais sous un autre nom : on demandera une fois si c'est le même.
+export function aRanger(L) {
+  const o = [], vus = new Set(); for (const x of OBS) { const k = cleO(x); if (vus.has(k)) continue; vus.add(k); const mots = cle(x.lieu.nom).split(' ').filter(w => w.length > 3 && !/^(foret|bois|parc|lieu|zone|jardin|vers|plage|chemin|etang|autour)$/.test(w));
+    const c = L.filter(z => LIENS[k + '|' + idZ(z)] === undefined && !sienne(x, z)).map(z => [ecart(x.lieu, z), z, mots.some(w => cle(z.nom).split(' ').includes(w))]).filter(([d, , m]) => d < (m ? 8 : 1.2)).sort((a, b) => b[2] - a[2] || a[0] - b[0])[0]; if (c) o.push({ k, nom: x.lieu.nom || '', z: c[1], d: c[0], l: OBS.filter(y => cleO(y) === k) }); } return o;
+}
+export async function renomme(ancien, nouveau) { const l = (await B.lis('reglages', 'zones') || []), z = l.find(x => x.nom === ancien); if (!z) return; if (!z.le) { const li = await B.lis('reglages', 'liens') || {}; z.le = Date.now(); for (const k in li) if (k.endsWith('|' + cle(ancien))) { li[k.replace(/\|.*$/, '|' + z.le)] = li[k]; delete li[k]; } await B.mets('reglages', li, 'liens'); } z.nom = nouveau; await B.mets('reglages', l, 'zones'); if (Z?.nom === ancien) { Z.nom = nouveau; Z.le = z.le; await B.mets('reglages', vers(Z), 'zone'); } await relis(); }
+export async function choisit(z) { Z = mele(z); await B.mets('reglages', vers(z), 'zone'); const l = (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== z.nom); l.unshift(vers(z)); await B.mets('reglages', l.slice(0, 60), 'zones'); }
 export const oublie = async nom => { await B.mets('reglages', (await B.lis('reglages', 'zones') || []).filter(x => x.nom !== nom), 'zones'); if (Z?.nom === nom) { Z = null; await B.ote('reglages', 'zone'); } };
 /* ---------- Formes ---------- */
 const aire = r => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return s / 2; };
@@ -14,6 +33,7 @@ function simple(P, e) { if (P.length < 3) return P; const [a, b] = [P[0], P.at(-
 export function allege(R) { R = R.map(r => { r = r.map(p => [+p[0], +p[1]]); const a = r[0], b = r.at(-1); if (a[0] !== b[0] || a[1] !== b[1]) r.push([...a]); return r; }).filter(r => r.length > 3).sort((a, b) => Math.abs(aire(b)) - Math.abs(aire(a))); if (!R.length) return []; const g = Math.abs(aire(R[0])); R = R.filter(r => Math.abs(aire(r)) > g * .01).slice(0, 8); const t = Math.sqrt(g); let e = t * .002, o; do { o = R.map(r => { const m = r.length >> 1; return [...simple(r.slice(0, m + 1), e).slice(0, -1), ...simple(r.slice(m), e)]; }).filter(r => r.length > 3); e *= 1.5; } while (o.reduce((a, r) => a + r.length, 0) > 110 && e < t); return o.map(r => (aire(r) < 0 ? r.reverse() : r).map(p => [+p[0].toFixed(4), +p[1].toFixed(4)])); }
 export const anneaux = g => !g ? [] : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : g.type === 'GeometryCollection' ? g.geometries.flatMap(anneaux) : [];
 export const rond = (lat, lon, km) => [Array.from({ length: 37 }, (_, i) => { const a = i / 36 * 2 * Math.PI; return [lon + Math.cos(a) * km / 111.3 / Math.cos(lat * Math.PI / 180), lat + Math.sin(a) * km / 111.3]; })];
+export const hectares = R => Math.round(R.reduce((s, r) => s + Math.abs(aire(r)) * 1239000 * Math.cos(r[0][1] * Math.PI / 180), 0));
 export const km2 = R => Math.round(R.reduce((s, r) => s + Math.abs(aire(r)) * 12390 * Math.cos(r[0][1] * Math.PI / 180), 0));
 const wkt = R => { const p = r => `((${r.map(c => c.join(' ')).join(',')}))`; return R.length === 1 ? 'POLYGON' + p(R[0]) : `MULTIPOLYGON(${R.map(p).join(',')})`; };
 /* ---------- Qui y vit ---------- */

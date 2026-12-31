@@ -1,6 +1,6 @@
 // Mettre le carnet à l'abri : une copie de tout dans un fichier, et un rappel discret quand elle devient vieille.
 import * as B from './base.js';
-const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo', 'pas'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const CLES = ['lieux', 'liens', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo', 'pas'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 // Les balades et « Ton coin » contiennent des photos : on les transforme en texte, où qu'elles soient, puis on les remet.
 const plie = async v => v instanceof Blob ? { __b: await v64(v) } : Array.isArray(v) ? Promise.all(v.map(plie)) : v && typeof v === 'object' ? Object.fromEntries(await Promise.all(Object.entries(v).map(async ([k, x]) => [k, await plie(x)]))) : v, deplie = async v => v?.__b ? (await fetch(v.__b)).blob() : Array.isArray(v) ? Promise.all(v.map(deplie)) : v && typeof v === 'object' ? Object.fromEntries(await Promise.all(Object.entries(v).map(async ([k, x]) => [k, await deplie(x)]))) : v;
 const AVEC = k => /^(balade|coin):/.test(k);
