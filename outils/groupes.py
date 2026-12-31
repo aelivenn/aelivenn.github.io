@@ -78,5 +78,5 @@ for r in K['e']:
     if k<0 or (not r[6] and r[1] not in PLUS and r[0] not in V):continue
     E[r[0]]=k;n[k]+=1;ex[k].append(r[2] or r[1])
 if __name__=='__main__':
-    json.dump({'g':[[g,i,t,c,LOIN.get(i,0)] for g,i,t,_,_,c in G],'o':ORDRE,'v':{i:n for i,n in V.items() if i in E and not P[i]},'e':E,'f':F,'ote':[r[0] for r in K['e'] if r[1] in OTE]},open('donnees/groupes.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'g':[[g,i,t,c,LOIN.get(i,0)] for g,i,t,_,_,c in G],'o':ORDRE,'v':{i:n for i,n in V.items() if i in E and not P[i]},'e':E,'f':F,'ote':[r[0] for r in K['e'] if r[1] in OTE]+[62629]},open('donnees/groupes.json','w'),ensure_ascii=False,separators=(',',':'))
     for k,x in enumerate(G):print(n[k],x[2],'|',', '.join(ex[k][:5]))
