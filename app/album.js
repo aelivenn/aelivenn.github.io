@@ -8,7 +8,7 @@ export async function rencontres() { const M = new Map(); for (const o of (await
 const jour = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 // Le nom de la commune, demandé une seule fois par endroit et gardé.
 let file = Promise.resolve();
-const commune = l => file = file.then(async () => {
+export const commune = l => file = file.then(async () => {
   const k = `ville:${l.lat.toFixed(2)},${l.lon.toFixed(2)}`, g = await B.lis('reglages', k).catch(() => null); if (g) return g; if (!navigator.onLine) return null; const lis = u => fetch(u, { signal: AbortSignal.timeout?.(6000) }).then(r => r.json()); let v = null;
   const { enFrance } = await import('./lieux.js');
   if (enFrance(l.lat, l.lon)) try { v = (await lis(`https://data.geopf.fr/geocodage/reverse?lon=${l.lon}&lat=${l.lat}&limit=1`)).features?.[0]?.properties?.city; } catch { }

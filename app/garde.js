@@ -1,0 +1,24 @@
+// Mettre le carnet à l'abri : une copie de tout dans un fichier, et un rappel discret quand elle devient vieille.
+import * as B from './base.js';
+const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+async function copie() {
+  const obs = await B.tout('obs'), P = ['{"aelivenn":2,"le":' + JSON.stringify(new Date().toISOString()) + ',"obs":[']; for (let i = 0; i < obs.length; i++) { const o = obs[i]; P.push((i ? ',' : '') + JSON.stringify({ ...o, photos: await Promise.all((o.photos || []).map(v64)), sons: await Promise.all((o.sons || []).map(v64)) })); }
+  const reg = {}; for (const k of CLES) { const v = await B.lis('reglages', k); if (v !== undefined) reg[k] = v; } P.push('],"retirees":' + JSON.stringify(await B.cles('retirees')) + ',"reglages":' + JSON.stringify(reg) + '}'); return { b: new Blob(P, { type: 'application/json' }), n: obs.length };
+}
+export async function remet(f, X) {
+  const d = JSON.parse(await f.text()); if (!d.aelivenn) throw new Error('autre fichier'); const bl = async u => (await fetch(u)).blob(); let n = 0;
+  for (const o of d.obs) { o.photos = await Promise.all((o.photos || []).map(bl)); o.sons = await Promise.all((o.sons || []).map(bl)); await B.mets('obs', o); n++; } for (const i of d.retirees || []) await B.mets('retirees', 1, i);
+  for (const [k, v] of Object.entries(d.reglages || {})) if (CLES.includes(k)) { const a = await B.lis('reglages', k); await B.mets('reglages', Array.isArray(v) && Array.isArray(a) ? [...a, ...v.filter(x => !a.some(y => JSON.stringify(y) === JSON.stringify(x) || y?.nom && y.nom === x?.nom))] : a ?? v, k); } return n;
+}
+// Rappel : au moins dix observations nouvelles et trois semaines depuis la dernière copie.
+export async function rappel() { const n = (await B.cles('obs')).length, d = await B.lis('reglages', 'copie'); return n - (d?.n || 0) >= 10 && Date.now() - (d?.le || 0) > 21 * 864e5 ? n - (d?.n || 0) : 0; }
+export async function pageGarder(X) {
+  const { vue, mot } = X, n = (await B.cles('obs')).length, d = await B.lis('reglages', 'copie');
+  vue.innerHTML = `<div class="w tete"><h1>Mettre mon carnet à l’abri</h1><p>Tes photos, tes sons et tes notes vivent seulement dans ce téléphone. Si tu le perds ou si tu vides le navigateur, ils disparaissent. Une copie règle ça : un seul fichier, à garder où tu veux.</p><p><b>${n}</b> observation${n > 1 ? 's' : ''} dans ton carnet. ${d ? `Dernière copie le ${new Date(d.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}, avec ${d.n} observation${d.n > 1 ? 's' : ''}.` : 'Tu n’as pas encore fait de copie.'}</p>
+  <button class="btn p l" id="g-f">Faire une copie</button><p class="petit" style="margin-top:10px">Le fichier arrive dans tes téléchargements. Envoie-le ensuite vers Google Drive ou vers toi-même par mail : dans le téléphone, il se perdrait avec lui.</p><button class="btn l" id="g-e">Envoyer une copie ailleurs</button>
+  <section><h2>Remettre une copie</h2><p>Sur un nouveau téléphone, ou après un souci. Ce que tu as déjà n’est pas effacé.</p><label class="btn l">Choisir le fichier<input type="file" id="g-r" accept=".json,.txt,application/json,text/plain" hidden></label></section></div>`;
+  const nom = () => `aelivenn-carnet-${new Date().toISOString().slice(0, 10)}`, fait = k => B.mets('reglages', { le: Date.now(), n: k }, 'copie'), $ = i => vue.querySelector(i);
+  $('#g-f').onclick = async e => { e.target.textContent = 'Je prépare le fichier…'; try { const { b, n } = await copie(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom() + '.json'; a.click(); await fait(n); mot('Copie rangée dans tes téléchargements.'); } catch (x) { console.error(x); mot('La copie n’a pas marché. Ferme les autres applis et réessaie.'); } pageGarder(X); };
+  $('#g-e').onclick = async e => { const t = e.target; if (!t.f) { t.textContent = 'Je prépare le fichier…'; const { b, n } = await copie(); t.f = new File([b], nom() + '.txt', { type: 'text/plain' }); t.n = n; t.textContent = 'C’est prêt. Appuie pour choisir où l’envoyer'; return; } if (!navigator.canShare?.({ files: [t.f] })) return mot('Le partage ne marche pas ici. Utilise « Faire une copie ».'); try { await navigator.share({ files: [t.f], title: 'Mon carnet Aëlivenn' }); await fait(t.n); mot('Copie envoyée.'); pageGarder(X); } catch (x) { if (x.name !== 'AbortError') mot('L’envoi n’a pas marché. Utilise « Faire une copie ».'); } };
+  $('#g-r').onchange = async e => { const f = e.target.files[0]; if (!f) return; mot('Je remets tout en place…'); try { const n = await remet(f, X); mot(`${n} observation${n > 1 ? 's' : ''} remise${n > 1 ? 's' : ''} dans le carnet.`); pageGarder(X); } catch { mot('Ce fichier n’est pas une copie d’Aëlivenn.'); } };
+}

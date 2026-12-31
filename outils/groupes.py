@@ -13,7 +13,7 @@ G=[('Aves','jardins','Petits oiseaux des jardins',JARDIN,'Erithacus rubecula|Pho
 ('Aves','pics','Pics, huppe, martin-pêcheur et coucou','Piciformes Bucerotiformes Coraciiformes Cuculiformes','','Forêts et campagne'),
 ('Aves','corvides','Corbeaux, pies et geais','Corvidae','','Forêts et campagne'),
 ('Aves','pigeons','Pigeons, perdrix et lagopèdes','Columbiformes Galliformes','','Forêts et campagne'),
-('Aves','rapaces-jour','Rapaces diurnes','Accipitriformes Falconiformes Cathartiformes','','Rapaces'),('Aves','rapaces-nuit','Rapaces nocturnes','Strigiformes','','Rapaces'),
+('Aves','vautours','Vautours, les charognards','Cathartidae','Gyps|Aegypius|Gypaetus|Neophron|Torgos|Necrosyrtes|Trigonoceps','Rapaces'),('Aves','rapaces-jour','Aigles, buses et faucons','Accipitriformes Falconiformes Cathartiformes','','Rapaces'),('Aves','rapaces-nuit','Rapaces nocturnes','Strigiformes','','Rapaces'),
 ('Aves','manchots','Manchots','Sphenisciformes','','Au bord de l’eau'),('Aves','autruches','Autruches, émeus et kiwis','Struthioniformes Casuariiformes Rheiformes Apterygiformes Tinamiformes','','Forêts et campagne'),
 ('Aves','herons','Hérons, cigognes et grues','Ardeidae Ciconiidae Threskiornithidae Gruidae Phoenicopteridae Otididae Pelecanidae Aramidae Balaenicipitidae Scopidae','','Au bord de l’eau'),
 ('Aves','canards','Canards, cygnes, grèbes et foulques','Anseriformes Podicipediformes Rallidae Gaviiformes','','Au bord de l’eau'),
