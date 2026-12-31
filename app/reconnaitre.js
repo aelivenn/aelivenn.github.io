@@ -5,8 +5,9 @@ import { complet, prepare, wifi } from './outils-ia.js';
 import { traces } from './traces.js';
 import { loin, selon } from './ailleurs.js';
 let w;
-function travaille(msg, suivi) { w ||= new Worker(new URL('./ia.js', import.meta.url), { type: 'module' }); return new Promise((ok, ko) => { w.onmessage = ({ data }) => { if (data.pret || 'avance' in data) return suivi?.(data); data.erreur ? ko(new Error(data.erreur)) : ok(data); }; w.onerror = e => ko(new Error(e.message || 'le moteur ne démarre pas')); w.postMessage(msg); }); }
-const SORTES = { faune: ['Faune', 'Un animal'], flore: ['Flore et champignons', 'Une plante, un arbre, un champignon'], trace: ['Empreintes et autres', 'Une trace, une plume, un nid, une crotte'] }, FLORE = ['Plantae', 'Fungi', 'Protozoa', 'Chromista'];
+export function travaille(msg, suivi) { w ||= new Worker(new URL('./ia.js', import.meta.url), { type: 'module' }); return new Promise((ok, ko) => { w.onmessage = ({ data }) => { if (data.pret || 'avance' in data) return suivi?.(data); data.erreur ? ko(new Error(data.erreur)) : ok(data); }; w.onerror = e => ko(new Error(e.message || 'le moteur ne démarre pas')); w.postMessage(msg); }); }
+export const SORTES = { faune: ['Faune', 'Un animal'], flore: ['Flore et champignons', 'Une plante, un arbre, un champignon'], trace: ['Empreintes et autres', 'Une trace, une plume, un nid, une crotte'] };
+export const FLORE = ['Plantae', 'Fungi', 'Protozoa', 'Chromista'];
 // Une seule question, puis l'analyse part toute seule.
 export async function demande(o, z, X, montre) {
   z.innerHTML = `<h2>${o.photos.length > 1 ? 'Sur ces photos, c’est' : 'Sur cette photo, c’est'}</h2><div class="sortes">${Object.entries(SORTES).map(([k, [t, d]]) => `<button data-k="${k}" aria-pressed="${o.sorte === k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>${o.lieu ? '' : '<button class="btn l" data-ou style="margin:-6px 0 18px">Vu ailleurs qu’au Pays basque ? Choisis d’abord le lieu</button>'}<div id="rep"></div>`;
@@ -14,7 +15,7 @@ export async function demande(o, z, X, montre) {
   z.querySelector('.sortes').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; z.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === b)); X.sorte(b.dataset.k); const rep = z.querySelector('#rep'); b.dataset.k === 'trace' ? traces(rep, X, o) : analyse(o, rep, X, b.dataset.k); };
   if (montre) z.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-const carre = (b, cx, cy, s) => { const v = document.createElement('canvas'); v.width = v.height = 224; const y = v.getContext('2d', { willReadFrequently: true }); y.imageSmoothingQuality = 'high'; y.fillStyle = '#7a7468'; y.fillRect(0, 0, 224, 224); y.drawImage(b, cx - s / 2, cy - s / 2, s, s, 0, 0, 224, 224); return y.getImageData(0, 0, 224, 224).data; };
+export const carre = (b, cx, cy, s) => { const v = document.createElement('canvas'); v.width = v.height = 224; const y = v.getContext('2d', { willReadFrequently: true }); y.imageSmoothingQuality = 'high'; y.fillStyle = '#7a7468'; y.fillRect(0, 0, 224, 224); y.drawImage(b, cx - s / 2, cy - s / 2, s, s, 0, 0, 224, 224); return y.getImageData(0, 0, 224, 224).data; };
 async function vuesDe(o) { const V = []; for (const p of o.photos.slice(-4)) { const b = await createImageBitmap(p), m = Math.min(b.width, b.height); V.push(carre(b, b.width / 2, b.height / 2, m), carre(b, b.width / 2, b.height / 2, m * .6)); b.close?.(); } return V; }
 async function analyse(o, rep, X, sorte, vues, oblige) {
   const moi = rep.moi = {}, encore = () => rep.isConnected && rep.moi === moi, dit = (t, p) => { if (encore()) rep.innerHTML = `<p>${t}</p><div class="barre2" style="--p:${p * 100}%"></div>`; };

@@ -3,6 +3,13 @@ import { resultats } from './resultat.js';
 import { complet, prepare } from './outils-ia.js';
 import { selon, poids } from './ailleurs.js';
 let w, NOMS, MONDE; const demande = (m, suivi, tr) => { w ||= new Worker(new URL('./ia-son.js', import.meta.url), { type: 'module' }); return new Promise((ok, ko) => { w.onmessage = ({ data }) => { if ('avance' in data) return suivi?.(data.avance, true); data.erreur ? ko(new Error(data.erreur)) : ok(data); }; w.onerror = e => ko(new Error(e.message || 'le moteur ne démarre pas')); w.postMessage(m, tr || []); }); };
+export async function enPcm(blob) { const c = new OfflineAudioContext(1, 48000, 48000), b = await c.decodeAudioData(await blob.arrayBuffer()), p = new Float32Array(b.length); for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k); for (let i = 0; i < d.length; i++) p[i] += d[i] / b.numberOfChannels; } return p; }
+// Pour une vidéo : qui chante, et à quel moment. Rend [{ r, p, t: [secondes…] }].
+export async function quiChante(pcm, X, { quand, lieu, suivi }) {
+  NOMS ||= await (await fetch('donnees/oiseaux-ia.json')).json(); const pres = await selon(lieu, quand, 'faune', X); if (pres) MONDE ||= await (await fetch('donnees/oiseaux-monde.json')).json(); const TOUS = pres ? [...NOMS, ...MONDE] : NOMS, ici = new Map(TOUS), m = new Date(quand || Date.now()).getMonth(), r = await demande({ son: pcm, idx: TOUS.map(x => x[0]), fil: true }, suivi), M = new Map();
+  for (const [t, a, b] of r.fil) for (const [i, v] of [...a.map(([i, v]) => [ici.get(i), v]), ...b]) { const e = X.parId.get(i); if (!e) continue; const p = v * (pres ? poids(pres.n(e)) : X.dedans(e) ? e[7] >> m & 1 ? 1 : .85 : .35), x = M.get(i) || { r: e, p: 0, t: [] }; if (p > .3) x.t.push(t); x.p = Math.max(x.p, p); M.set(i, x); }
+  return [...M.values()].filter(x => x.t.length && x.p > .3).sort((a, b) => b.p - a.p);
+}
 export async function ecoute(blob, z, X, { quand, choisir, garde, lieu }) {
   if (!await complet('son')) { z.innerHTML = '<p>J’apprête l’oreille de l’appli. Ça n’arrive qu’une fois.</p><div class="barre2"></div>'; try { await prepare('son', p => z.querySelector('.barre2')?.style.setProperty('--p', p * 100 + '%')); } catch { z.innerHTML = '<p><b>Pas de réseau pour l’instant.</b> Ton enregistrement est gardé dans le carnet. Ouvre-le dès que tu captes et appuie sur « Analyser le son ».</p>'; return; } }
   z.innerHTML = '<p>J’écoute ton enregistrement…</p><div class="barre2"></div>';

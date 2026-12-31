@@ -1,13 +1,13 @@
 // Mettre le carnet à l'abri : une copie de tout dans un fichier, et un rappel discret quand elle devient vieille.
 import * as B from './base.js';
-const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const CLES = ['lieux', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo', 'pas'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 async function copie() {
-  const obs = await B.tout('obs'), P = ['{"aelivenn":2,"le":' + JSON.stringify(new Date().toISOString()) + ',"obs":[']; for (let i = 0; i < obs.length; i++) { const o = obs[i]; P.push((i ? ',' : '') + JSON.stringify({ ...o, photos: await Promise.all((o.photos || []).map(v64)), sons: await Promise.all((o.sons || []).map(v64)) })); }
+  const obs = await B.tout('obs'), P = ['{"aelivenn":2,"le":' + JSON.stringify(new Date().toISOString()) + ',"obs":[']; for (let i = 0; i < obs.length; i++) { const o = obs[i]; P.push((i ? ',' : '') + JSON.stringify({ ...o, photos: await Promise.all((o.photos || []).map(v64)), sons: await Promise.all((o.sons || []).map(v64)), ...(o.videos?.length ? { videos: await Promise.all(o.videos.map(async v => ({ d: v.d, b: await v64(v.b), s: v.s ? await v64(v.s) : null }))) } : {}) })); }
   const reg = {}; for (const k of CLES) { const v = await B.lis('reglages', k); if (v !== undefined) reg[k] = v; } P.push('],"retirees":' + JSON.stringify(await B.cles('retirees')) + ',"reglages":' + JSON.stringify(reg) + '}'); return { b: new Blob(P, { type: 'application/json' }), n: obs.length };
 }
 export async function remet(f, X) {
   const d = JSON.parse(await f.text()); if (!d.aelivenn) throw new Error('autre fichier'); const bl = async u => (await fetch(u)).blob(); let n = 0;
-  for (const o of d.obs) { o.photos = await Promise.all((o.photos || []).map(bl)); o.sons = await Promise.all((o.sons || []).map(bl)); await B.mets('obs', o); n++; } for (const i of d.retirees || []) await B.mets('retirees', 1, i);
+  for (const o of d.obs) { o.photos = await Promise.all((o.photos || []).map(bl)); o.sons = await Promise.all((o.sons || []).map(bl)); if (o.videos) o.videos = await Promise.all(o.videos.map(async v => ({ d: v.d, b: await bl(v.b), s: v.s ? await bl(v.s) : null, im: [] }))); await B.mets('obs', o); n++; } for (const i of d.retirees || []) await B.mets('retirees', 1, i);
   for (const [k, v] of Object.entries(d.reglages || {})) if (CLES.includes(k)) { const a = await B.lis('reglages', k); await B.mets('reglages', Array.isArray(v) && Array.isArray(a) ? [...a, ...v.filter(x => !a.some(y => JSON.stringify(y) === JSON.stringify(x) || y?.nom && y.nom === x?.nom))] : a ?? v, k); } return n;
 }
 // Rappel : au moins dix observations nouvelles et trois semaines depuis la dernière copie.

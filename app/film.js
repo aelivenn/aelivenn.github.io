@@ -1,0 +1,16 @@
+// La vidéo : on filme, on garde aussi le son seul et une image toutes les 0,7 seconde, pour que l'analyse soit sûre même si le téléphone lit mal son propre fichier.
+export const MAX = 60;
+const type = (l) => l.find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+const toile = (v, m = 1280) => { const k = Math.min(1, m / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', .82)); };
+export function enregistre(flux, v, tic) {
+  const t0 = performance.now(), im = [], son = flux.getAudioTracks(), R = new MediaRecorder(flux, { mimeType: type(son.length ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm']), videoBitsPerSecond: 6e6 }), A = son.length ? new MediaRecorder(new MediaStream(son), { mimeType: type(['audio/webm;codecs=opus', 'audio/mp4']), audioBitsPerSecond: 128000 }) : null;
+  const recu = r => { const P = []; return new Promise(ok => { r.ondataavailable = e => e.data.size && P.push(e.data); r.onstop = () => ok(new Blob(P, { type: r.mimeType || 'video/webm' })); }); }, pb = recu(R), ps = A && recu(A); let fini = false, prises = Promise.resolve();
+  const prend = () => { const t = (performance.now() - t0) / 1000; prises = prises.then(() => toile(v)).then(b => b && im.push({ t: +t.toFixed(2), b })).catch(() => { }); }; R.start(1000); A?.start(1000); prend(); const s = setInterval(prend, 700), h = setInterval(() => { const t = (performance.now() - t0) / 1000; tic(t); if (t >= MAX) x.stop(); }, 250);
+  let ok; const but = new Promise(r => ok = r), x = { but, stop: async () => { if (fini) return but; fini = true; clearInterval(s); clearInterval(h); const d = (performance.now() - t0) / 1000; if (R.state !== 'inactive') R.stop(); if (A && A.state !== 'inactive') A.stop(); const [b, a] = await Promise.all([pb, ps]); await prises; ok({ b, s: a || null, im, d: +d.toFixed(1) }); return but; } }; return x;
+}
+// Une vidéo déjà filmée, ou remise depuis une copie : on va chercher les images nous-mêmes.
+export async function extrait(b, suivi) {
+  const v = document.createElement('video'), u = URL.createObjectURL(b); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u; const att = (e, ms = 8000) => new Promise((ok, ko) => { v.addEventListener(e, ok, { once: true }); v.addEventListener('error', () => ko(new Error('vidéo illisible')), { once: true }); setTimeout(ok, ms); });
+  try { if (v.readyState < 1) await att('loadedmetadata'); if (!v.videoWidth) throw new Error('vidéo illisible'); if (!isFinite(v.duration)) { v.currentTime = 1e7; await att('durationchange', 4000); await new Promise(r => setTimeout(r, 150)); }
+    const d = isFinite(v.duration) ? v.duration : 10, n = Math.min(40, Math.max(2, Math.ceil(d / .7))), im = []; for (let i = 0; i < n; i++) { const t = d * i / n + .05; v.currentTime = t; await att('seeked', 3000); const q = await toile(v); if (q) im.push({ t: +t.toFixed(2), b: q }); suivi?.((i + 1) / n); } return { b, s: null, im, d: +d.toFixed(1) }; } finally { URL.revokeObjectURL(u); }
+}

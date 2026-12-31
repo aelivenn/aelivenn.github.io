@@ -15,6 +15,12 @@ async function empreinte(px) {
 }
 self.onmessage = async ({ data }) => {
   try {
+    // Plusieurs regards d'un coup (série ou vidéo) : on garde l'empreinte de chacun, et ses notes sur une ou deux listes d'espèces.
+    if (data.regards) {
+      const L = data.tables || [data.modele]; for (const t of L) await prepare(data.modele, t); postMessage({ pret: 1 }); const E = [], N = [];
+      for (let j = 0; j < data.regards.length; j++) { const v = await empreinte(data.regards[j]); E.push(v); N.push(L.map(t => { const { k, d, e, q } = T[t], c = new Float32Array(k); for (let a = 0, p = 0; a < k; a++) { let x = 0; for (let i = 0; i < d; i++) x += v[i] * q[p++]; c[a] = 100 * x * e[a]; } return c; })); postMessage({ avance: (j + 1) / data.regards.length }); }
+      return postMessage({ E, N, ids: L.map(t => T[t].ids) });
+    }
     await prepare(data.modele, data.table); postMessage({ pret: 1 }); const { k, d, ids, e, q } = T[data.table || data.modele], moy = new Float32Array(d);
     for (let j = 0; j < data.vues.length; j++) { const v = await empreinte(data.vues[j]); for (let i = 0; i < d; i++) moy[i] += v[i]; postMessage({ avance: (j + 1) / data.vues.length }); }
     let s = 0; for (const v of moy) s += v * v; s = Math.sqrt(s); const c = new Float32Array(k); for (let j = 0, p = 0; j < k; j++) { let x = 0; for (let i = 0; i < d; i++) x += moy[i] / s * q[p++]; c[j] = 100 * x * e[j]; }
