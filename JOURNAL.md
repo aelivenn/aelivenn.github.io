@@ -82,3 +82,5 @@ Règles ajoutées : pas de chevaux ni d'animaux domestiques, nulle part. Photo d
 - **Photos** : 4 700 portraits vus un par un, 689 écartés, 640 remplacés. Pour les vertébrés, une galerie n'apparaît que si la fiche est dans `liste.json` : iNaturalist montre des rapaces avec leur proie.
 Contrôle obligatoire : après `paysages.py`, regarder une planche des images telles qu’affichées (un cheval s’y était glissé).
 Reste : galeries des vertébrés restants, robot d’actualités gratuit, premiers secours.
+
+Galeries : `node outils/recolte.mjs outils/vertebres64.txt` (reprend tout seul), puis `outils/lot.py` (planches) et `outils/garde.py "numéros refusés"`, puis `emballer.py`, `groupes.py`, `lecons.py`, `proteges.py`.
