@@ -3,6 +3,7 @@ import * as B from './base.js';
 const LIVRES = { album: ['Ton album', 'Les animaux d’ici', ['Aves', 'Mammalia', 'Reptilia', 'Amphibia', 'Insecta', 'Arachnida', 'Mollusca', 'Animalia', 'Actinopterygii']], herbier: ['Ton herbier', 'Les arbres, les plantes et les champignons d’ici', ['Plantae', 'Fungi', 'Protozoa', 'Chromista']] };
 export const livreDe = (r, X) => LIVRES.herbier[2].includes(X.C.g[r[3]]) ? 'herbier' : 'album';
 const LOTS = {}, sil = k => LOTS[k] ||= fetch(`donnees/silhouettes/${k}.json`).then(r => r.ok ? r.json() : {}).then(d => { for (const i in d) if (typeof d[i] === 'number') d[i] = d[d[i]]; return d; }).catch(() => { delete LOTS[k]; return {}; });
+export const silhouettes = async k => Object.values(await sil(k)).filter(d => typeof d === 'string' && d.length > 60);
 // Toutes les rencontres, par espèce : la première, celle qui a une photo, et combien.
 export async function rencontres() { const M = new Map(); for (const o of (await B.tout('obs')).filter(o => o.e).sort((a, b) => a.quand < b.quand ? -1 : 1)) { const v = M.get(o.e.i); if (!v) M.set(o.e.i, { un: o, ph: o.photos?.[0] ? o : null, n: 1 }); else { v.n++; v.ph ||= o.photos?.[0] ? o : null; } } return M; }
 const jour = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });

@@ -117,3 +117,19 @@ Demandes : album en silhouettes grises qui prennent leurs couleurs avec sa photo
 - **Ici, France, Monde** dans Explorer. Groupes étendus dans `outils/groupes.py` (`f` = groupe de chaque ligne du catalogue, `LOIN` = titres hors du Pays basque).
 - **Monde** : `outils/monde.py` (24 395 lignes, dont 20 469 avec photo et texte), textes `outils/textes3.py` → `textes/m*.json`, photos choisies par `travail/plus/risque.py`, planches regardées avec `planche.py` et `ref.py` (environ 2 300 photos vues, 280 refusées dans `outils/monde-refus.json`). Équidés et domestiques exclus.
 - Tout l'atelier `travail/plus/` est recopié dans `outils/atelier/`.
+
+## 31 décembre 2026, fin d'après-midi : endroits, météo, traces, décor
+- **Recherche** : les noms de famille d'abord, puis à part « Portent aussi ce mot dans leur nom ». Filtre Ici, France, Monde, Ma zone.
+- **Endroits** : `app/zone.js` cherche une commune (geo.api.gouv.fr) ou un parc (iNaturalist), ou prend la zone dessinée au doigt (`app/terrain.js`), et demande à GBIF ce qui y vit. GBIF refuse de paginer au-delà de 10 000 : la demande est coupée par grands groupes.
+- **Carte des mois** : `app/mois.js`, à plat, fondu lent. Lieux des observations : exacts, sauf espèces fragiles, où iNaturalist donne un point au hasard dans un carré d'environ 20 km : on dessine le carré.
+- **Carnet** : rangé par catégories. Copie et remise en place dans `app/garde.js`. « Tes voyages » : un billet par groupe d'observations à plus de 80 km du lieu de base (`app/decor.js`).
+- **Météo, ciel, mer** : `app/meteo.js`.
+  - Quatre services via Open-Meteo, une demande par service : une panne ne coupe pas les autres. L'écart est toujours montré.
+  - Quinze jours : fiabilité = accord des 51 scénarios du Centre européen (température et pluie), moins un peu par jour d'éloignement. C'est notre calcul, c'est écrit.
+  - Nuit claire : part des prévisions sous 30 % de nuages quand le Soleil est à plus de 12° sous l'horizon. Planètes : netteté, vent, humidité. Galaxies : transparence, Lune.
+  - Pollution lumineuse : tuiles et valeurs 2025 de David Lorenz. Il demande qu'on ne les mélange pas avec l'échelle de Bortle : ne jamais la citer.
+  - Mer : marées approchées (modèle), lien vers le Shom. Animaux échoués : seule exception à la règle des photos, demandée par l'utilisateur, uniquement la vraie photo de l'animal signalé, cachée derrière un bouton. Presse : `donnees/echouages.json`, rempli par le robot du matin, titres seulement.
+- **Traces** : 1 145 espèces, 4 096 photos regardées une par une (`outils/traces-choix.json`, puis `python3 outils/traces.py`). `outils/traces-hors.json` : noms des espèces absentes du catalogue de France. Empreintes dessinées à l'échelle dans `app/pas.js`, écran réglé avec une pièce de 2 euros.
+- **Décor** : `app/decor.js`, derrière la page, très pâle. Traces de pas en fondus de plusieurs secondes, coupées en mode calme et si le téléphone demande moins de mouvement. Aucun clignotement.
+- **Fiches** : en mode simple, une ou deux phrases puis « Lire la suite », avec des photos entre les parties.
+- Depuis l'atelier, Open-Meteo, 7Timer, l'IGN et OpenStreetMap ne répondent pas : ces pages sont essayées avec de fausses réponses (`outils/atelier/meteo_faux.py`). À vérifier sur un vrai téléphone.
