@@ -231,3 +231,4 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .portee.ech{grid-template-columns:1fr 1fr}.portee.ech button{padding:8px 6px;line-height:1.2;min-height:48px;overflow-wrap:anywhere}.portee.ech button:first-child:nth-last-child(3){grid-column:1/-1}.portee.ech small{font-weight:500;opacity:.7}
 .pobs .ov li.pris{border-left:4px solid #6a2fd6;padding-left:12px}
 .titre-b{display:flex;justify-content:space-between;align-items:center;gap:12px}.titre-b h1{margin:0}
+.puces[data-tri]{flex-wrap:wrap;overflow:visible}.puces[data-tri]+*{margin-top:14px}
