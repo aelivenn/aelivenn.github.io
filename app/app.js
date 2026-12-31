@@ -23,7 +23,7 @@ import { pageAlbum, livreDe, rencontres } from './album.js';
 import { pageQuete } from './quete.js';
 import { blocLieu, mesLieux, oteLieu, gardeLieu, position as positionne, carte, point } from './lieux.js';
 import { leger, savant } from './texte.js';
-import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris } from './cris.js';
+import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris, chargeBanque, banque } from './cris.js';
 import { bilan, contacts } from './bilan.js';
 import { saison, SAISONS } from './saison.js';
 import { accueil } from './accueil.js';
@@ -72,7 +72,7 @@ const etiq = r => ME.e[r[1]]?.t || (r[11] ? r[11].split(' ') : []), dedans = r =
 async function depart() {
   const j = u => fetch(u).then(r => r.json());
   [C, ME, GRP] = await Promise.all([j('donnees/catalogue.json'), j('donnees/mesures.json'), j('donnees/groupes.json')]); OTE = new Set(GRP.ote);
-  j('donnees/jeux.json').then(d => { for (const [i, u, q, k, o] of d.sons) { QUI.set(u, { i, loc: u, q, k, o }); SONS.has(i) ? SONS.get(i).push(u) : SONS.set(i, [u]); } }).catch(() => { }).then(() => j('donnees/sons.json')).then(d => { SURS = d; for (const i in d) { const l = d[i].filter(s => s.loc).map(s => s.loc); l.length ? SONS.set(+i, l) : SONS.delete(+i); } }).catch(() => { }); j('donnees/sons-liens.json').then(d => LOIN = d).catch(() => { }); chargeCris();
+  j('donnees/jeux.json').then(d => { for (const [i, u, q, k, o] of d.sons) { QUI.set(u, { i, loc: u, q, k, o }); SONS.has(i) ? SONS.get(i).push(u) : SONS.set(i, [u]); } }).catch(() => { }).then(() => j('donnees/sons.json')).then(d => { SURS = d; for (const i in d) { const l = d[i].filter(s => s.loc).map(s => s.loc); l.length ? SONS.set(+i, l) : SONS.delete(+i); } }).catch(() => { }); j('donnees/sons-liens.json').then(d => LOIN = d).catch(() => { }); chargeCris(); chargeBanque();
   GRP.r = new Map(C.e.map((r, i) => [r[0], GRP.f[i]])); C.e = C.e.filter(r => !OTE.has(r[0])); parId = new Map(C.e.map(r => [r[0], r])); C.m = []; F.ou = await B.lis('reglages', 'portee') || 0; await ZO.rouvre().catch(() => { });
   try { for (const o of await B.tout('obs')) if (o.e?.g !== undefined && !parId.has(o.e.i)) { const r = [o.e.i, o.e.l, o.e.f || 0, o.e.g, o.e.a || [], 0, 0, 0, 0, o.e.p || 0, -1, null, 1]; parId.set(r[0], r); C.m.push(r); } } catch { } // espèces d'ailleurs déjà au carnet
   for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison', 'meteo', 'balade', 'pas', 'accueilli', 'alertes']) REG[k] = await B.lis('reglages', k);
@@ -274,7 +274,7 @@ function rendFiche(f, r) {
   ${t?.de ? `<p class="petit">Pas encore d'article en français sur cette espèce. Voici ce qu'on sait de son ${t.de[0]}, <i>${esc(t.de[1])}</i>.</p>` : ''}
   <p style="font-size:20px">${t ? esc(phrases(t.intro, sci ? 99 : 2)) : '<span class="inconnu">Aucun texte en français trouvé, ni sur l’espèce, ni sur son genre, ni sur sa famille.</span>'}</p>
   <div class="choix" role="group" aria-label="Niveau de lecture"><button data-n="simple" aria-pressed="${!sci}">Simple</button><button data-n="sci" aria-pressed="${sci}">Scientifique</button></div>
-  ${animal && (f.sons?.liste || S.length || LOIN[f.i]) ? `<section><h2>L'écouter</h2>${S.length ? `${resumeCris(S.slice(0, sci ? 12 : 6))}<div class="sons">${S.slice(0, sci ? 12 : 6).map(son).join('')}</div>${sci ? '' : S.length > 6 ? `<p class="petit" style="margin-top:8px">${S.length - 6} autres sons en mode scientifique.</p>` : ''}` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}</section>` : ''}
+  ${animal && (f.sons?.liste || S.length || LOIN[f.i] || banque(f.i)) ? `<section><h2>L'écouter</h2>${S.length ? `${resumeCris(S.slice(0, sci ? 12 : 6))}<div class="sons">${S.slice(0, sci ? 12 : 6).map(son).join('')}</div>${sci ? '' : S.length > 6 ? `<p class="petit" style="margin-top:8px">${S.length - 6} autres sons en mode scientifique.</p>` : ''}` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}${banque(f.i, f.g === 'Amphibia')}</section>` : ''}
   <section><h2>En chiffres</h2>${me.v ? `<dl class="chiffres">${(sci ? me.v : me.v.slice(0, 6)).map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('')}</dl>` : '<p class="inconnu">Mesures inconnues dans les bases consultées. Regarde aussi la description plus bas.</p>'}</section>
   ${ph.length > 1 ? `<section><h2>En images</h2><div class="gal">${ph.map((p, i) => [p, i]).filter(([p]) => p !== h).slice(0, 11).map(([p, i]) => `<button data-ph="${i}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'small')}" alt="${esc(p.c)}"><span>${maj(p.c === 'portrait' && p.s ? p.s : p.c)}</span></button>`).join('')}</div></section>` : ''}
   ${sure || f.partiel ? '' : '<p class="petit">Les autres photos de cette espèce ne sont pas encore contrôlées une par une. Je ne te les montre pas tant que ce n’est pas fait.</p>'}

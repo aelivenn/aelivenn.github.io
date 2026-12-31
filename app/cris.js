@@ -11,3 +11,12 @@ export const type = s => { const a = s.t || note(s.n), i = s.i || /(\d+)\.\w+(\?
 // Montrer des sons variés d'abord : un de chaque type, puis le reste.
 export function varies(S) { const v = new Set(), un = [], r = []; for (const s of S) { const t = type(s)?.[0]; t && !v.has(t) ? (v.add(t), un.push(s)) : r.push(s); } const o = Object.keys(CRIS); return [...un.sort((a, b) => o.indexOf(type(a)[0]) - o.indexOf(type(b)[0])), ...r]; }
 export const bilan = S => { const n = {}; for (const s of S) { const t = type(s)?.[0]; if (t) n[t] = (n[t] || 0) + 1; } return n; };
+
+// Plus de cris encore : la recherche Xeno-canto, déjà réglée sur l'espèce et le type (donnees/banque.json, comptes tirés de GBIF, Europe).
+const PLUS = { nuptial: 'Chant nuptial', cour: 'Chant de cour', rival: 'Chant de rivalité', territoire: 'Cri de territoire', chasse: 'Cri de chasse', sonar: 'Sonar', social: 'Cri social', relache: 'Cri de relâche' }, XC = { chant: 'song', appel: 'call', vol: 'flight call', alarme: 'alarm call', petit: 'begging call', detresse: 'distress call', parade: 'display', tambour: 'drumming', bec: 'bill clapping', ailes: 'wing beats', nuptial: 'song', cour: 'courtship song', rival: 'rivalry song', territoire: 'territorial call', chasse: 'feeding buzz', sonar: 'echolocation', social: 'social call', relache: 'release call' };
+let BQ; export const chargeBanque = async () => BQ ||= await fetch('donnees/banque.json').then(r => r.json()).catch(() => ({}));
+export function banque(id, nuptialGrenouille) {
+  const b = BQ?.[id]; if (!b) return ''; const T = Object.entries(b[1]).filter(([k]) => CRIS[k] || PLUS[k]).sort((a, c) => c[1] - a[1]);
+  const u = k => 'https://xeno-canto.org/explore?query=' + encodeURIComponent(`${b[0]} type:"${k === 'nuptial' && nuptialGrenouille ? 'advertisement call' : k === 'nuptial' ? 'calling song' : XC[k]}"`);
+  return T.length ? `<details class="plus-cris"><summary>Écouter tous ses cris sur Xeno-canto</summary><p class="petit">La grande banque mondiale de sons, tenue par des passionnés. Choisis un type de cri. S’ouvre dans Chrome, il faut du réseau.</p><div class="sous">${T.map(([k, n]) => `<a class="btn" href="${u(k)}" target="_blank" rel="noopener">${CRIS[k]?.[0] || PLUS[k]} <small>${n.toLocaleString('fr-FR')}</small></a>`).join('')}</div>${b[1].chasse || b[1].sonar ? '<p class="petit">Les cris des chauves-souris sont trop aigus pour nos oreilles. Beaucoup d’enregistrements restent donc muets. Regarde le dessin du son.</p>' : ''}</details>` : '';
+}
