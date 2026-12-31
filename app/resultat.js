@@ -1,7 +1,8 @@
+import { portrait } from './ailleurs.js';
 // Résultats d'une analyse : le plus probable en grand, puis une flèche pour voir le suivant.
 export function resultats(z, l, { X, intro = '', note = '', parle, choisir, apres = '' }) {
   const { esc, nom, vignette } = X; let i = 0; const pc = q => q < .01 ? 'moins de 1 %' : Math.min(99, Math.round(q * 100)) + ' %';
-  const rend = () => { const { r, p, d } = l[i], u = vignette(r, 'large');
+  const rend = () => { const { r, p, d } = l[i], u = vignette(r, 'large'), la = i; if (!u) portrait(r, X).then(ok => { if (ok && la === i && z.querySelector('.res-c .vide')) rend(); });
     z.innerHTML = `<section class="res">${i ? '' : intro}<div class="res-c">${u ? `<img crossorigin="anonymous" src="${u}" alt="">` : '<span class="vide"></span>'}<div class="res-n"><span>${i === 0 ? 'Le plus probable' : `Proposition ${i + 1}`}</span><h2>${esc(nom(r))}</h2><i class="latin">${esc(r[1])}</i></div><b class="res-p">${pc(p)}</b></div><div class="barre2" style="--p:${Math.max(1, p * 100)}%"></div>${d ? `<p class="petit" style="margin-top:10px">${d}</p>` : ''}
     <div class="fleches"><button class="btn" data-f="-1" ${i ? '' : 'disabled'} aria-label="Proposition précédente">${X.ic('<path d="M15 5l-7 7 7 7"/>')}</button><span>${i + 1} sur ${l.length}</span><button class="btn" data-f="1" ${i < l.length - 1 ? '' : 'disabled'} aria-label="Proposition suivante">${X.ic('<path d="m9 5 7 7-7 7"/>')}</button></div>
     <div class="rang"><button class="btn p" data-ok>C'est ça</button><a class="btn" href="#/e/${r[0]}">Voir sa fiche</a>${parle?.(r) ? '<button class="btn" data-ec>Écouter le sien</button>' : ''}</div>${note}${apres}</section>`;

@@ -1,4 +1,5 @@
 // L'écran d'accueil : un paysage différent chaque jour, la lumière qui reste, la balade préférée, une actualité, la leçon du jour.
+import { loin } from './ailleurs.js';
 import A from './ciel.js';
 import * as B from './base.js';
 import { saison, saisonDe, SAISONS } from './saison.js';
@@ -33,7 +34,7 @@ export async function accueil(X) {
   document.querySelector('#b-c').onclick = () => blocLieu(document.querySelector('#b-l'), b.approx ? null : b, async v => { if (v) { await X.regle('balade', { nom: v.nom || b.nom, lat: v.lat, lon: v.lon }); X.mot('Balade enregistrée.'); accueil(X); } }, X);
   autour(b, X).then(o => {
     const t = document.querySelector('#b-t'); if (!t) return; if (!o) { t.textContent = navigator.onLine ? 'iNaturalist ne répond pas pour le moment.' : 'Sans réseau, je ne peux pas voir ce que d’autres ont noté.'; } else {
-      const l = o.l.map(([i, n]) => [X.parId.get(i), n]).filter(([r]) => vignette(r) && X.dedans(r)), k = jourN(new Date()), v = X.melange(l.map(x => x[0]), 'b' + k).sort((a, b) => (X.C.g[a[3]] === 'Aves' || X.C.g[a[3]] === 'Mammalia' ? 0 : 1) - (X.C.g[b[3]] === 'Aves' || X.C.g[b[3]] === 'Mammalia' ? 0 : 1)).slice(0, 3);
+      const l = o.l.map(([i, n]) => [X.parId.get(i), n]).filter(([r]) => r && vignette(r) && (loin(b) || X.dedans(r))), k = jourN(new Date()), v = X.melange(l.map(x => x[0]), 'b' + k).sort((a, b) => (X.C.g[a[3]] === 'Aves' || X.C.g[a[3]] === 'Mammalia' ? 0 : 1) - (X.C.g[b[3]] === 'Aves' || X.C.g[b[3]] === 'Mammalia' ? 0 : 1)).slice(0, 3);
       t.textContent = v.length ? 'Vu autour par d’autres, en cette saison' : 'Personne n’a encore rien noté ici en cette saison. À toi !';
       if (v.length === 3) document.querySelector('#b-v').innerHTML = `<div class="trio">${v.map(r => `<a href="#/e/${r[0]}"><img crossorigin="anonymous" src="${vignette(r)}" alt=""><span>${esc(nom(r))}</span></a>`).join('')}</div>`;
     }

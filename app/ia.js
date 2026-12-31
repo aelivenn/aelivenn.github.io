@@ -5,8 +5,8 @@ const MOY = [.48145466, .4578275, .40821073], ECT = [.26862954, .26130258, .2757
 ort.env.wasm.wasmPaths = new URL('../moteur-ia/', import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)) : 1;
 let S = null, quel = null, T = {};
-async function prepare(n) {
-  if (!T[n]) { const r = await fetch(new URL(`../ia/table-${n}.bin`, import.meta.url)); if (!r.ok) throw new Error('table ' + r.status); const b = await r.arrayBuffer(), [k, d] = new Uint32Array(b, 0, 2); T[n] = { k, d, ids: new Uint32Array(b, 8, k), e: new Float32Array(b, 8 + 4 * k, k), q: new Int8Array(b, 8 + 8 * k) }; }
+async function prepare(n, t = n) {
+  if (!T[t]) { let b; if (t === n) { const r = await fetch(new URL(`../ia/table-${n}.bin?v=2`, import.meta.url)); if (!r.ok) throw new Error('table ' + r.status); b = await r.arrayBuffer(); } else b = await assemble(t); const [k, d] = new Uint32Array(b, 0, 2); T[t] = { k, d, ids: new Uint32Array(b, 8, k), e: new Float32Array(b, 8 + 4 * k, k), q: new Int8Array(b, 8 + 8 * k) }; }
   if (quel !== n) { await S?.release?.(); S = null; quel = null; S = await ort.InferenceSession.create(await assemble(n), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); quel = n; }
 }
 async function empreinte(px) {
@@ -15,7 +15,7 @@ async function empreinte(px) {
 }
 self.onmessage = async ({ data }) => {
   try {
-    await prepare(data.modele); postMessage({ pret: 1 }); const { k, d, ids, e, q } = T[data.modele], moy = new Float32Array(d);
+    await prepare(data.modele, data.table); postMessage({ pret: 1 }); const { k, d, ids, e, q } = T[data.table || data.modele], moy = new Float32Array(d);
     for (let j = 0; j < data.vues.length; j++) { const v = await empreinte(data.vues[j]); for (let i = 0; i < d; i++) moy[i] += v[i]; postMessage({ avance: (j + 1) / data.vues.length }); }
     let s = 0; for (const v of moy) s += v * v; s = Math.sqrt(s); const c = new Float32Array(k); for (let j = 0, p = 0; j < k; j++) { let x = 0; for (let i = 0; i < d; i++) x += moy[i] / s * q[p++]; c[j] = 100 * x * e[j]; }
     postMessage({ scores: c, ids, fils: ort.env.wasm.numThreads });

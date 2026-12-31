@@ -98,3 +98,13 @@ Demandes : analyses sans téléchargement à lancer, réseau mobile accepté ; p
 - **Balade** (`app/balade.js`), **écoute de l'aube** (`app/aube.js`, `app/capte.js`), **qui croiser maintenant** (`app/croiser.js`).
 - **Deuxième oreille** : `ia/voix.bin`, apprise sur les empreintes de BirdNET (atelier travail/voix.py, fond.py, appr.py ; `outils/voix.py` l'écrit). Changer `?v=` dans `app/ia-son.js` à chaque nouvelle version. Le sanglier n'est pas annoncé : trop peu fiable.
 - **Galeries** : 325 environ contrôlées. Reprise : `node outils/recolte.mjs liste` (ne touche plus aux fiches de liste.json), puis lot.py, garde.py.
+
+## 31 décembre 2026, midi : le monde entier
+Demande : un oiseau vu à Madrid, impossible d'y noter le lieu. Et il manque un côté ludique (idées proposées, rien de construit avant son choix).
+- **Lieux** : `app/lieux.js`. Recherche IGN et Open-Meteo (villes du monde) en même temps, Nominatim seulement sur demande (« Chercher plus loin » ou touche Entrée, leur règle l'exige). Le fond de carte change tout seul : IGN en France et outre-mer, OpenStreetMap ailleurs.
+- **Animaux d'ailleurs** : `app/ailleurs.js`. Hors du cadre 42,53 à 43,85 N et 2,1 O à 0,35 E, l'analyse prend les tables `vfaune`, `vflore` (rapide) ou `ffaune`, `fflore` (précis), et trie selon les espèces notées à moins de 50 km, mois voisins compris (iNaturalist, gardé 60 jours). `donnees/monde.json` : 17 177 vertébrés, sans domestiques ni chevaux, rangés à part dans `C.m`, jamais dans les listes du Pays basque.
+- **Mesure** (BioCLIP, 90 photos par essai) : Madrid 68 à 72 %, Nairobi 64 à 74 %, Montréal 69 à 84 % du premier coup. L'avis précis et les chants d'ailleurs n'ont pas été mesurés à l'étranger.
+- **Chants** : `donnees/oiseaux-monde.json`, 5 486 oiseaux de plus pour BirdNET, seulement loin de chez lui.
+- Photos des espèces d'ailleurs : prises au moment de l'affichage, marquées « vivant » sur iNaturalist, pas contrôlées à l'œil.
+- Une table changée dans `ia/table-*.bin` demande un nouveau `?v=` dans `app/ia.js`.
+- Essai : `outils/essai-madrid.py`.

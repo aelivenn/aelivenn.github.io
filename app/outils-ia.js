@@ -1,5 +1,5 @@
 // Les outils de reconnaissance sont rangés à côté de l'appli, en morceaux. Ils arrivent tout seuls, et une coupure ne fait rien recommencer.
-const P = 8388608; export const LISTE = { son: [4, 32269307], vite: [11, 87384964], fin: [37, 306927209] };
+const P = 8388608; export const LISTE = { son: [4, 32269307], vite: [11, 87384964], fin: [37, 306927209], vfaune: [2, 13231408], vflore: [1, 4272328], ffaune: [3, 23297080], fflore: [1, 7974960] };
 const cle = (n, i) => new URL(`../ia/${n}-${i}.bin`, import.meta.url).href, coffre = () => caches.open('ia').catch(() => null);
 const pause = t => new Promise(r => setTimeout(r, t));
 async function un(n, i, c) {
