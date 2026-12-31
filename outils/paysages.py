@@ -8,6 +8,11 @@ for l in open(W+'pays/obs.jsonl'):
     except:pass
 for L in json.load(open(W+'accueil/tri.json')).values():
     for x in L:O.setdefault(x[0],[x[0],x[1].rsplit('.',1)[-1]]+x[2:])
+for x in json.load(open('outils/paysages-eau.json')):O[x[0]]=x
+CL={}
+for l in open(W+'clip/c.jsonl'):
+    a=json.loads(l);CL[a[0]]={2:'l',3:'o',4:'o',8:'r',10:'r'}.get(a[2],'f')
+K_=json.load(open('donnees/catalogue.json'));GA={r[0]:{'Aves':'b','Mammalia':'m','Insecta':'i'}.get(K_['g'][r[3]],'b') for r in K_['e']}
 def lieu(x):
     p=x[6] or '';la,lo=map(float,x[7].split(','))
     es=bool(re.search(r'Navarr|Nafarroa|Huesca|Espa|Spain|Gipuzkoa|Guip|, ES|Arag|Zaragoza',p))
@@ -42,10 +47,10 @@ def fait(k,v):
         a.save(f,quality=78,method=6)
     au=re.sub(r'^\(c\)\s*','',x[2]);au=re.split(r', some rights| \(CC|, no rights|, uploaded',au)[0].strip()
     if au.startswith('no rights'):au=''
-    return {'f':f'{k}.webp','s':[{'h':'hiver','p':'printemps','e':'ete','a':'automne'}[c] for c in v[0]],'l':v[3] if len(v)>3 else lieu(x),'q':au,'k':x[3],'o':x[4],'x':50,'y':v[2]}
+    return {'f':f'{k}.webp','s':[{'h':'hiver','p':'printemps','e':'ete','a':'automne'}[c] for c in v[0]],'l':v[3] if len(v)>3 and v[3] is not None else lieu(x),'c':v[4] if len(v)>4 else CL.get(k,'f'),'q':au,'k':x[3],'o':x[4],'x':50,'y':v[2]}
 def bete(k,v):
     O[k]=[k,v[2],v[3],v[4],None];r=fait(k,[v[0],50,50,'']);
-    if r:r['a']=v[1]
+    if r:r['a']=v[1];r['c']=v[5] if len(v)>5 else GA.get(v[1],'b')
     return r
 if __name__=='__main__':
     C={int(k):v for k,v in json.load(open('outils/paysages-choix.json')).items()}

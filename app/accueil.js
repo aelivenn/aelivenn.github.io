@@ -12,7 +12,13 @@ import { actus } from './actus.js';
 import { enBalade } from './balade.js';
 const jourN = d => Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5);
 let PAY; const paysages = async () => PAY ||= await (await fetch('donnees/paysages.json')).json();
-export async function paysageDuJour(REG, d = new Date()) { const s = saison(REG), l = (await paysages()).filter(p => p.s.includes(s)), n = jourN(d), T = [l.filter(p => !p.a), l.filter(p => p.a)][n % 2]; return T[(n >> 1) % T.length]; } // un jour un paysage, le lendemain un oiseau ou un mammifère
+// L'ordre du carrousel : de l'eau une fois sur trois (mer, lac, rivière à tour de rôle), des oiseaux, des mammifères, des insectes, la montagne et la forêt. Une anémone ou un corail, rarement : un seul toutes les 24 photos.
+const TOUR = 'obmlfirbmofilbmrfi'; function ordre(l, n) {
+  const G = {}; for (const p of l) (G[p.c || (p.a ? 'b' : 'f')] ||= []).push(p); const k = {}, L = [], x = G.x || []; for (const c in G) k[c] = 0;
+  const prend = c => { const g = G[c]; if (!g || k[c] >= g.length) return null; return g[(k[c]++ + n * (c === 'x' ? 5 : 7)) % g.length]; };
+  for (let i = 0, vide = 0; vide < TOUR.length; i++) { const p = prend(TOUR[(i + n * 5) % TOUR.length]); if (p) { L.push(p); vide = 0; } else vide++; if (x.length && L.length % 24 === 9 + n % 9 && p) { const q = prend('x'); if (q) L.push(q); } } return L;
+}
+export async function paysageDuJour(REG, d = new Date()) { const s = saison(REG), l = (await paysages()).filter(p => p.s.includes(s)), n = jourN(d), o = ordre(l, n); return o[0]; } // une photo différente chaque jour
 export const balade = REG => REG.balade || { nom: 'Forêt d’Ahetze', lat: 43.405, lon: -1.572, approx: true };
 const hm = ms => { const m = Math.round(ms / 6e4); return m < 60 ? `${m}\u00a0min` : `${m / 60 | 0}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}`; }, h = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', '\u00a0h\u00a0');
 export function lumiereDuJour(p, t = Date.now()) {
@@ -28,7 +34,7 @@ export async function autour(p, X, rayon = 2) {
 const diapo = (p, X) => `<figure><img src="paysages/${p.f}" alt="${X.esc(p.a ? X.nom(X.parId.get(p.a)) : 'Paysage : ' + p.l)}" style="object-position:${p.x || 50}% ${p.y || 50}%"><a class="cr" ${p.a ? `href="#/e/${p.a}"` : p.o ? `href="https://www.inaturalist.org/observations/${p.o}" target="_blank" rel="noopener"` : ''}>${X.esc(p.a ? X.nom(X.parId.get(p.a)) : p.l)}. Photo : ${p.q ? X.esc(p.q) + ', ' : ''}${X.LIC[p.k] || p.k}</a></figure>`;
 async function carrousel(z, p, X) {
   const fg = z.parentNode.querySelector('.fl.g'), fd = z.parentNode.querySelector('.fl.d'), im = z.querySelector('img'); if (im) im.onerror = async () => { im.onerror = null; const k = await (await caches.open('paysages')).keys().catch(() => []); if (k.length) { im.src = k[jourN(new Date()) % k.length].url; z.querySelector('.cr').textContent = ''; } else im.remove(); };
-  const s = saison(X.REG), n = jourN(new Date()), T = (await paysages().catch(() => [])).filter(q => q.s.includes(s) && q.f !== p?.f), a = T.filter(q => !q.a), b = T.filter(q => q.a), L = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (b.length > i) L.push(b[(i + (n >> 1)) % b.length]); if (a.length > i) L.push(a[(i + (n >> 1)) % a.length]); } let k = 0;
+  const s = saison(X.REG), n = jourN(new Date()), L = ordre((await paysages().catch(() => [])).filter(q => q.s.includes(s)), n).filter(q => q.f !== p?.f); let k = 0;
   const ici = () => Math.round(z.scrollLeft / z.clientWidth), plus = () => { while (k < L.length && z.children.length < ici() + 4) z.insertAdjacentHTML('beforeend', diapo(L[k++], X)); fg.hidden = !ici(); fd.hidden = ici() >= z.children.length - 1; }, va = d => z.scrollTo({ left: (ici() + d) * z.clientWidth, behavior: X.REG.calme ? 'auto' : 'smooth' });
   if (im && !im.complete) await new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); setTimeout(r, 4000); }); if (!z.isConnected) return; plus(); let t; z.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(plus, 70); }, { passive: true }); fg.onclick = () => va(-1); fd.onclick = () => va(1);
 }
