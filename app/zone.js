@@ -15,7 +15,7 @@ export function allege(R) { R = R.map(r => { r = r.map(p => [+p[0], +p[1]]); con
 export const anneaux = g => !g ? [] : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : g.type === 'GeometryCollection' ? g.geometries.flatMap(anneaux) : [];
 export const rond = (lat, lon, km) => [Array.from({ length: 37 }, (_, i) => { const a = i / 36 * 2 * Math.PI; return [lon + Math.cos(a) * km / 111.3 / Math.cos(lat * Math.PI / 180), lat + Math.sin(a) * km / 111.3]; })];
 export const km2 = R => Math.round(R.reduce((s, r) => s + Math.abs(aire(r)) * 12390 * Math.cos(r[0][1] * Math.PI / 180), 0));
-const wkt = R => { const p = r => `((${r.map(c => c.join(' ')).join(',')}))`; return R.length === 1 ? 'POLYGON' + p(R[0]) : `MULTIPOLYGON(${R.map(p).join(',')})`; };
+export const wkt = R => { const p = r => `((${r.map(c => c.join(' ')).join(',')}))`; return R.length === 1 ? 'POLYGON' + p(R[0]) : `MULTIPOLYGON(${R.map(p).join(',')})`; };
 /* ---------- Qui y vit ---------- */
 let NOMS_L; function parNom(X) { if (NOMS_L?.n === X.C.m.length) return NOMS_L; const M = new Map(), S = X.synonymes(); for (const r of [...X.C.e, ...X.C.m]) M.set(r[1].toLowerCase(), r[0]); for (const [i, l] of S) for (const n of l) { const k = n.toLowerCase(); if (!M.has(k)) M.set(k, +i); } M.n = X.C.m.length; return NOMS_L = M; }
 const GROUPES = [[44], [216], [6], [5], [52, 367, 229, 361, 360, 10713444, 42, 43, 50, 105, 7, 4]]; // vertébrés, insectes, plantes, champignons, le reste

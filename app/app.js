@@ -24,6 +24,7 @@ import { pageQuete } from './quete.js';
 import { blocLieu, mesLieux, oteLieu, gardeLieu, position as positionne, carte, point } from './lieux.js';
 import { leger, savant } from './texte.js';
 import { maison, charge as chargeAbris } from './abri.js';
+import * as CA from './cadre.js';
 import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris, chargeBanque, banque } from './cris.js';
 import { bilan, contacts } from './bilan.js';
 import { saison, SAISONS } from './saison.js';
@@ -79,7 +80,7 @@ async function depart() {
   for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison', 'meteo', 'balade', 'pas', 'accueilli', 'alertes']) REG[k] = await B.lis('reglages', k);
   retirees = new Set([...await B.cles('retirees'), ...await j('donnees/photos-retirees.json').catch(() => [])]);
   TRACES = await tousIndices().catch(() => ({}));
-  INDICES = new Set(await j('donnees/indices-ok.json').catch(() => []));
+  CA.charge(); INDICES = new Set(await j('donnees/indices-ok.json').catch(() => []));
   PRETES = new Set(await j('donnees/fiches/liste.json').catch(() => []));
   const ch = location.hash; tousNoms = Promise.all([...F.ou === 2 || /^#\/(explorer|section|groupe|e\/)/.test(ch) ? [] : [new Promise(r => setTimeout(r, 2500))], j('donnees/mots.json').then(d => MOTS = d).catch(() => { }), j('donnees/noms.json').then(d => NOMS = d).catch(() => { })]).then(() => chargeMonde(OUT)).catch(() => { }).then(() => { C.m.pret = true; index = null; }); if (F.ou === 2) await tousNoms;
   saison(REG); lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
@@ -303,7 +304,7 @@ function rendFiche(f, r) {
   <p class="src"><b>Sources.</b> ${t ? `Texte${t.v ? ' et certains chiffres' : ''} : <a href="${esc(t.url)}" target="_blank" rel="noopener">Wikipédia, « ${esc(t.titre)} »</a>, ${t.licence}, extraits${t.rev && isNaN(t.rev) ? ' de la version du ' + new Date(t.rev).toLocaleDateString('fr-FR') : ''}. ` : ''}Photos, sons et noms : <a href="https://www.inaturalist.org/taxa/${f.i}" target="_blank" rel="noopener">iNaturalist</a>. ${f.gbif ? `Observations : <a href="https://www.gbif.org/species/${f.gbif.k}" target="_blank" rel="noopener">GBIF</a>. ` : ''}${u ? `Statut : Liste rouge mondiale de l'UICN, via GBIF. ` : ''}${[...src].map(s => `Mesures : <a href="${ME.s[s][1]}" target="_blank" rel="noopener">${ME.s[s][0]}</a>.`).join(' ')} ${f.chaine?.mange ? 'Chaîne alimentaire : <a href="https://www.globalbioticinteractions.org/" target="_blank" rel="noopener">GloBI</a>. ' : ''}Fiche du ${new Date(f.maj).toLocaleDateString('fr-FR')}.</p></div></article>`;
   protection(f.i).then(p => { const e = $('#obs'); if (p && e && !$('.prot')) e.insertAdjacentHTML('beforebegin', `<p class="prot"><b>Espèce protégée dans ${p[0]}.</b> <a href="${p[2]}" target="_blank" rel="noopener">${maj(p[1])}</a>.</p>`); }).catch(() => { });
   B.tout('obs').then(l => { const e = $('#c-toi'); if (e) e.textContent = l.filter(o => o.e?.i === f.i).length; });
-  const g = $('#grand'); if (g) { const c = () => couleur(g); g.complete ? c() : g.onload = c; }
+  const g = $('#grand'); CA.heros($('.heros')); if (g) { const c = () => couleur(g); g.complete ? c() : g.onload = c; }
   $$('[data-ph]').forEach(b => b.onclick = () => visionneuse(ph, +b.dataset.ph, f)); $$('[data-n]').forEach(b => b.onclick = () => { regle('niveau', b.dataset.n); const y = scrollY; rendFiche(f, r); scrollTo(0, y); });
   $$('.son').forEach((e, i) => brancheSon(e, S[i]));
   const cm = $('#cm'), vu = (e, f) => { if (!e) return; const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); f(); } }, { rootMargin: '250px' }); io.observe(e); };
