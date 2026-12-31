@@ -167,3 +167,11 @@ Demandes : voir où et par qui une espèce a été notée ; tri par nombre d'obs
 - **Portraits** : 1 180 photos principales remplacées après comparaison à l'œil, avant et après.
 - Merlin (Macaulay) et Picture Bird : leurs sons ne sont pas réutilisables dans une appli sans contrat, donc non utilisés.
 - Reconnaître le type de cri automatiquement : toujours pas assez fiable (voir `appr2.py`), donc pas activé.
+
+## Soir du 31 décembre, troisième partie (versions 55 à 64)
+- Photo de profil : l'animal entier en haut de chaque fiche. Les vignettes se recentrent sur l'animal (`app/cadre.js`, `donnees/cadre.json`, repérage par ordinateur : `outils/cadre/`).
+- Observations : toutes les années par défaut (dix ans seulement au-delà de 1 200). Le bouton « Ahetze » dans les fiches a été essayé puis retiré à sa demande : ne pas le remettre.
+- « Où il vit » : une photo du nid, du terrier, de la toile… de l'espèce, sinon d'une espèce proche (dit clairement), et des paysages d'après le texte (`app/milieu.js`, `donnees/lieux.json`, `milieux/`, `outils/lieux/`). Photos choisies à l'œil, aussi présentes dans « Ses indices ».
+- « Mes endroits » : appui long pour renommer. Le même nom peut servir plusieurs fois. Ses propres notes sont comptées dans ses zones, sans copie (`zone.js` : relis, sienne, aRanger). Une question quand un lieu de notes est tout près d'une zone.
+- Carnet : bouton « Enregistrer » qui relit ce qui est gardé, « Photo de ma galerie » et « Prendre une photo » séparés, « Voir la fiche », billets de voyage plus petits.
+- Croix de la recherche à la taille des lettres. Album : silhouettes de la première page réparées.
