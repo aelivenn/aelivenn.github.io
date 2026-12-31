@@ -84,3 +84,9 @@ Contrôle obligatoire : après `paysages.py`, regarder une planche des images te
 Reste : galeries des vertébrés restants, robot d’actualités gratuit, premiers secours.
 
 Galeries : `node outils/recolte.mjs outils/vertebres64.txt` (reprend tout seul), puis `outils/lot.py` (planches) et `outils/garde.py "numéros refusés"`, puis `emballer.py`, `groupes.py`, `lecons.py`, `proteges.py`.
+
+## 31 décembre 2026, fin de nuit : deuxième vague de demandes
+Demandes : analyses sans téléchargement à lancer, réseau mobile accepté ; pas d'empreintes à l'accueil ; barre du bas sans grossissement, contraste net ; Faune / Flore / Empreintes ; chapitre des traces ; plusieurs sons par fiche d'apprentissage ; photos et sons à la suite jusqu'à « Fin » ; meilleur rangement (arbres d'abord) ; beaucoup plus d'espèces ; actualités automatiques ; forêts en vert et mer en bleu léger ; onglet Jeux ; oiseaux et mammifères à l'accueil ; écoute de l'aube, mode balade (à part, mais versable au carnet et au bilan), qui croiser maintenant. Refusé : « mes premières fois ». Proie dans la gueule : accepté si besoin, sans en ajouter.
+- **Outils d'analyse chez nous** : `ia/` en morceaux de 8 Mo (outils/couper.py), car son téléphone n'atteignait pas Hugging Face et Chrome refusait de ranger 307 Mo d'un bloc. `app/outils-ia.js` les range en silence. Rapide (BioCLIP, 87 Mo) et sons (32 Mo) sur tout réseau, précis (BioCLIP 2, 307 Mo) en Wi-Fi ou sur demande. Mesure sur 387 photos d'espèces du 64 : 65 % et 80 % du premier coup.
+- **Prises à la suite** : `app/capture.js`, une seule observation reçoit tout, rangée à chaque prise.
+- **Accueil** : un jour un paysage, le lendemain un oiseau ou un mammifère (`outils/accueil-betes.json`, choisis à l'œil).

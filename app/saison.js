@@ -1,10 +1,4 @@
-// Les couleurs suivent la saison. Aucun clignotement. L'hiver, un renard traverse la page : ses empreintes apparaissent une par une.
+// Les couleurs suivent la saison.
 export const SAISONS = { hiver: { nom: 'Hiver', mois: [12, 1, 2] }, printemps: { nom: 'Printemps', mois: [3, 4, 5] }, ete: { nom: 'Été', mois: [6, 7, 8] }, automne: { nom: 'Automne', mois: [9, 10, 11] } };
 export const saisonDe = d => { const j = d.getMonth() * 100 + d.getDate(); return j < 220 || j >= 1121 ? 'hiver' : j < 521 ? 'printemps' : j < 822 ? 'ete' : 'automne'; }; // 20 mars, 21 juin, 22 septembre, 21 décembre
 export function saison(REG) { const s = SAISONS[REG.saison] ? REG.saison : saisonDe(new Date()); document.documentElement.dataset.saison = s; return s; }
-const PATTE = '<path d="M0 1.3c1 0 2.300 1.900 2.500 3.200.2 1.100-.9 1.300-1.600.9-.5-.3-.6-.4-.9-.4s-.4.1-.9.4c-.7.4-1.800.2-1.600-.9.2-1.300 1.500-3.200 2.500-3.200Z"/><ellipse cx="-2.900" cy=".1" rx=".95" ry="1.750" transform="rotate(-10 -2.900 .1)"/><ellipse cx="2.900" cy=".1" rx=".95" ry="1.750" transform="rotate(10 2.900 .1)"/><ellipse cx="-1.200" cy="-3.300" rx=".95" ry="1.900" transform="rotate(4 -1.200 -3.300)"/><ellipse cx="1.200" cy="-3.300" rx=".95" ry="1.900" transform="rotate(-4 1.200 -3.300)"/>';
-export function empreintes(calme) {
-  const n = 15; let o = ''; const P = t => [408 - 420 * t + 26 * Math.sin(t * 5.4), 14 + 120 * t + 28 * Math.sin(t * 6.2 + .6)];
-  for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = P(t), [u, v] = P(t + .01), a = Math.atan2(v - y, u - x) + Math.PI / 2, c = i % 2 ? 1.6 : -1.6, f = `translate(${(x + c * Math.cos(a)).toFixed(1)} ${(y + c * Math.sin(a)).toFixed(1)}) rotate(${(a * 57.3).toFixed(0)}) scale(1.32)`; o += `<g class="pat" style="animation-delay:${(i * .9).toFixed(1)}s"><g transform="translate(.7 1)"><g transform="${f}" class="creux">${PATTE}</g></g><g transform="${f}" class="pas-n">${PATTE}</g></g>`; }
-  return `<svg class="piste${calme ? ' fixe' : ''}" viewBox="0 0 412 170" aria-hidden="true">${o}</svg>`;
-}

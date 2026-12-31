@@ -1,11 +1,12 @@
 // Garde l'appli utilisable sans réseau. Changer V à chaque mise en ligne.
-const V = 'v11', APP = 'app-' + V;
-const BASE = ['./', 'index.html', 'app/style.css', 'app/accueil.js', 'app/actus.js', 'app/app.js', 'app/apprendre.js', 'app/audio.js', 'app/base.js', 'app/bilan.js', 'app/ciel.js', 'app/globe.js', 'app/ia-son.js', 'app/ia.js', 'app/lieux.js', 'app/missions.js', 'app/moteur.js', 'app/oreille.js', 'app/proteges.js', 'app/reconnaitre.js', 'app/resultat.js', 'app/saison.js', 'app/sos.js', 'app/terrain.js', 'police/texte.woff2', 'police/italique.woff2', 'carte/leaflet.css', 'carte/leaflet-src.esm.js', 'app/icone-192.png', 'manifest.webmanifest', 'donnees/catalogue.json', 'donnees/mesures.json', 'donnees/groupes.json', 'donnees/lecons.json', 'donnees/actualites.json', 'donnees/proteges.json', 'donnees/paysages.json', 'donnees/oiseaux-ia.json', 'donnees/jeux.json', 'donnees/indices-ok.json', 'donnees/terres.json', 'donnees/photos-retirees.json', 'donnees/fiches/liste.json'];
+const V = 'v12', APP = 'app-' + V;
+const BASE = ['./', 'index.html', 'app/style.css', 'app/accueil.js', 'app/actus.js', 'app/app.js', 'app/apprendre.js', 'app/audio.js', 'app/base.js', 'app/bilan.js', 'app/capture.js', 'app/ciel.js', 'app/globe.js', 'app/ia-son.js', 'app/ia.js', 'app/lieux.js', 'app/missions.js', 'app/moteur.js', 'app/oreille.js', 'app/outils-ia.js', 'app/proteges.js', 'app/reconnaitre.js', 'app/resultat.js', 'app/saison.js', 'app/sos.js', 'app/terrain.js', 'app/traces.js', 'police/texte.woff2', 'police/italique.woff2', 'carte/leaflet.css', 'carte/leaflet-src.esm.js', 'app/icone-192.png', 'manifest.webmanifest', 'donnees/catalogue.json', 'donnees/mesures.json', 'donnees/groupes.json', 'donnees/lecons.json', 'donnees/actualites.json', 'donnees/proteges.json', 'donnees/paysages.json', 'donnees/oiseaux-ia.json', 'donnees/jeux.json', 'donnees/indices-ok.json', 'donnees/terres.json', 'donnees/photos-retirees.json', 'donnees/fiches/liste.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => (n.startsWith('app-') && n !== APP) || n === 'polices').map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
-  if (u.origin === location.origin && /moteur-ia\/|empreintes\.bin/.test(u.pathname)) return e.respondWith(depuis(e.request, 'ia-fichiers-1')); // gros fichiers, gardés d'une version à l'autre
+  if (u.origin === location.origin && /\/ia\/[a-z]+-\d+\.bin/.test(u.pathname)) return; // outils de reconnaissance : l'appli les range elle-même
+  if (u.origin === location.origin && /moteur-ia\/|ia\/table-/.test(u.pathname)) return e.respondWith(depuis(e.request, 'ia-fichiers-1')); // gros fichiers, gardés d'une version à l'autre
   if (u.origin === location.origin && /donnees\/textes\//.test(u.pathname)) return e.respondWith(frais(e.request, 'textes', e)); // textes : montre ce qui est gardé, puis met à jour
   if (u.origin === location.origin && /\/paysages\//.test(u.pathname)) return e.respondWith(depuis(e.request, 'paysages')); // gardés d'une version à l'autre
   if (/data\.geopf\.fr\/wmts|tile\.openstreetmap/.test(u.href)) return e.respondWith(depuis(e.request, 'cartes'));
@@ -15,7 +16,7 @@ self.addEventListener('fetch', e => {
 async function depuis(r, nom) {
   const c = await caches.open(nom), g = await c.match(r, { ignoreSearch: nom === APP }) || (/\/sons\//.test(r.url) ? await (await caches.open('photos')).match(r.url) : null);
   if (g) { if (r.headers.has('range')) return morceau(r, g); return g; }
-  const x = await fetch(r); if (x.ok && x.status === 200) c.put(r, x.clone()); return x;
+  const x = await fetch(r); if (x.ok && x.status === 200) c.put(r, x.clone()).catch(() => { }); return x;
 }
 async function frais(r, nom, e) { const c = await caches.open(nom), g = await c.match(r), n = fetch(r).then(x => { if (x.ok) c.put(r, x.clone()); return x; }); if (!g) return n; e.waitUntil(n.catch(() => { })); return g; }
 async function morceau(r, g) { const b = await g.arrayBuffer(), m = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range')), a = m ? +m[1] : 0, z = m && m[2] ? Math.min(+m[2], b.byteLength - 1) : b.byteLength - 1; return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Type': g.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${a}-${z}/${b.byteLength}`, 'Content-Length': z - a + 1, 'Accept-Ranges': 'bytes' } }); }

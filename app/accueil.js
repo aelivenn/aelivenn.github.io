@@ -1,13 +1,13 @@
 // L'écran d'accueil : un paysage différent chaque jour, la lumière qui reste, la balade préférée, une actualité, la leçon du jour.
 import A from './ciel.js';
 import * as B from './base.js';
-import { saison, saisonDe, SAISONS, empreintes } from './saison.js';
+import { saison, saisonDe, SAISONS } from './saison.js';
 import { blocLieu } from './lieux.js';
 import { leconDuJour } from './apprendre.js';
 import { actus } from './actus.js';
 const jourN = d => Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5);
 let PAY; const paysages = async () => PAY ||= await (await fetch('donnees/paysages.json')).json();
-export async function paysageDuJour(REG, d = new Date()) { const s = saison(REG), l = (await paysages()).filter(p => p.s.includes(s)); return l[jourN(d) % l.length]; }
+export async function paysageDuJour(REG, d = new Date()) { const s = saison(REG), l = (await paysages()).filter(p => p.s.includes(s)), n = jourN(d), T = [l.filter(p => !p.a), l.filter(p => p.a)][n % 2]; return T[(n >> 1) % T.length]; } // un jour un paysage, le lendemain un oiseau ou un mammifère
 export const balade = REG => REG.balade || { nom: 'Forêt d’Ahetze', lat: 43.405, lon: -1.572, approx: true };
 const hm = ms => { const m = Math.round(ms / 6e4); return m < 60 ? `${m}\u00a0min` : `${m / 60 | 0}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}`; }, h = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', '\u00a0h\u00a0');
 export function lumiereDuJour(p, t = Date.now()) {
@@ -20,10 +20,10 @@ export async function autour(p, X, rayon = 2) {
   try { const u = (c, q) => fetch(`https://api.inaturalist.org/v1/observations${c}?lat=${p.lat}&lng=${p.lon}&radius=${rayon}&${q}`).then(r => { if (!r.ok) throw r.status; return r.json(); }), [a, b, c] = await Promise.all([u('', 'per_page=0'), u('/species_counts', 'per_page=0'), u('/species_counts', `per_page=200&month=${SAISONS[s].mois}`)]); const o = { s, le: Date.now(), n: a.total_results, e: b.total_results, l: c.results.map(x => [x.taxon.id, x.count]).filter(x => X.parId.has(x[0])) }; await B.mets('reglages', o, cle); return o; } catch { return g || null; }
 }
 export async function accueil(X) {
-  const { vue, esc, maj, nom, vignette, REG, LIC } = X, b = balade(REG), [t1, t2] = lumiereDuJour(b), p = await paysageDuJour(REG).catch(() => null), s = saison(REG), calme = !!REG.calme || matchMedia('(prefers-reduced-motion:reduce)').matches;
-  vue.innerHTML = `<header class="pay">${p ? `<img src="paysages/${p.f}" alt="Paysage : ${esc(p.l)}" style="object-position:${p.x || 50}% ${p.y || 50}%"><a class="cr" href="https://www.inaturalist.org/observations/${p.o}" target="_blank" rel="noopener">${esc(p.l)}. Photo : ${p.q ? esc(p.q) + ', ' : ''}${LIC[p.k] || p.k}</a>` : ''}</header>
-  <div class="nappe"><div class="w"><h1>${t1}</h1><p>${esc(b.nom)}, ${t2}</p><div class="deux"><label class="btn p">${X.ic('<path d="M4 8h3.2L8.8 5.5h6.4L16.8 8H20v11H4Z"/><circle cx="12" cy="13.2" r="3.4"/>')}<span>Analyser une photo</span><input type="file" accept="image/*" id="a-ph" hidden></label><label class="btn">${X.ic('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>')}<span>Analyser un son</span><input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac,.flac" id="a-so" hidden></label></div></div></div>
-  ${s === 'hiver' ? empreintes(calme) : ''}<div class="w suite"><section id="h-b"></section><section id="h-a"></section><section id="h-l"></section></div>`;
+  const { vue, esc, maj, nom, vignette, REG, LIC } = X, b = balade(REG), [t1, t2] = lumiereDuJour(b), p = await paysageDuJour(REG).catch(() => null);
+  vue.innerHTML = `<header class="pay">${p ? `<img src="paysages/${p.f}" alt="${esc(p.a ? nom(X.parId.get(p.a)) : 'Paysage : ' + p.l)}" style="object-position:${p.x || 50}% ${p.y || 50}%"><a class="cr" ${p.a ? `href="#/e/${p.a}"` : `href="https://www.inaturalist.org/observations/${p.o}" target="_blank" rel="noopener"`}>${esc(p.a ? nom(X.parId.get(p.a)) : p.l)}. Photo : ${p.q ? esc(p.q) + ', ' : ''}${LIC[p.k] || p.k}</a>` : ''}</header>
+  <div class="nappe"><div class="w"><h1>${t1}</h1><p>${esc(b.nom)}, ${t2}</p><div class="deux"><label class="btn p">${X.ic('<path d="M4 8h3.2L8.8 5.5h6.4L16.8 8H20v11H4Z"/><circle cx="12" cy="13.2" r="3.4"/>')}<span>Analyser une photo</span><input type="file" accept="image/*" multiple id="a-ph" hidden></label><label class="btn">${X.ic('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>')}<span>Analyser un son</span><input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac,.flac" multiple id="a-so" hidden></label></div></div></div>
+  <div class="w suite"><section id="h-b"></section><section id="h-a"></section><section id="h-l"></section></div>`;
   const im = document.querySelector('.pay img'); if (im) { im.onerror = async () => { im.onerror = null; const k = await (await caches.open('paysages')).keys().catch(() => []); if (k.length) { im.src = k[jourN(new Date()) % k.length].url; document.querySelector('.pay .cr').textContent = ''; } else im.remove(); }; im.onload = () => { for (let i = 1; i < 6; i++) paysageDuJour(REG, new Date(Date.now() + i * 864e5)).then(q => fetch('paysages/' + q.f)).catch(() => { }); im.onload = null; }; } // les cinq prochains sont gardés pour les jours sans réseau
   document.querySelector('#a-ph').onchange = e => X.importe(e.target, 'photo'); document.querySelector('#a-so').onchange = e => X.importe(e.target, 'son');
   const H = '#/' === (location.hash || '#/') || location.hash === ''; if (!H) return;

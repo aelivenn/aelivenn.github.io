@@ -43,13 +43,20 @@ def fait(k,v):
     au=re.sub(r'^\(c\)\s*','',x[2]);au=re.split(r', some rights| \(CC|, no rights|, uploaded',au)[0].strip()
     if au.startswith('no rights'):au=''
     return {'f':f'{k}.webp','s':[{'h':'hiver','p':'printemps','e':'ete','a':'automne'}[c] for c in v[0]],'l':v[3] if len(v)>3 else lieu(x),'q':au,'k':x[3],'o':x[4],'x':50,'y':v[2]}
+def bete(k,v):
+    O[k]=[k,v[2],v[3],v[4],None];r=fait(k,[v[0],50,50,'']);
+    if r:r['a']=v[1]
+    return r
 if __name__=='__main__':
     C={int(k):v for k,v in json.load(open('outils/paysages-choix.json')).items()}
     with T(8) as e:R=[r for r in e.map(lambda kv:fait(*kv),C.items()) if r]
+    B={int(k):v for k,v in json.load(open('outils/accueil-betes.json')).items()}
+    with T(8) as e:Z=[r for r in e.map(lambda kv:bete(*kv),B.items()) if r]
     # ordre mélangé mais stable : deux jours de suite ne se ressemblent pas
     R.sort(key=lambda r:(r['o']*2654435761)%4294967296)
     # l'hiver commence par une photo de neige le 31/12/2026
     H=[r for r in R if 'hiver' in r['s']];k=next((i for i,r in enumerate(H) if r['f']=='172676324.webp'),0);j=(__import__('datetime').date(2026,12,31)-__import__('datetime').date(1970,1,1)).days%len(H);q=R.index(H[(k-j)%len(H)]);R=R[q:]+R[:q]
+    Z.sort(key=lambda r:(int(r['f'][:-5])*2654435761)%4294967296);R+=Z
     json.dump(R,open('donnees/paysages.json','w'),ensure_ascii=False,separators=(',',':'))
     for f in os.listdir('paysages'):
         if f not in {r['f'] for r in R}:os.remove('paysages/'+f)
