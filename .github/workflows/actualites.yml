@@ -1,0 +1,19 @@
+name: Actualités du matin
+on:
+  schedule: [{ cron: '37 4 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: actualites
+jobs:
+  actus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, sparse-checkout: "donnees/actualites-auto.json\noutils/actus.mjs", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node outils/actus.mjs
+      - run: |
+          git config user.name "robot des actualites"; git config user.email "actions@users.noreply.github.com"
+          git add donnees/actualites-auto.json; git diff --cached --quiet || { git commit -m "Actualités du jour"; git pull --rebase; git push; }
