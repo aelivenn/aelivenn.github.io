@@ -1,3 +1,4 @@
+import { pageTraces, tousIndices, CAT } from './traces.js';
 import * as Mo from './moteur.js';
 import * as B from './base.js';
 import A from './ciel.js';
@@ -28,7 +29,7 @@ const RET = ic('<path d="M15 5l-7 7 7 7"/>'), X = ic('<path d="M6 6l12 12M18 6 6
 let mt; const mot = t => { const m = $('#mot'); m.textContent = t; m.className = 'v'; clearTimeout(mt); mt = setTimeout(() => m.className = '', 3200); };
 
 /* ---------- Données de départ ---------- */
-let C, ME, GRP, SONS = new Map(), OTE = new Set(), parId, REG = {}, retirees = new Set(), PRETES = new Set(), INDICES = new Set();
+let C, ME, GRP, SONS = new Map(), OTE = new Set(), parId, REG = {}, retirees = new Set(), PRETES = new Set(), INDICES = new Set(), TRACES = {};
 // Indices d'animaux (plumes, traces, crottes, nids, œufs) : seules les photos vérifiées une par une s'affichent.
 const INDICE = new Set(['plume', 'empreinte', 'crotte', 'construction', 'œuf']);
 const G = { AN: 'Animalia' };
@@ -51,6 +52,7 @@ async function depart() {
   parId = new Map(C.e.map(r => [r[0], r]));
   for (const k of ['lum', 'calme', 'lieu', 'niveau', 'saison']) REG[k] = await B.lis('reglages', k);
   retirees = new Set([...await B.cles('retirees'), ...await j('donnees/photos-retirees.json').catch(() => [])]);
+  TRACES = await tousIndices().catch(() => ({}));
   INDICES = new Set(await j('donnees/indices-ok.json').catch(() => []));
   PRETES = new Set(await j('donnees/fiches/liste.json').catch(() => []));
   saison(REG); lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
@@ -70,11 +72,11 @@ let passage = 0; const defil = {};
 let avant = '';
 async function route() {
   const h = decodeURI(location.hash.slice(1) || '/'), [, a, b] = h.split('/'), moi = ++passage; defil[avant] = scrollY; avant = h; fermer(true); stopSon();
-  const o = { '': 'accueil', section: 'explorer', groupe: 'explorer', e: 'explorer', o: 'carnet', lieux: 'carnet', bilan: 'carnet', jeux: 'apprendre' }[a || ''] || a; $$('#barre a').forEach(l => l.dataset.o === o ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')); $('#haut').className = !a ? 'ac' : a === 'e' ? 'im' : '';
+  const o = { '': 'accueil', section: 'explorer', groupe: 'explorer', traces: 'explorer', e: 'explorer', o: 'carnet', lieux: 'carnet', bilan: 'carnet', jeux: 'apprendre' }[a || ''] || a; $$('#barre a').forEach(l => l.dataset.o === o ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')); $('#haut').className = !a ? 'ac' : a === 'e' ? 'im' : '';
   document.documentElement.style.removeProperty('--h');
-  const v = { '': () => accueil(OUT), explorer, section, groupe, e: fiche, carnet, o: observation, outils, sources, hors: horsLigne, ciel: pageCiel, plus, lieux: pageLieux, apprendre: b => apprendre(b, OUT), jeux: () => apprendre('jeux', OUT), actus: () => pageActus(OUT), carte: b => terrain(b, OUT), proteges: () => proteges(OUT), bilan: b => bilan(b, OUT), aider }[a || ''] || (() => accueil(OUT));
+  const v = { '': () => accueil(OUT), explorer, section, groupe, e: fiche, carnet, o: observation, outils, sources, hors: horsLigne, ciel: pageCiel, plus, lieux: pageLieux, apprendre: b => apprendre(b, OUT), jeux: () => apprendre('jeux', OUT), actus: () => pageActus(OUT), carte: b => terrain(b, OUT), proteges: () => proteges(OUT), traces: b => pageTraces(b, OUT), bilan: b => bilan(b, OUT), aider }[a || ''] || (() => accueil(OUT));
   try { await v(b, () => moi === passage); } catch (e) { console.error(e); vue.innerHTML = `<div class="w tete"><h1>Cette page n'a pas pu s'ouvrir</h1><p>${navigator.onLine ? 'Une base de données ne répond pas. Réessaie dans un moment.' : 'Tu es sans réseau, et cette page n’est pas encore gardée dans ton téléphone.'}</p><a class="btn" href="#/">Retour à l'accueil</a></div>`; }
-  if (moi === passage) { scrollTo(0, ['explorer', 'section', 'groupe', 'apprendre'].includes(a) ? defil[h] || 0 : 0); }
+  if (moi === passage) { scrollTo(0, ['explorer', 'section', 'groupe', 'apprendre', 'traces'].includes(a) ? defil[h] || 0 : 0); }
 }
 
 /* ---------- Accueil ---------- */
@@ -124,10 +126,11 @@ async function pageCiel() {
 /* ---------- Explorer ---------- */
 const F = { mois: false, tags: new Set(), q: '' };
 const TAGS = [['nocturne', 'La nuit'], ['diurne', 'Le jour'], ['migrateur', 'Migrateurs'], ['sedentaire', 'Sédentaires'], ['foret', 'Forêt'], ['montagne', 'Montagne'], ['rocher', 'Rochers et falaises'], ['prairie', 'Prairie'], ['buisson', 'Buissons'], ['douce', 'Rivières et lacs'], ['marais', 'Marais'], ['roseliere', 'Roselières'], ['mer', 'Mer'], ['ville', 'Villes et villages']];
-const filtre = l => { const m = new Date().getMonth(); return l.filter(r => dedans(r) && (!F.mois || (r[7] || r[8]) >> m & 1) && [...F.tags].every(t => etiq(r).includes(t))).sort((a, b) => b[6] - a[6]); };
+const filtre = l => { const m = new Date().getMonth(); return l.filter(r => dedans(r) && (!F.mois || (r[7] || r[8]) >> m & 1) && [...F.tags].every(t => etiq(r).includes(t))).sort((a, b) => poids(b) - poids(a)); };
 const an = r => { const M = r[7] || r[8], m = new Date().getMonth(); return `<span class="an" aria-label="Vu en ${MOIS.filter((_, i) => M >> i & 1).join(', ')}">${MOIS.map((_, i) => `<i class="${M >> i & 1 ? 'o' : ''}${i === m ? ' m' : ''}"></i>`).join('')}</span>`; };
 const item = r => `<li><a href="#/e/${r[0]}">${img(r, 'small')}<span><b>${esc(nom(r))}</b><span class="latin">${esc(r[1])}</span>${an(r)}<span class="petit">${combien(r)}</span></span></a></li>`;
-const combien = r => r[6] ? `${nf(r[6])} observation${r[6] > 1 ? 's' : ''} ici` : dedans(r) ? 'Lieux tenus secrets, pour le protéger' : 'Jamais noté ici';
+const poids = r => r[6] || (GRP.v[r[0]] || 0) / 1e4; // d'abord le département, puis les voisins
+const combien = r => r[6] ? `${nf(r[6])} observation${r[6] > 1 ? 's' : ''} ici` : GRP.v[r[0]] ? 'Vu à moins de 30 km du département' : dedans(r) ? 'Lieux tenus secrets, pour le protéger' : 'Jamais noté ici';
 function listeLongue(el, l, n = 60) { let k = 0; const suite = () => { el.insertAdjacentHTML('beforeend', l.slice(k, k + n).map(item).join('')); k += n; const b = el.nextElementSibling; if (b?.dataset.suite) b.hidden = k >= l.length; }; el.innerHTML = ''; suite(); const b = el.nextElementSibling; if (b?.dataset.suite) b.onclick = suite; }
 const barreFiltres = (tags = true) => `<div class="puces" id="filtres"><button data-m aria-pressed="${F.mois}">En ${MOIS[new Date().getMonth()]}</button>${tags ? TAGS.map(([k, t]) => `<button data-t="${k}" aria-pressed="${F.tags.has(k)}">${t}</button>`).join('') : ''}</div>`;
 const branche = f => $('#filtres').onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('m' in b.dataset) F.mois = !F.mois; else F.tags.has(b.dataset.t) ? F.tags.delete(b.dataset.t) : F.tags.add(b.dataset.t); $$('#filtres button').forEach(b => b.setAttribute('aria-pressed', 'm' in b.dataset ? F.mois : F.tags.has(b.dataset.t))); f(); };
@@ -150,7 +153,7 @@ async function explorer() {
       return;
     }
     if (F.tags.size) { const l = filtre(C.e); res.innerHTML = `<p class="petit">${nf(l.length)} espèces. Ces tris utilisent les bases de mesures : surtout des oiseaux, des mammifères, des reptiles et des amphibiens.</p><ul class="liste" id="l"></ul><button class="btn l" data-suite="1" style="margin:16px 0">En voir plus</button>`; listeLongue($('#l'), l); return; }
-    res.innerHTML = `<div class="groupes" style="margin-top:14px">${GR.map(([g, t]) => { const l = filtre(C.e.filter(r => C.g[r[3]] === g)); if (!l.length) return ''; const c = l.find(r => r[1] === COUV[g] && vignette(r)) || l.find(r => vignette(r)); return `<a href="#/groupe/${g}">${c ? `<img loading="lazy" crossorigin="anonymous" src="${vignette(c)}" alt="">` : ''}<span>${t}<small>${nf(l.length)} espèces</small></span></a>`; }).join('')}</div><p class="src">Espèces confirmées dans les Pyrénées-Atlantiques sur iNaturalist, au ${new Date(C.maj).toLocaleDateString('fr-FR')}.</p>`;
+    res.innerHTML = `<div class="groupes" style="margin-top:14px">${GR.map(([g, t]) => { const l = filtre(C.e.filter(r => C.g[r[3]] === g)); if (!l.length) return ''; const c = l.find(r => r[1] === COUV[g] && vignette(r)) || l.find(r => vignette(r)); return `<a href="#/groupe/${g}">${c ? `<img loading="lazy" crossorigin="anonymous" src="${vignette(c)}" alt="">` : ''}<span>${t}<small>${nf(l.length)} espèces</small></span></a>`; }).join('')}<a href="#/traces" class="large"><img loading="lazy" crossorigin="anonymous" src="https://inaturalist-open-data.s3.amazonaws.com/photos/285839124/large.jpeg" alt=""><span>Traces et indices<small>Empreintes, plumes, nids</small></span></a></div><p class="src">Espèces confirmées dans les Pyrénées-Atlantiques, ou à moins de 30 km, sur iNaturalist, au ${new Date(C.maj).toLocaleDateString('fr-FR')}.</p>`;
   };
   let t; $('#q').oninput = e => { F.q = e.target.value; clearTimeout(t); t = setTimeout(rend, 180); }; branche(rend); rend();
 }
@@ -160,9 +163,10 @@ async function section(cle) {
   vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/explorer">Explorer</a> › <a href="#/groupe/${g}">${nomG(g)}</a></div><h1>${esc(t)}</h1>${barreFiltres(['Aves', 'Mammalia'].includes(g))}<p class="petit" id="nb"></p><ul class="liste" id="l"></ul><button class="btn l" data-suite="1" style="margin:16px 0">En voir plus</button></div>`;
   const rend = () => { const l = filtre(base); $('#nb').textContent = `${nf(l.length)} espèce${l.length > 1 ? 's' : ''}, les plus vues d’abord.`; listeLongue($('#l'), l); }; branche(rend); rend();
 }
+const carteS = ([, c, t, l]) => `<a href="#/section/${c}"><span class="im3">${l.filter(r => vignette(r)).slice(0, 3).map(r => `<img loading="lazy" crossorigin="anonymous" src="${vignette(r)}" alt="">`).join('')}</span><b>${esc(t)}</b><small>${nf(l.length)} espèce${l.length > 1 ? 's' : ''}</small></a>`;
 async function groupe(id) {
-  const secs = GRP.g.map((x, k) => [...x, C.e.filter(r => GRP.e[r[0]] === k).sort((a, b) => b[6] - a[6])]).filter(x => x[0] === id && x[3].length); if (secs.length === 1) return section(secs[0][1]);
-  if (secs.length) { vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/explorer">Explorer</a></div><h1>${esc(nomG(id))}</h1><p>${nf(secs.reduce((a, x) => a + x[3].length, 0))} espèces dans les Pyrénées-Atlantiques.</p><div class="secs">${secs.map(([, c, t, l]) => `<a href="#/section/${c}"><span class="im3">${l.filter(r => vignette(r)).slice(0, 3).map(r => `<img loading="lazy" crossorigin="anonymous" src="${vignette(r)}" alt="">`).join('')}</span><b>${esc(t)}</b><small>${nf(l.length)} espèce${l.length > 1 ? 's' : ''}</small></a>`).join('')}</div></div>`; return; }
+  const secs = GRP.g.map((x, k) => [x[0], x[1], x[2], C.e.filter(r => GRP.e[r[0]] === k).sort((a, b) => poids(b) - poids(a)), x[3]]).filter(x => x[0] === id && x[3].length); if (secs.length === 1) return section(secs[0][1]);
+  if (secs.length) { vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/explorer">Explorer</a></div><h1>${esc(nomG(id))}</h1><p>${nf(secs.reduce((a, x) => a + x[3].length, 0))} espèces dans les Pyrénées-Atlantiques et juste à côté.</p>${GRP.o.map(ch => { const l = secs.filter(x => x[4] === ch); return l.length ? `${ch ? `<h2 class="chp">${esc(ch)}</h2>` : ''}<div class="secs">${l.map(carteS).join('')}</div>` : ''; }).join('')}</div>`; return; }
   const tax = +id, base = tax ? C.e.filter(r => r[4].includes(tax)) : C.e.filter(r => C.g[r[3]] === id), titre = tax ? nomA(tax) : nomG(id), x = C.a[tax];
   const haut = tax && base[0] ? base[0][4].slice(0, base[0][4].indexOf(tax)) : [], g = base[0] && C.g[base[0][3]];
   vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/explorer">Explorer</a>${tax ? `› <a href="#/groupe/${g}">${nomG(g)}</a>` : ''}${haut.filter(a => C.a[a][0] === 'o').map(a => `› <a href="#/groupe/${a}">${esc(nomA(a))}</a>`).join('')}</div><h1>${esc(titre)}</h1>${x ? `<p class="latin">${esc(x[1])}, ${RANG[x[0]]}</p>` : ''}${barreFiltres(['Aves', 'Mammalia', 'Reptilia', 'Amphibia'].includes(g || id))}<div class="sous" id="sous"></div><p class="petit" id="nb"></p><ul class="liste" id="l"></ul><button class="btn l" data-suite="1" style="margin:16px 0">En voir plus</button></div>`;
@@ -212,11 +216,11 @@ function rendFiche(f, r) {
   const regime = l => `<div class="reg">${l.map(([n, p]) => `<div style="--p:${p}%"><b>${n}</b><b>${p} %</b><span></span></div>`).join('')}</div>`;
   const ordre = ['reconnaitre', 'confusions', 'vie', 'nourriture', 'petits', 'habitat', 'menaces', 'danger'];
   const hist = (o, titre) => { const mx = Math.max(1, ...o.m); return `<h3>${titre}</h3><p class="petit">${nf(o.n)} observations</p><div class="hist">${o.m.map((n, i) => `<div class="${i === m ? 'm' : ''}" title="${MOIS[i]} : ${nf(n)}"><span style="height:${Math.round(n / mx * 104)}px"></span>${COURT[i]}</div>`).join('')}</div>`; };
-  const indices = ph.filter(p => ['plume', 'empreinte', 'crotte', 'pelote ou fiente', 'œuf', 'mue', 'construction'].includes(p.c));
+  const TRV = TRACES[f.i] || [], dejaT = new Set(TRV.map(p => p[1])), indices = ph.filter(p => !dejaT.has(p.i) && ['plume', 'empreinte', 'crotte', 'pelote ou fiente', 'œuf', 'mue', 'construction'].includes(p.c));
   vue.innerHTML = `<article class="entre"><div class="heros">${h ? `<button class="im" data-ph="${ph.indexOf(h)}" aria-label="Voir les ${ph.length} photos"><img id="grand" crossorigin="anonymous" src="${Mo.url(h, 'large')}" alt="${esc(NOM)}"></button>` : ''}<a class="retour" href="#/explorer" aria-label="Retour">${RET}</a>${h ? `<div class="bas"><span class="credit">${esc(h.q)}, ${LIC[h.k]}</span><b>${ph.length} photo${ph.length > 1 ? 's' : ''}</b></div>` : ''}</div>
   <div class="w"><div class="nom"><h1>${esc(NOM)}</h1><span class="latin">${esc(f.l)}</span></div>
   <div class="etat">${u ? `<span><b class="uicn ${u}">${u}</b>${UICN[u] || u} dans le monde</span>` : '<span class="inconnu">Statut mondial : inconnu</span>'}${f.x ? '<span>Espèce disparue</span>' : ''}${me.t?.includes('nocturne') ? '<span>Actif la nuit</span>' : ''}${me.t?.includes('migrateur') ? '<span>Migrateur</span>' : ''}</div>
-  ${r ? `<dl class="compte"><div><dt>Dans les Pyrénées-Atlantiques</dt><dd>${r[6] ? nf(r[6]) : dedans(r) ? 'lieux secrets' : 0}</dd></div><div><dt>En France</dt><dd>${nf(r[5])}</dd></div><div><dt>Par toi</dt><dd id="c-toi">0</dd></div></dl><p class="petit">Nombre d'observations sur iNaturalist${r[6] || !dedans(r) ? '' : '. Ici, les lieux sont cachés pour protéger l’espèce'}.</p>` : ''}
+  ${r ? `<dl class="compte"><div><dt>Dans les Pyrénées-Atlantiques</dt><dd>${r[6] ? nf(r[6]) : GRP.v[r[0]] || !dedans(r) ? 0 : 'lieux secrets'}</dd></div><div><dt>En France</dt><dd>${nf(r[5])}</dd></div><div><dt>Par toi</dt><dd id="c-toi">0</dd></div></dl><p class="petit">Nombre d'observations sur iNaturalist${GRP.v[r[0]] ? `. Vu ${nf(GRP.v[r[0]])} fois à moins de 30 km du département` : r[6] || !dedans(r) ? '' : '. Ici, les lieux sont cachés pour protéger l’espèce'}.</p>` : ''}
   <div class="rang" style="margin-top:4px"><button class="btn p" data-n0="vu">Je l'ai vu</button>${animal ? '<button class="btn p" data-n0="entendu">Je l’ai entendu</button>' : ''}</div>
   ${f.partiel ? '<p class="petit charge" id="etat">Je complète la galerie, les sons et les cartes…</p>' : ''}
   ${t?.de ? `<p class="petit">Pas encore d'article en français sur cette espèce. Voici ce qu'on sait de son ${t.de[0]}, <i>${esc(t.de[1])}</i>.</p>` : ''}
@@ -226,7 +230,7 @@ function rendFiche(f, r) {
   <section><h2>En chiffres</h2>${me.v ? `<dl class="chiffres">${(sci ? me.v : me.v.slice(0, 6)).map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('')}</dl>` : '<p class="inconnu">Mesures inconnues dans les bases consultées. Regarde aussi la description plus bas.</p>'}</section>
   ${ph.length > 1 ? `<section><h2>En images</h2><div class="gal">${ph.map((p, i) => [p, i]).filter(([p]) => p !== h).slice(0, 11).map(([p, i]) => `<button data-ph="${i}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'small')}" alt="${esc(p.c)}"><span>${maj(p.c === 'portrait' && p.s ? p.s : p.c)}</span></button>`).join('')}</div></section>` : ''}
   ${sure || f.partiel ? '' : '<p class="petit">Les autres photos de cette espèce ne sont pas encore contrôlées une par une. Je ne te les montre pas tant que ce n’est pas fait.</p>'}
-  ${indices.length ? `<section><h2>Ses indices</h2><p>Ce qu'il laisse derrière lui, photographié sur le terrain.</p><div class="bande">${indices.map(p => `<button class="carte" data-ph="${ph.indexOf(p)}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'medium')}" alt=""><b>${maj(p.c)}</b></button>`).join('')}</div></section>` : ''}
+  ${TRV.length + indices.length ? `<section><h2>Ses indices</h2><p>${animal ? 'Ce qu’il laisse derrière lui' : 'Ce qu’on trouve de lui'}, photographié sur le terrain.</p><div class="bande">${TRV.map(p => `<a class="carte" href="#/traces/${p[0]}.${f.i}"><img loading="lazy" crossorigin="anonymous" src="https://inaturalist-open-data.s3.amazonaws.com/photos/${p[1]}/medium.${p[2]}" alt=""><b>${CAT[p[0]][0]}</b></a>`).join('')}${indices.map(p => `<button class="carte" data-ph="${ph.indexOf(p)}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'medium')}" alt=""><b>${maj(p.c)}</b></button>`).join('')}</div></section>` : ''}
   ${me.r && !t?.p.nourriture ? `<section><h2>Ce qu'il mange</h2>${regime(me.r)}</section>` : ''}
   ${ordre.map(partie).join('')}
   <section id="proches"></section>
