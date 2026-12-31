@@ -3,30 +3,31 @@
 import { readFileSync, writeFileSync } from 'fs';
 const SITES = [
   ['OFB', ['https://ofb.gouv.fr/rss.xml', 'https://www.ofb.gouv.fr/rss.xml', 'https://www.ofb.gouv.fr/actualites/rss.xml']],
-  ['Parc national des Pyrénées', ['https://www.pyrenees-parcnational.fr/fr/rss.xml', 'https://www.pyrenees-parcnational.fr/rss.xml', 'https://pyrenees-parcnational.fr/rss.xml']],
-  ['LPO', ['https://www.lpo.fr/rss', 'https://www.lpo.fr/rss.xml', 'https://www.lpo.fr/rss/feed/actualites']],
-  ['LPO Nouvelle-Aquitaine', ['https://nouvelle-aquitaine.lpo.fr/feed/', 'https://aquitaine.lpo.fr/feed/']],
   ['Conservatoire d’espaces naturels de Nouvelle-Aquitaine', ['https://cen-nouvelle-aquitaine.org/feed/']],
   ['Tela Botanica', ['https://www.tela-botanica.org/feed/']],
-  ['Vigie-Nature', ['https://www.vigienature.fr/fr/rss.xml', 'https://www.vigienature.fr/rss.xml']],
-  ['Muséum national d’Histoire naturelle', ['https://www.mnhn.fr/fr/rss.xml', 'https://www.mnhn.fr/rss.xml']],
-  ['Société française pour l’étude des mammifères', ['https://www.sfepm.org/rss.xml', 'https://www.sfepm.org/feed']],
-  ['Pays de l’Ours', ['https://paysdelours.com/fr/feed/', 'https://www.paysdelours.com/feed/', 'https://paysdelours.com/feed/']],
+  ['Pays de l’Ours', ['https://paysdelours.com/feed/']],
   ['Ferus', ['https://www.ferus.fr/feed']],
-  ['Observatoire FAUNA', ['https://observatoire-fauna.fr/feed', 'https://observatoire-fauna.fr/rss']],
   ['CNRS Le journal', ['https://lejournal.cnrs.fr/rss']],
   ['CNRS', ['https://www.cnrs.fr/fr/rss.xml', 'https://www.cnrs.fr/fr/feed']],
-  ['Conservatoire botanique Sud-Atlantique', ['https://www.cbnsa.fr/feed/', 'https://cbnsa.fr/feed/']],
-  ['Notre-planète.info', ['https://www.notre-planete.info/actualites/rss.php', 'https://www.notre-planete.info/actualites/rss.xml']],
-  ['The Conversation', ['https://theconversation.com/fr/environnement/articles.atom']],
+  ['Zoom Nature', ['https://www.zoom-nature.fr/feed/']],
+  ['Hegalaldia', ['https://www.hegalaldia.org/feed/']],
+  ['CPIE Littoral basque', ['https://www.cpie-littoral-basque.eu/feed/', 'https://cpie-littoral-basque.eu/feed/']],
+  ['CPIE Pays basque', ['https://www.cpiepaysbasque.fr/feed/', 'https://cpiepaysbasque.fr/feed/']],
+  ['Agence de la biodiversité Nouvelle-Aquitaine', ['https://www.biodiversite-nouvelle-aquitaine.fr/feed/', 'https://biodiversite-nouvelle-aquitaine.fr/feed/']],
+  ['UICN France', ['https://uicn.fr/feed/']],
+  ['Sepanso', ['https://www.sepanso.org/feed/', 'https://www.sepanso64.org/feed/']],
+  ['Office pour les insectes', ['https://www.insectes.org/rss.xml', 'https://www.insectes.org/feed/']],
+  ['Plan national Chiroptères', ['https://plan-actions-chiropteres.fr/feed/']],
+  ['Société mycologique de France', ['https://www.mycofrance.fr/feed/']],
+  ['La Salamandre', ['https://www.salamandre.org/feed/']],
 ];
 const NATURE = /oiseau|mammif|ours|loutre|vison|chauve|rapace|vautour|gypa|milan|aigle|chouette|hibou|insecte|papillon|libellule|coléopt|amphibien|grenouille|crapaud|triton|reptile|serpent|lézard|tortue|flore|plante|fleur|orchid|botanique|arbre|forêt|bois mort|champignon|lichen|mousse|biodivers|espèce|faune|naturalist|inventaire|sciences? participative|comptage|observ|migrat|nichée|nidif|zone humide|tourbière|rivière|estuaire|pyrén|adour|nive|basque|béarn|landes|escargot|araign|pollinisat|écosyst|isard|bouquetin|marmotte|tétras|lagopède|desman|cistude|saumon/i;
-const NON = /chass|gibier|abatt|abattu|cadavre|carcasse|\bmort(e|s|es)?\b|\btué|tuer|braconn|pi[ée]geage|\btir(s|er|é|és)?\b|prélèvement|régulation|empoisonn|collision|échou|euthanas|viande|recette|abeille|apicult|cheval|chevaux|équid|poney|vache|brebis|mouton|troupeau|éleveu|chien|chat\b|recrut|offre d.emploi|stage\b|stagiaire|marché public|appel d.offres|boutique|don\b|dons\b|adhér|assemblée générale/i;
+const NON = /chass|gibier|abatt|abattu|cadavre|carcasse|\bmort(e|s|es)?\b|\btué|tuer|braconn|pi[ée]geage|\btir(s|er|é|és)?\b|prélèvement|régulation|empoisonn|collision|échou|euthanas|viande|recette|abeille|apicult|cheval|chevaux|équid|poney|vache|brebis|mouton|troupeau|éleveu|chien|chat\b|recrut|offre d.emploi|stage\b|stagiaire|marché public|appel d.offres|boutique|don\b|dons\b|adhér|assemblée générale|ovin|bovin|équin|hommage|télétravail|supercalcul|univers\b|congo|amazoni|antarct|arctique|pergélisol|cora(il|ux)|contentieux|condamn|tribunal|concours/i;
 const PRES = /pyrén|béarn|basque|adour|nive|aspe|ossau|soule|bayonne|biarritz|\bpau\b|nouvelle-aquitaine|aquitaine|landes|gascogne|golfe/i;
 const net = s => (s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&apos;|&rsquo;/g, '’').replace(/&eacute;/g, 'é').replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const bal = (x, t) => net(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`, 'i').exec(x)?.[1]);
 const F = 'donnees/actualites-auto.json'; let anciens = []; try { anciens = JSON.parse(readFileSync(F)).l; } catch { }
-const vus = new Map(anciens.map(a => [a.u, a])), etat = [];
+const vus = new Map(anciens.filter(a => SITES.some(s => s[0] === a.s)).map(a => [a.u, a])), etat = [];
 for (const [s, U] of SITES) {
   let ok = 0;
   for (const u of U) try {

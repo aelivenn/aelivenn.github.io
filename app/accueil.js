@@ -38,6 +38,6 @@ export async function accueil(X) {
     }
     document.querySelector('#b-n').innerHTML = `${o ? `<span><b>${o.n.toLocaleString('fr-FR')}</b>observations</span><span><b>${o.e.toLocaleString('fr-FR')}</b>espèces</span>` : ''}<a href="#/bilan"><b>${mes.length}</b>par toi</a>`;
   });
-  const a = (await actus().catch(() => []))[0]; if (a && document.querySelector('#h-a')) document.querySelector('#h-a').innerHTML = `<a class="une" href="#/actus"><h2>${esc(a.t)}</h2><p>${esc(a.s)}. ${esc(a.x)}</p><b>Toutes les actualités</b></a>`;
+  const N = (await actus().catch(() => [])).filter((x, i) => !x.auto || x.p && Date.now() - new Date(x.d) < 21 * 864e5).slice(0, 9), a = N[jourN(new Date()) % (N.length || 1)]; if (a && document.querySelector('#h-a')) document.querySelector('#h-a').innerHTML = `<a class="une" href="#/actus"><h2>${esc(a.t)}</h2><p>${esc(a.s)}.${a.x ? ' ' + esc(a.x) : ''}</p><b>Toutes les actualités</b></a>`;
   const L = await leconDuJour(X).catch(() => null); if (L && document.querySelector('#h-l')) document.querySelector('#h-l').innerHTML = L;
 }
