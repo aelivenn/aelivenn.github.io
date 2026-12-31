@@ -31,7 +31,7 @@ export function blocs(x, simple) {
   if (simple) for (const b of B) { if (b.t && b.k === 'p') b.t = explique(b.t.replace(/\s*\((?:1[89]|20)\d\d\)/g, ''), vu); if (b.k === 'dl') b.l = b.l.map(([a, v]) => [a, explique(v, vu)]); if (b.k === 'ul') b.l = b.l.map(v => explique(v, vu)); }
   return { B, fin };
 }
-const rend = b => b.k === 'h' ? `<h3>${esc(b.t)}</h3>` : b.k === 'p' ? `<p>${b.s ? `<b class="suj">${b.s}</b>` : ''}${esc(b.t)}</p>` : b.k === 'dl' ? `<dl class="tab">${b.l.map(([a, v]) => `<div><dt>${esc(a)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : b.l.length > 5 && b.l.every(v => v.length < 60) ? `<p>${esc(b.l.map(v => v.replace(/\s*[;,.]$/, '')).join(', '))}.</p>` : `<ul class="pts">${b.l.map(v => `<li>${esc(v.replace(/\s*;$/, ''))}</li>`).join('')}</ul>`;
+const rend = b => b.k === 'h' ? `<h3>${esc(b.t)}</h3>` : b.k === 'p' ? `<p>${b.s ? `<b class="suj">${b.s}</b>` : ''}${esc(b.t)}</p>` : b.k === 'dl' ? `<dl class="tab">${b.l.map(([a, v]) => `<div><dt>${esc(a)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : b.l.length > 5 && b.l.every(v => v.length < 60) ? `<p>${esc(b.l.map(v => v.replace(/\s*[;,.]$/, '')).join(', '))}.</p>` : `<ul class="puc">${b.l.map(v => `<li>${esc(v.replace(/\s*;$/, ''))}</li>`).join('')}</ul>`;
 export const savant = x => { const { B, fin } = blocs(x); return B.map(rend).join('') + fin.map(f => `<p class="petit">${esc(f)}</p>`).join(''); };
 const poids = b => b.t ? b.t.length : b.l.reduce((s, v) => s + String(v).length, 0);
 // Mode simple : l'essentiel d'abord, le reste derrière « Lire la suite ».
