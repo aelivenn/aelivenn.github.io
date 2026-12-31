@@ -83,7 +83,11 @@ async function depart() {
   PRETES = new Set(await j('donnees/fiches/liste.json').catch(() => []));
   const ch = location.hash; tousNoms = Promise.all([...F.ou === 2 || /^#\/(explorer|section|groupe|e\/)/.test(ch) ? [] : [new Promise(r => setTimeout(r, 2500))], j('donnees/mots.json').then(d => MOTS = d).catch(() => { }), j('donnees/noms.json').then(d => NOMS = d).catch(() => { })]).then(() => chargeMonde(OUT)).catch(() => { }).then(() => { C.m.pret = true; index = null; }); if (F.ou === 2) await tousNoms;
   saison(REG); lumiere(); setInterval(lumiere, 6e4); addEventListener('hashchange', route); route();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  // Une version neuve est prête : on le dit, et un bouton l'ouvre tout de suite. On regarde aussi à chaque retour dans l'appli.
+  if ('serviceWorker' in navigator) {
+    const avant = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!avant || $('.neuf')) return; const d = document.createElement('div'); d.className = 'neuf'; d.innerHTML = '<span>Nouvelle version prête</span><button>Ouvrir</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); });
+    navigator.serviceWorker.register('sw.js').then(g => addEventListener('visibilitychange', () => document.visibilityState === 'visible' && g.update().catch(() => { }))).catch(() => { });
+  }
   navigator.storage?.persist?.();
 }
 const lieu = () => REG.lieu || { lat: 43.44, lon: -1.59, nom: 'Bidart', defaut: true };
@@ -257,7 +261,7 @@ const phrases = (t, n) => { const l = (t || '').replace(/\s*\n+\s*/g, ' ').match
 const TITRES = { reconnaitre: 'Le reconnaître', confusions: 'Ne pas confondre', voix: 'Sa voix', vie: 'Sa vie', nourriture: 'Ce qu’il mange', petits: 'Naître et grandir', habitat: 'Où il vit', menaces: 'Menaces et protection', danger: 'Prudence' };
 const lienObs = (o, t, i) => /^http/.test(o || '') ? `<a href="${esc(o)}" target="_blank" rel="noopener">${t}</a>` : o ? `<a href="https://www.inaturalist.org/observations/${o}" target="_blank" rel="noopener">${t}</a>` : `<a href="https://www.inaturalist.org/photos/${i}" target="_blank" rel="noopener">Voir la source</a>`;
 async function fiche(ids, vivante) {
-  const id = +ids; let r = parId.get(id); if (OTE.has(id)) return explorer(); if (!r) { await chargeMonde(OUT).catch(() => { }); r = parId.get(id); if (!vivante()) return; } if (r && !r[9] && duMonde(r)) portrait(r, OUT).then(ok => { if (ok && vivante() && fEnCours?.i === id) { const y = scrollY; rendFiche(fEnCours, r); scrollTo(0, y); } });
+  await chargeAbris(); const id = +ids; let r = parId.get(id); if (OTE.has(id)) return explorer(); if (!r) { await chargeMonde(OUT).catch(() => { }); r = parId.get(id); if (!vivante()) return; } if (r && !r[9] && duMonde(r)) portrait(r, OUT).then(ok => { if (ok && vivante() && fEnCours?.i === id) { const y = scrollY; rendFiche(fEnCours, r); scrollTo(0, y); } });
   if (r) { const f = await local(r); if (!vivante()) return; rendFiche(f, r); scrollTo(0, 0); }
   else vue.innerHTML = `<div class="heros"><a class="retour" href="#/explorer" aria-label="Retour">${RET}</a></div><div class="w nom"><h1>Recherche…</h1><p class="petit" id="etat">Je lis les bases scientifiques…</p></div>`;
   let f; try { f = await chargeFiche(id, f => { const e = $('#etat'); if (e && vivante()) e.textContent = 'Reçu : ' + ['photos', 'sons', 'gbif'].filter(k => f[k]).map(k => ({ gbif: 'cartes et statut' }[k] || k)).join(', ') + '…'; }); } catch (e) { if (!r) throw e; const z = $('#etat'); if (z) z.textContent = navigator.onLine ? 'La galerie et les sons ne répondent pas. Réessaie plus tard.' : 'Sans réseau : la galerie et les sons ne sont pas encore gardés.'; return; }
@@ -453,7 +457,7 @@ async function partager(d, files = []) { try { const f = files.length ? { ...d, 
 
 /* ---------- Plus, lieux, aider ---------- */
 const PLUS = [['Dehors', [['quete', 'Quête du jour', 'Seulement si tu en as envie'], ['croiser', 'Qui croiser maintenant', 'Selon l’endroit et l’heure'], ['balade', 'Balade', 'Ton chemin et ce que tu prends en route'], ['coin', 'Ton coin', 'Le même endroit au fil des saisons'], ['aube', 'Écoute de l’aube', 'Pose le téléphone, il note qui chante']]], ['Autour de toi', [['carte', 'Carte', 'Chercher un endroit, dessiner une zone, voir qui y vit'], ['meteo', 'Météo, ciel et mer', 'Comparateur, 15 jours, Lune et télescope'], ['actus', 'Actualités', 'Recherches, inventaires, appels à observations'], ['aider', 'Aider la nature', 'Qui appeler, à qui servent tes notes']]], ['L’appli', [['hors', 'Emporter sans réseau', 'Avant un bivouac'], ['garder', 'Mettre mon carnet à l’abri', 'Une copie de tout, au cas où'], ['outils', 'Outils et réglages', 'Boussole, lumière'], ['sources', 'Sources et crédits', 'D’où vient chaque information']]]];
-async function plus() { vue.innerHTML = `<div class="w tete"><h1>Menu</h1>${PLUS.map(([t, l]) => `<section><h2>${t}</h2>${l.map(([h, a, b]) => `<a class="rl" href="#/${h}"><b>${a}</b><span>${b}</span></a>`).join('')}</section>`).join('')}</div>`; }
+async function plus() { vue.innerHTML = `<div class="w tete"><h1>Menu</h1>${PLUS.map(([t, l]) => `<section><h2>${t}</h2>${l.map(([h, a, b]) => `<a class="rl" href="#/${h}"><b>${a}</b><span>${b}</span></a>`).join('')}</section>`).join('')}<p class="petit" id="ver" style="margin-top:30px"></p></div>`; caches.keys().then(k => { const v = k.filter(n => n.startsWith('app-')).map(n => +n.slice(5)).sort((a, b) => b - a)[0], e = $('#ver'); if (v && e) e.textContent = `Version ${v}`; }).catch(() => { }); }
 async function aider() { vue.innerHTML = `<div class="w tete"><h1>Aider la nature</h1><p>Qui appeler, et à qui tes observations servent vraiment.</p>${contacts()}<div class="rang"><a class="btn p" href="#/bilan">Préparer mon bilan du jour</a></div></div>`; }
 async function pageLieux() {
   const T = await mesLieux(), l = (await B.tout('obs')).filter(o => o.lieu);
