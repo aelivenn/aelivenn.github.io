@@ -14,10 +14,10 @@ def dessine(im,clair=.75,crayon=.55,sat=1.15,flou=26):
     p=p**clair;g=cv2.cvtColor(rgb,cv2.COLOR_BGR2GRAY).astype('f4');k=max(3,int(max(im.size)/70)|1);sk=np.clip(g/(cv2.GaussianBlur(g,(k,k),0)+4),0,1);sk=np.clip((sk-.72)/.28,0,1)
     hs=cv2.cvtColor((np.clip(p,0,1)*255).astype('u1'),cv2.COLOR_BGR2HSV).astype('f4');hs[...,1]=np.clip(hs[...,1]*sat,0,255);p=cv2.cvtColor(hs.astype('u1'),cv2.COLOR_HSV2BGR).astype('f4')/255
     H,W=g.shape;gr=cv2.resize(bruit(3,max(H,W,64)),(max(H,W),max(H,W)))[:H,:W];pig=cv2.resize(bruit(60,max(H,W,64)),(max(H,W),max(H,W)))[:H,:W]
-    p=p*(1-crayon*(1-sk))[...,None]*(1+.10*(gr-.5))[...,None]*(1+.12*(pig-.5))[...,None]
-    e=cv2.morphologyEx((al[...,0]*255).astype('u1'),cv2.MORPH_GRADIENT,np.ones((3,3)))/255.;p=p*(1-.45*e)[...,None]
+    pass
+    e=cv2.morphologyEx((al[...,0]*255).astype('u1'),cv2.MORPH_GRADIENT,np.ones((3,3)))/255.;pass
     o=np.dstack([np.clip(p[...,::-1],0,1)*255,al[...,0]*255]).astype('u1');return Image.fromarray(o)
-papier=np.array([251,248,240],'f4')*np.ones((Z,Z,1),'f4');papier*=(1+.022*(bruit(2)-.5)+.02*(bruit(90)-.5))[...,None];F=Image.fromarray(np.clip(papier,0,255).astype('u1')).convert('RGBA')
+_y,_x=np.mgrid[0:Z,0:Z].astype('f4')/Z;_d=np.clip(np.hypot(_x-.36,_y-.44)/.72,0,1)[...,None];_b=np.clip((_y-.2)/.7,0,1)[...,None];papier=(np.array([255,240,208],'f4')*(1-_d)+np.array([246,204,150],'f4')*_d)*(1-.35*_b)+np.array([250,214,164],'f4')*.35*_b;papier*=(1+.022*(bruit(2)-.5)+.02*(bruit(90)-.5))[...,None];F=Image.fromarray(np.clip(papier,0,255).astype('u1')).convert('RGBA')
 def lavis(c,masq,op):
     # lavis d'aquarelle : bords irréguliers, plus foncés, pigments qui bougent
     m=masq.astype('f4')/255;n=bruit(40)*.6+bruit(14)*.4;m=np.clip((cv2.GaussianBlur(m,(0,0),16)+(n-.5)*.34-.36)/.12,0,1);b=np.clip(m-cv2.GaussianBlur(m,(0,0),9),0,1);t=op*m*(.72+.5*(bruit(120)-.5)+.18*(bruit(5)-.5))+.35*op*b
@@ -26,19 +26,19 @@ def forme(fn):
     m=Image.new('L',(Z,Z),0);fn(ImageDraw.Draw(m));return np.asarray(m)
 S=2
 # soleil et lumière
-F=lavis((255,214,120),forme(lambda d:d.ellipse((235*S,370*S,415*S,550*S),fill=255)),.95);F=lavis((255,232,190),forme(lambda d:d.ellipse((150*S,300*S,560*S,640*S),fill=255)),.35)
-F=lavis((176,205,214),forme(lambda d:[d.ellipse((330*S,150*S,820*S,420*S),fill=255),d.ellipse((560*S,250*S,860*S,480*S),fill=255)]),.42)
+F=lavis((255,196,96),forme(lambda d:d.ellipse((235*S,370*S,415*S,550*S),fill=255)),.8);F=lavis((255,222,160),forme(lambda d:d.ellipse((150*S,300*S,560*S,640*S),fill=255)),.0)
 # collines au loin et sol
-F=lavis((150,184,176),forme(lambda d:d.polygon([(165*S,690*S),(235*S,640*S),(320*S,612*S),(430*S,632*S),(560*S,602*S),(660*S,586*S),(745*S,606*S),(820*S,646*S),(862*S,692*S),(850*S,720*S),(175*S,720*S)],fill=255)),.55)
-F=lavis((142,170,98),forme(lambda d:d.ellipse((150*S,655*S,876*S,905*S),fill=255)),.8);F=lavis((96,134,72),forme(lambda d:d.ellipse((215*S,735*S,810*S,890*S),fill=255)),.55)
+pass
+F=lavis((142,170,98),forme(lambda d:d.ellipse((150*S,655*S,876*S,905*S),fill=255)),.8);0 and lavis((96,134,72),forme(lambda d:d.ellipse((215*S,735*S,810*S,890*S),fill=255)),.55)
 # étang : on rend d'abord le blanc du papier
-m_=np.clip(cv2.GaussianBlur(forme(lambda d:d.ellipse((374*S,726*S,714*S,842*S),fill=255)).astype('f4')/255,(0,0),6),0,1)[...,None];f=np.asarray(F).astype('f4');f[...,:3]=f[...,:3]*(1-m_)+papier*m_;F=Image.fromarray(np.clip(f,0,255).astype('u1'))
-F=lavis((132,190,208),forme(lambda d:d.ellipse((376*S,728*S,712*S,840*S),fill=255)),.98);F=lavis((96,158,182),forme(lambda d:d.ellipse((410*S,786*S,684*S,836*S),fill=255)),.5)
+m_=np.clip(cv2.GaussianBlur(forme(lambda d:d.ellipse((374*S,726*S,714*S,842*S),fill=255)).astype('f4')/255,(0,0),6),0,1)[...,None];f=np.asarray(F).astype('f4');f[...,:3]=f[...,:3]*(1-m_)+np.array([250,250,246],'f4')*m_;F=Image.fromarray(np.clip(f,0,255).astype('u1'))
+F=lavis((104,176,208),forme(lambda d:d.ellipse((376*S,728*S,712*S,840*S),fill=255)),.98);0 and lavis((96,158,182),forme(lambda d:d.ellipse((410*S,786*S,684*S,836*S),fill=255)),.5)
+OBJ=Image.new('L',(Z,Z),0);FIN=Image.new('L',(Z,Z),0)
 def pose(im,cx,bas,ang=0,op=1):
     global F
     if ang:im=im.rotate(ang,Image.BICUBIC,expand=True)
     L=Image.new('RGBA',(Z,Z),(0,0,0,0));L.paste(im,(round(cx*S-im.width/2),round(bas*S-im.height)),im)
-    a=np.asarray(L).astype('f4');f=np.asarray(F).astype('f4');t=a[...,3:]/255*op;f[...,:3]=f[...,:3]*(1-t)+a[...,:3]*t*(.93+.07*f[...,:3]/250);F=Image.fromarray(np.clip(f,0,255).astype('u1'))
+    OBJ.paste(255,(0,0),L.getchannel('A'));(im is not sap and FIN.paste(255,(0,0),L.getchannel('A')));a=np.asarray(L).astype('f4');f=np.asarray(F).astype('f4');t=a[...,3:]/255*op;f[...,:3]=f[...,:3]*(1-t)+a[...,:3]*t*(.93+.07*f[...,:3]/250);F=Image.fromarray(np.clip(f,0,255).astype('u1'))
 # sapin : détouré par la clarté du ciel
 import json,io,requests
 from PIL import ImageOps
@@ -97,13 +97,7 @@ np.save('vrai/hi.npy',p.astype('u1'));Y,X=np.mgrid[0:h,0:w];X=X/w;Y=Y/h
 v=p[...,:3].mean(2,keepdims=True)/255;tete=(np.clip(1-np.hypot((X-.875)/.115,(Y-.415)/.075),0,1)>0)[...,None]&(v<.5)
 gorge=tete&((Y>.408+(X-.86)*.0)[...,None])&((X>.86)[...,None]);cap=tete&~gorge
 p[...,:3]=np.where(gorge,np.array([190,84,44])*(.62+1.5*v),p[...,:3]);p[...,:3]=np.where(cap,np.array([34,62,136])*(.7+1.9*v),p[...,:3])
-hi=Image.fromarray(np.clip(p,0,255).astype('u1'),'RGBA');hi=dessine(taille(hi,h=262*S),clair=.78,crayon=.6,sat=.85,flou=9);pose(hi,700,430,-6)
+_t=(gorge|cap);_g=p[...,:3].mean(2,keepdims=True);p[...,:3]=np.where(_t,p[...,:3],_g*np.array([1.0,.975,.95])*.86+p[...,:3]*.14);hi=Image.fromarray(np.clip(p,0,255).astype('u1'),'RGBA');hi=dessine(taille(hi,h=262*S),clair=.78,crayon=.6,sat=.85,flou=9);pose(hi,700,430,-6)
 # papillon
 pa=net(ouvre('papillon8'),80,200);pa=dessine(taille(pa,w=88*S),clair=.85,crayon=.5,sat=1.25,flou=8);pose(pa,268,372,24)
-F=F.convert('RGB');F.save('planche.png')
-SER=F.crop((int(Z*.065),int(Z*.05),int(Z*.965),int(Z*.95)))
-for n,w,I in(('icone-512',512,SER),('icone-masque',512,F),('icone-192',192,SER)):I.resize((w,w),Image.LANCZOS).filter(ImageFilter.UnsharpMask(.8,60,0)).save(n+'.png',optimize=True)
-W=Image.new('RGB',(1300,900),(222,222,222));W.paste(F.resize((860,860),Image.LANCZOS),(20,20));x=900
-for w in(192,96,48):
-    m=Image.new('L',(w*4,w*4),0);ImageDraw.Draw(m).ellipse((0,0,w*4,w*4),fill=255);W.paste(F.crop((int(Z*.08),int(Z*.08),int(Z*.92),int(Z*.92))).resize((w,w),Image.LANCZOS),(x,340),m.resize((w,w)));x+=w+14
-W.save('vue.png')
+F.convert('RGB').save('brut.png');g_=forme(lambda d:d.ellipse((150*S,655*S,876*S,905*S),fill=150));Image.fromarray(np.maximum(np.asarray(OBJ),g_)).save('objets.png');FIN.save('fins.png')
