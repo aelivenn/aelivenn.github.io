@@ -179,3 +179,4 @@ Demandes : voir où et par qui une espèce a été notée ; tri par nombre d'obs
 - **Vie dans l'eau** : suit l'endroit choisi, cachée s'il n'y a rien. Échelles : endroit, Pyrénées-Atlantiques (département GBIF et mer devant sa côte), France, monde. `outils/eau2/`.
 - **Carte des observations** : la commune touchée devient violette, la carte reste en vue. Plus d'écran blanc au démarrage la nuit (script dans `index.html`).
 - **Mises à jour** : l'appli regarde toutes les deux minutes et s'ouvre dans la nouvelle version au prochain changement de page, sauf en balade ou pendant une note.
+- **Bouton Rafraîchir** (Menu, en haut à droite) : prend la dernière version, puis efface seulement l'endroit choisi, les tris et les filtres. Ne touche jamais au carnet, à l'album, à l'herbier, à « Mes endroits » ni aux réglages.
