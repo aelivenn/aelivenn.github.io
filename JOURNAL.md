@@ -80,4 +80,5 @@ Règles ajoutées : pas de chevaux ni d'animaux domestiques, nulle part. Photo d
 - **Carte de terrain** : `app/terrain.js`. Couches IGN FORETS.PUBLIQUES, CADASTRALPARCELS.PARCELLAIRE_EXPRESS, PROTECTEDAREAS.PRSF (noms vérifiés dans la configuration officielle de l'IGN, affichage non testable depuis l'atelier).
 - **Actualités** : `donnees/actualites.json`, relues à la main ; champ `fin` pour les retirer toutes seules.
 - **Photos** : 4 700 portraits vus un par un, 689 écartés, 640 remplacés. Pour les vertébrés, une galerie n'apparaît que si la fiche est dans `liste.json` : iNaturalist montre des rapaces avec leur proie.
-Reste : plus de paysages (surtout hiver et printemps), galeries des vertébrés restants, robot d'actualités gratuit, premiers secours, planètes et constellations.
+Contrôle obligatoire : après `paysages.py`, regarder une planche des images telles qu’affichées (un cheval s’y était glissé).
+Reste : galeries des vertébrés restants, robot d’actualités gratuit, premiers secours.

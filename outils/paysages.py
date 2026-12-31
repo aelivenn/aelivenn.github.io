@@ -24,6 +24,7 @@ def lieu(x):
     if not n:
         q=[a.strip() for a in p.split(',')];i=next((k for k,a in enumerate(q) if re.match(r'(Nouvelle-)?Aquitaine|Occitanie|Midi|France|Pyrénées-Atl|FR$|Francia',a)),0);n=q[i-1] if i>0 else None
     if not n or re.search(r'\d|Park|Parc|Forêt|Rue|Route|Chemin|Pyr',n):n='Côte basque' if la>43.3 and lo<-1.45 else 'Pays basque' if lo<-.95 else 'Vallée d’Aspe' if lo<-.5 else 'Vallée d’Ossau' if lo<-.3 else 'Pyrénées' if la<43.1 else 'Béarn'
+    if n=='Izaba':n='Isaba'
     if n in('Laruns','Laruntz'):n='Laruns, vallée d’Ossau'
     return n
 def fait(k,v):
@@ -40,12 +41,15 @@ def fait(k,v):
         if s<1:a=a.resize((round(a.width*s),1500),Image.LANCZOS)
         a.save(f,quality=78,method=6)
     au=re.sub(r'^\(c\)\s*','',x[2]);au=re.split(r', some rights| \(CC|, no rights|, uploaded',au)[0].strip()
+    if au.startswith('no rights'):au=''
     return {'f':f'{k}.webp','s':[{'h':'hiver','p':'printemps','e':'ete','a':'automne'}[c] for c in v[0]],'l':v[3] if len(v)>3 else lieu(x),'q':au,'k':x[3],'o':x[4],'x':50,'y':v[2]}
 if __name__=='__main__':
     C={int(k):v for k,v in json.load(open('outils/paysages-choix.json')).items()}
     with T(8) as e:R=[r for r in e.map(lambda kv:fait(*kv),C.items()) if r]
     # ordre mélangé mais stable : deux jours de suite ne se ressemblent pas
     R.sort(key=lambda r:(r['o']*2654435761)%4294967296)
+    # l'hiver commence par une photo de neige le 31/12/2026
+    H=[r for r in R if 'hiver' in r['s']];k=next((i for i,r in enumerate(H) if r['f']=='172676324.webp'),0);j=(__import__('datetime').date(2026,12,31)-__import__('datetime').date(1970,1,1)).days%len(H);q=R.index(H[(k-j)%len(H)]);R=R[q:]+R[:q]
     json.dump(R,open('donnees/paysages.json','w'),ensure_ascii=False,separators=(',',':'))
     for f in os.listdir('paysages'):
         if f not in {r['f'] for r in R}:os.remove('paysages/'+f)
