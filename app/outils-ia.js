@@ -4,7 +4,7 @@ const cle = (n, i) => new URL(`../ia/${n}-${i}.bin`, import.meta.url).href, coff
 const pause = t => new Promise(r => setTimeout(r, t));
 async function un(n, i, c) {
   const u = cle(n, i), g = await c?.match(u); if (g) return g; let e;
-  for (let k = 0; k < 4; k++) { try { const r = await fetch(u); if (!r.ok) throw new Error('réponse ' + r.status); const b = await r.arrayBuffer(), t = Math.min(P, LISTE[n][1] - i * P); if (b.byteLength !== t) throw new Error('morceau incomplet'); await c?.put(u, new Response(b)).catch(() => { }); return new Response(b); } catch (x) { e = x; await pause(700 * (k + 1)); } } throw e;
+  for (let k = 0; k < 4; k++) { try { const r = await fetch(u, { signal: AbortSignal.timeout?.(9e4) }); if (!r.ok) throw new Error('réponse ' + r.status); const b = await r.arrayBuffer(), t = Math.min(P, LISTE[n][1] - i * P); if (b.byteLength !== t) throw new Error('morceau incomplet'); await c?.put(u, new Response(b)).catch(() => { }); return new Response(b); } catch (x) { e = x; await pause(700 * (k + 1)); } } throw e;
 }
 export async function complet(n) { const c = await coffre(); if (!c) return false; const k = new Set((await c.keys()).map(r => r.url)); return Array.from({ length: LISTE[n][0] }, (_, i) => cle(n, i)).every(u => k.has(u)); }
 // Met tous les morceaux dans le téléphone, deux à la fois. Un seul passage à la fois par outil ; chacun peut suivre l'avancée.
