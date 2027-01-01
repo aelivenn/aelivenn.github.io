@@ -38,6 +38,8 @@ const refusee = o => {
   const a = annot(o);
   return a['17:19'] || NON.test([o.description, ...(o.tags || []), ...(o.ofvs || []).map(f => f.name + ' ' + f.value)].join(' ').replace(/not dead|non mort/gi, ''));
 };
+// Un naturaliste y voit une autre espèce : on ne montre pas la photo, même si la majorité est d'accord.
+const discutee = (o, id) => (o.identifications || []).some(i => i.current && i.taxon && i.taxon.is_active !== false && i.taxon.rank_level <= 10 && i.taxon.id !== +id && !(i.taxon.ancestor_ids || []).includes(+id)) || /domesticus|familiaris|f\. domestica/.test(o.taxon?.name || '');
 function photo(o, ph, genre) {
   const m = /photos\/(\d+)\/\w+\.(\w+)/.exec(ph.url || ''); if (!m) return null;
   const a = annot(o), d = ph.original_dimensions || {};
@@ -72,18 +74,19 @@ export function choisies(t) {
   return out.slice(0, 6);
 }
 export async function photos(id, groupe, { complet = true, premiers = [] } = {}) {
-  const base = { taxon_id: id, quality_grade: 'research', photo_license: LIBRES, order_by: 'votes', per_page: 30, ...(EUROPE.has(+id) ? { place_id: 97391 } : {}) };
+  // L'Europe d'abord : un ours du Japon ou un renard d'Amérique ne ressemblent pas aux nôtres.
+  const base = { taxon_id: id, quality_grade: 'research', photo_license: LIBRES, order_by: 'votes', per_page: 30, place_id: 97391 };
   const t = type(groupe), vivant = t === 'animal' || t === 'insecte';
   const vus = new Set(premiers.map(p => p.i)), gens = {}, out = [...premiers];
   const garde = (o, genre, max, n) => {
-    if (n.v >= max || refusee(o) || vus.has('o' + o.id)) return;
+    if (n.v >= max || refusee(o) || discutee(o, id) || vus.has('o' + o.id)) return;
     const libre = (o.photos || []).filter(p => p.license_code && LIBRES.split(',').includes(p.license_code) && !(p.flags || []).length)[0];
     if (!libre) return;
     const p = photo(o, libre, genre); if (!p || vus.has(p.i) || (gens[p.q] || 0) >= 3) return;
     vus.add(p.i); vus.add('o' + o.id); gens[p.q] = (gens[p.q] || 0) + 1; out.push(p); n.v++;
   };
   // Un seul grand appel, trié par coups de cœur, puis des appels ciblés seulement pour ce qui manque.
-  const r = await inat('observations', { ...base, per_page: 200, ...(vivant ? { term_id: 17, term_value_id: 18 } : {}) });
+  const gros = () => inat('observations', { ...base, per_page: 200, ...(vivant ? { term_id: 17, term_value_id: 18 } : {}) }); let r = await gros(); if ((r?.results?.length || 0) < 15 && !EUROPE.has(+id)) { delete base.place_id; r = await gros(); }
   const n0 = { v: 0 }, L = r?.results || [], bete = o => !Object.keys(annot(o)).some(k => /^22:(23|25|26|27|28|30|35)$/.test(k));
   for (const o of L) { const a = annot(o); if (vivant && (a['1:6'] || a['1:7'] || a['1:4'])) continue; if (bete(o)) garde(o, 'portrait', premiers.length ? 5 : 8, n0); }
   if (complet) for (const [nom, f, max, indice] of RUBRIQUES[t]) {
