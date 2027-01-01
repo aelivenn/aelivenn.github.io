@@ -264,11 +264,13 @@ async function texteLocal(r) {
 }
 // Ce que le téléphone sait déjà : nom, texte, chiffres, mois, portrait. S'affiche tout de suite.
 async function local(r) { const t = await texteLocal(r), p = r[9]; return { i: r[0], l: r[1], f: r[2] || null, g: C.g[r[3]], lignee: r[4].filter(a => C.a[a]).map(a => ({ i: a, r: { p: 'phylum', c: 'class', o: 'order', f: 'family' }[C.a[a][0]], l: C.a[a][1], f: C.a[a][2] })), statuts: [], photos: p ? [{ i: p[0], e: p[1], u: 1, c: 'portrait', q: p[2], k: C.k[p[3]], o: null }] : [], texte: t, sons: null, gbif: null, maj: C.maj, partiel: true, manque: [] }; }
+// À augmenter quand des photos, des sons ou les règles de choix changent : les fiches déjà ouvertes sont alors refaites, au lieu de garder l'ancien contenu.
+const EDITION = 94;
 async function chargeFiche(id, suivi) {
   const r = parId.get(id), t = r && await texteLocal(r), fini = f => { if (t && (!f.texte || f.texte.intro.length < t.intro.length || t.v)) f.texte = t; f.manque = (f.manque || []).filter(k => k !== 'texte' && k !== 'chaine'); delete f.chaine; return f; };
-  const g = await B.lis('fiches', id); if (g && (!g.manque?.length || !navigator.onLine)) return fini(g);
-  if (PRETES.has(id)) { try { const f = fini(await (await fetch(`donnees/fiches/${id}.json`)).json()); B.mets('fiches', f); return f; } catch { } }
-  if (g) return fini(g); const f = fini(await Mo.fiche(id, { suivi, sansTexte: !!t })); if (f.photos) B.mets('fiches', f); return f;
+  const g = await B.lis('fiches', id), neuve = g?.ed === EDITION, range = f => { f.ed = EDITION; if (g?.garde) f.garde = 1; if (g?.douze && f.gbif) f.douze = g.douze; B.mets('fiches', f); return f; }; if (g && (neuve && !g.manque?.length || !navigator.onLine)) return fini(g);
+  if (PRETES.has(id)) { try { return range(fini(await (await fetch(`donnees/fiches/${id}.json`)).json())); } catch { } }
+  if (g && neuve) return fini(g); let f; try { f = fini(await Mo.fiche(id, { suivi, sansTexte: !!t })); } catch (e) { if (g) return fini(g); throw e; } if (f.photos) return range(f); return g ? fini(g) : f;
 }
 const court = (t, n) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[ ,;:(]+$/, '') + '…';
 const phrases = (t, n) => { const l = (t || '').replace(/\s*\n+\s*/g, ' ').match(/.+?(?:(?<![A-Z(]|\bcf|\benv|\bvar|\bsubsp|\bspp?|\bfl|\bL)[.!?](?=\s+[A-ZÀ-Ý«])|$)/g) || []; return l.slice(0, n).join('').trim(); };
@@ -278,7 +280,7 @@ async function fiche(ids, vivante) {
   await Promise.all([chargeAbris(), MIL.charge()]); const id = +ids; let r = parId.get(id); if (OTE.has(id)) return explorer(); if (!r) { await chargeMonde(OUT).catch(() => { }); r = parId.get(id); if (!vivante()) return; } if (r && !r[9] && duMonde(r)) portrait(r, OUT).then(ok => { if (ok && vivante() && fEnCours?.i === id) { const y = scrollY; rendFiche(fEnCours, r); scrollTo(0, y); } });
   if (r) { const f = await local(r); if (!vivante()) return; rendFiche(f, r); scrollTo(0, 0); }
   else vue.innerHTML = `<div class="heros"><a class="retour" href="#/explorer" aria-label="Retour">${RET}</a></div><div class="w nom"><h1>Recherche…</h1><p class="petit" id="etat">Je lis les bases scientifiques…</p></div>`;
-  let f; try { f = await chargeFiche(id, f => { const e = $('#etat'); if (e && vivante()) e.textContent = 'Reçu : ' + ['photos', 'sons', 'gbif'].filter(k => f[k]).map(k => ({ gbif: 'cartes et statut' }[k] || k)).join(', ') + '…'; }); } catch (e) { if (!r) throw e; const z = $('#etat'); if (z) z.textContent = navigator.onLine ? 'La galerie et les sons ne répondent pas. Réessaie plus tard.' : 'Sans réseau : la galerie et les sons ne sont pas encore gardés.'; return; }
+  let f; try { f = await chargeFiche(id); } catch (e) { if (!r) throw e; if (vivante()) mot(navigator.onLine ? 'La galerie et les sons ne répondent pas. Réessaie plus tard.' : 'Sans réseau : la galerie et les sons ne sont pas encore gardés.'); return; }
   if (!vivante()) return; const y = scrollY; rendFiche(f, r); scrollTo(0, y);
 }
 let fEnCours;
