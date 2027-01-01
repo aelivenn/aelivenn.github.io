@@ -4,11 +4,11 @@ import { dessine } from './pas.js';
 import { commune, silhouettes } from './album.js';
 import { km } from './mois.js';
 const ROSE = `<svg class="deco rose" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="92"/><circle r="84"/><circle r="52"/><circle r="8"/>${Array.from({ length: 72 }, (_, i) => `<path d="M0 -84V-${i % 6 ? 88 : 92}" transform="rotate(${i * 5})"/>`).join('')}${[45, 135, 225, 315].map(a => `<path class="pl" d="M0 -58 7 -10 0 0-7 -10Z" transform="rotate(${a})"/>`).join('')}${[0, 90, 180, 270].map(a => `<path d="M0 -80 11 -12 0 0-11 -12Z" transform="rotate(${a})"/><path class="pl" d="M0 -80V0L-11 -12Z" transform="rotate(${a})"/>`).join('')}<text y="-66" x="14">N</text></svg>`;
-const LIGNES = { carnet: 1, o: 1, bilan: 1, lieux: 1, garder: 1 }, PAS = { '': 1, explorer: 1, traces: 1, plus: 1, croiser: 1, quete: 1, balade: 1, album: 1, herbier: 1 }, MARCHE = ['Vulpes vulpes', 'Meles meles', 'Capreolus capreolus', 'Lutra lutra', 'Erinaceus europaeus'];
+const PAS = { carnet: 1, apprendre: 1, lieux: 1, '': 1, explorer: 1, traces: 1, plus: 1, croiser: 1, quete: 1, balade: 1, album: 1, herbier: 1 }, MARCHE = ['Vulpes vulpes', 'Meles meles', 'Capreolus capreolus', 'Lutra lutra', 'Erinaceus europaeus'];
 let tic, z; const calme = X => X.REG.calme || matchMedia('(prefers-reduced-motion:reduce)').matches;
 export async function decore(a, b, X) {
   z ||= document.body.insertBefore(Object.assign(document.createElement('div'), { id: 'deco' }), document.body.firstChild); z.setAttribute('aria-hidden', 'true'); clearInterval(tic); z.className = ''; z.innerHTML = '';
-  if (X.REG.lum === 'affut') return; if (a === 'carte' || a === 'meteo') { z.innerHTML = ROSE; z.className = 'd-' + a; return; } if (LIGNES[a]) { z.className = 'lignes'; return; }
+  if (X.REG.lum === 'affut') return; if (a === 'carte' || a === 'meteo') { z.innerHTML = ROSE; z.className = 'd-' + a; return; }
   if ((a === 'section' || a === 'groupe') && b) { const l = await silhouettes(a === 'section' ? b : { Aves: 'rapaces-nuit', Mammalia: 'renards', Insecta: 'papillons-jour', Plantae: 'fougeres', Fungi: 'chapeaux', Reptilia: 'lezards', Amphibia: 'grenouilles', Arachnida: 'epeires', Mollusca: 'mollusques', Animalia: 'mer', Actinopterygii: 'mer' }[b] || b).catch(() => []); if (l.length && z.innerHTML === '') z.innerHTML = `<svg class="deco sil" viewBox="0 0 200 200"><path d="${l[Math.floor(Math.random() * l.length)]}" fill-rule="evenodd"/></svg>`; return; }
   if (PAS[a || ''] && !calme(X)) { const p = () => { if (!document.hidden) marche(); }; tic = setInterval(p, 32e3); setTimeout(() => { if (z.innerHTML === '') p(); }, 2500); }
 }

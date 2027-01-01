@@ -3,6 +3,7 @@ const PHOTOS = { Aves: 'de profil, avec la tête et l’aile bien visibles', Mam
 import { resultats } from './resultat.js';
 import { complet, prepare, wifi } from './outils-ia.js';
 import { traces } from './traces.js';
+import { dessine } from './pas.js';
 import { loin, selon } from './ailleurs.js';
 // Un seul travail à la fois : un nouvel appui remplace l'ancien. Sans nouvelles pendant 75 secondes, on coupe et on le dit, au lieu de rester bloqué.
 let w, no = 0; const VU = new Map(), tombe = e => { w?.terminate(); w = null; for (const p of VU.values()) { clearTimeout(p.t); p.ko(e); } VU.clear(); };
@@ -11,11 +12,12 @@ export function travaille(msg, suivi) {
   if (!w) { w = new Worker(new URL('./ia.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const p = VU.get(data.no); if (!p) return; p.bat(); if (data.pret || 'avance' in data) return p.suivi?.(data); VU.delete(data.no); clearTimeout(p.t); data.erreur ? p.ko(new Error(data.erreur)) : p.ok(data); }; w.onerror = e => tombe(new Error(e.message || 'le moteur ne démarre pas')); }
   return new Promise((ok, ko) => { const p = { ok, ko, suivi, bat: () => { clearTimeout(p.t); p.t = setTimeout(() => tombe(new Error('trop long')), 75e3); } }; VU.set(++no, p); p.bat(); w.postMessage({ ...msg, no }); });
 }
-export const SORTES = { faune: ['Faune', 'Un animal'], flore: ['Flore et champignons', 'Une plante, un arbre, un champignon'], trace: ['Empreintes et autres', 'Une trace, une plume, un nid, une crotte'] };
+const SVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+export const SORTES = { faune: ['Faune', SVG('<path d="M4 15.5c0-5 3.5-8.5 8-8.5 1.2-2 3.3-2.7 5-1.8 1.3.7 1.7 1.8 1.7 2.8L21 9.3l-2.4.9c-.3 5-3.6 8.3-8.6 8.3H3.5M12 18.5V21M8.5 18.5V21M8 12.5c1 2.5 3.5 3.2 6 2.5"/>')], flore: ['Flore et champignons', SVG('<path d="M12 21v-9M12 14c-4.5.5-7.5-2-7.5-7.5 5-.5 7.5 2.5 7.5 7.5ZM12 11.5c0-4.5 2.5-7 7.5-7 0 5-2.5 7.5-7.5 7Z"/>')], trace: ['Empreintes et autres', dessine('Vulpes vulpes')] };
 export const FLORE = ['Plantae', 'Fungi', 'Protozoa', 'Chromista'];
 // Une seule question : de quoi s'agit-il ? L'analyse part dès le choix. Le bouton « Analyser » la relance si rien ne bouge.
 export async function demande(o, z, X, montre) {
-  z.innerHTML = `<h2>${o.photos.length > 1 ? 'Sur ces images, c’est' : 'Sur cette photo, c’est'}</h2><div class="sortes">${Object.entries(SORTES).map(([k, [t, d]]) => `<button data-k="${k}" aria-pressed="${o.sorte === k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><button class="ana" data-go${o.sorte ? '' : ' disabled'}>Analyser</button><div id="rep"></div>`;
+  z.innerHTML = `<h2>${o.photos.length > 1 ? 'Sur ces images, c’est' : 'Sur cette photo, c’est'}</h2><div class="sortes">${Object.entries(SORTES).map(([k, [t, d]]) => `<button data-k="${k}" aria-pressed="${o.sorte === k}">${d}<b>${t}</b></button>`).join('')}</div><button class="ana" data-go${o.sorte ? '' : ' disabled'}>Analyser</button><div id="rep"></div>`;
   const go = z.querySelector('[data-go]'); let tour = 0;
   const part = async k => { const moi = ++tour, rep = z.querySelector('#rep'); rep.moi = null; go.disabled = false; go.textContent = 'Analyse en cours…'; rep.innerHTML = '<p>Je regarde ta photo…</p><div class="barre2" style="--p:3%"></div>'; try { await (k === 'trace' ? traces(rep, X, o) : X.plusieurs ? X.plusieurs() : analyse(o, rep, X, k)); } catch (e) { console.error(e); if (moi === tour && rep.isConnected) rep.innerHTML = '<p>L’analyse s’est arrêtée. Appuie sur « Analyser » pour la relancer.</p>'; } if (moi === tour) go.textContent = 'Analyser de nouveau'; };
   go.onclick = () => o.sorte && part(o.sorte);
