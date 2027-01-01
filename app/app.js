@@ -26,6 +26,7 @@ import { leger, savant } from './texte.js';
 import { maison, charge as chargeAbris } from './abri.js';
 import * as CA from './cadre.js';
 import * as MIL from './milieu.js';
+import { ouvre } from './rogne.js';
 import { CRIS, type as typeCri, varies, bilan as bilanCris, charge as chargeCris, chargeBanque, banque } from './cris.js';
 import { bilan, contacts } from './bilan.js';
 import { saison, SAISONS } from './saison.js';
@@ -69,7 +70,7 @@ const img = (r, t = 'medium') => { const u = vignette(r, t); return u ? `<img lo
 let SURS = {}; const surs = id => SURS[id]?.map(s => ({ ...s, u: s.loc || s.f }));
 async function sonsDe(id) { const z = surs(id); if (z) return z; const l = (SONS.get(id) || []).map(u => ({ u })); if (!PRETES.has(id)) return l; const f = await B.lis('fiches', id) || await fetch(`donnees/fiches/${id}.json`).then(r => r.json()).catch(() => null); const S = (f?.sons?.liste || []).map(s => ({ u: s.loc || s.f, q: s.q, k: s.k })); return S.length >= l.length ? S : l; }
 // Rien sur iNaturalist ? On donne la page de l'enregistrement dans une archive sonore : ces sites ne se laissent pas lire depuis une autre appli.
-const ailleurs = id => (LOIN[id] || []).map(s => `<a class="btn l" href="${esc(s.u)}" target="_blank" rel="noopener">L’écouter sur ${esc(s.s)}</a><p class="petit">${esc(s.q)}, ${LIC[s.k]}. S’ouvre dans Chrome, il faut du réseau.</p>`).join(''), tousSons = f => { const z = surs(f.i); if (z) return z; const S = f.sons?.liste || [], v = new Set(S.map(s => s.loc)), P = (SONS.get(f.i) || []).filter(u => !v.has(u)).map(u => QUI.get(u)); return S.some(s => s.loc) ? S : [...P, ...S]; };
+const ailleurs = id => (LOIN[id] || []).filter(s => !s.a).map(s => `<a class="btn l" href="${esc(s.u)}" target="_blank" rel="noopener">L’écouter sur ${esc(s.s)}</a><p class="petit">${esc(s.q)}, ${LIC[s.k]}. S’ouvre dans Chrome, il faut du réseau.</p>`).join(''), directs = id => (LOIN[id] || []).filter(s => s.a).map(s => `<div class="son"><p class="ty" style="margin-top:0"><b>${esc(s.n)}</b></p><audio controls preload="none" src="${esc(s.a)}" style="width:100%"></audio><p class="petit" style="margin:8px 0 0">${s.d ? esc(s.d) + '<br>' : ''}${esc(s.q)}, ${s.k === 'pd' ? 'domaine public' : LIC[s.k]}. Il faut du réseau. <a href="${esc(s.u)}" target="_blank" rel="noopener">Source</a></p></div>`).join(''), tousSons = f => { const z = surs(f.i); if (z) return z; const S = f.sons?.liste || [], v = new Set(S.map(s => s.loc)), P = (SONS.get(f.i) || []).filter(u => !v.has(u)).map(u => QUI.get(u)); return S.some(s => s.loc) ? S : [...P, ...S]; };
 const etiq = r => ME.e[r[1]]?.t || (r[11] ? r[11].split(' ') : []), dedans = r => !!r && GRP.e[r[0]] !== undefined; // dedans : vit dans les Pyrénées-Atlantiques
 
 async function depart() {
@@ -312,7 +313,7 @@ function rendFiche(f, r) {
   ${RECO[f.i] ? `<section class="reco"><h2>${f.g === 'Plantae' ? 'Pour la reconnaître' : 'Pour le reconnaître'}</h2><ul>${RECO[f.i].map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>${t ? `<details class="plier"><summary>Lire la présentation</summary><p>${esc(phrases(t.intro, sci ? 99 : 4))}</p></details>` : ''}` : `<p style="font-size:20px">${t ? esc(phrases(t.intro, sci ? 99 : 2)) : '<span class="inconnu">Aucun texte en français trouvé, ni sur l’espèce, ni sur son genre, ni sur sa famille.</span>'}</p>`}
   <span id="anc"></span>
   </div>
-  ${OK.sons ? `<div class="pan" data-pan="sons">${(f.sons?.liste || S.length || LOIN[f.i] || banque(f.i)) ? `<section><h2>L'écouter</h2>${S.length ? `${resumeCris(S)}<div class="sons">${S.map(son).join('')}</div>` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}${banque(f.i, f.g === 'Amphibia')}</section>` : ''}</div>` : ''}
+  ${OK.sons ? `<div class="pan" data-pan="sons">${(f.sons?.liste || S.length || LOIN[f.i] || banque(f.i)) ? `<section><h2>L'écouter</h2>${S.length ? `${S.every(s => TC(s)?.[0] === 'jeune') && !directs(f.i) ? '<p>Ce sont des petits. Je n’ai pas encore trouvé d’enregistrement libre d’un adulte.</p>' : ''}${resumeCris(S)}<div class="sons">${directs(f.i)}${S.map(son).join('')}</div>` : ailleurs(f.i) || '<p class="inconnu">Aucun son libre et sûr trouvé pour cette espèce.</p>'}${banque(f.i, f.g === 'Amphibia')}</section>` : ''}</div>` : ''}
   <div class="pan" data-pan="portrait">
   <section><h2>En chiffres</h2>${me.v ? `<dl class="chiffres">${(sci ? me.v : me.v.slice(0, 6)).map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('')}</dl>` : '<p class="inconnu">Mesures inconnues dans les bases consultées. Regarde aussi la description plus bas.</p>'}</section>
   ${ph.length > 1 ? `<section><h2>En images</h2><div class="gal">${ph.map((p, i) => [p, i]).filter(([p]) => p !== h).slice(0, 11).map(([p, i]) => `<button data-ph="${i}"><img loading="lazy" crossorigin="anonymous" src="${Mo.url(p, 'small')}" alt="${esc(p.c)}"><span>${maj(p.c === 'portrait' && p.s ? p.s : p.c)}</span></button>`).join('')}</div></section>` : ''}
@@ -372,7 +373,7 @@ let bSon; const stopSon = () => { arrete(); bSon = null; };
 const parType = i => { const v = {}; for (const s of surs(i) || []) { const t = typeCri(s); if (t && !v[t[0]]) v[t[0]] = s.u; } return Object.keys(CRIS).filter(k => v[k]).map(k => [CRIS[k][0], v[k], CRIS[k][1]]); };
 const TC = typeCri, son = s => `<div class="son"><div class="j"><button class="jouer" aria-label="Écouter">${JOUE}</button><div>${s.loc ? '<canvas></canvas>' : `${TC(s) ? '' : '<b>Enregistrement de terrain</b>'}`}</div></div>${TC(s) ? `<p class="ty"><b>${CRIS[TC(s)[0]]?.[0] || "Son"}</b>${TC(s)[1] === 'a' ? '' : ', sans doute'}</p>` : ''}<p class="petit" style="margin:8px 0 0">${s.n && REG.niveau === 'sci' ? `Note de l'auteur : « ${esc(s.n)} »<br>` : ''}${esc(s.q)}, ${LIC[s.k]}${s.d ? ', ' + new Date(s.d).toLocaleDateString('fr-FR') : ''}. ${lienObs(s.o, 'Source')}</p></div>`;
 function brancheSon(e, s) {
-  const b = $('.jouer', e), cv = $('canvas', e); b.onclick = () => { if (bSon === b) return stopSon(); joue(s.loc || s.f, v => { b.innerHTML = v ? PAUSE : JOUE; bSon = v ? b : null; }).catch(() => mot(navigator.onLine ? 'Ce son ne se lit pas sur ce téléphone.' : 'Il faut du réseau pour ce son.')); };
+  const b = $('.jouer', e), cv = $('canvas', e); if (!b) return; b.onclick = () => { if (bSon === b) return stopSon(); joue(s.loc || s.f, v => { b.innerHTML = v ? PAUSE : JOUE; bSon = v ? b : null; }).catch(() => mot(navigator.onLine ? 'Ce son ne se lit pas sur ce téléphone.' : 'Il faut du réseau pour ce son.')); };
   if (cv) new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); tampon(s.loc).then(a => spectre(cv, a, getComputedStyle(cv).color)).catch(() => { }); } }).observe(cv);
 }
 
@@ -432,7 +433,7 @@ async function photos(id) { const k = carnetDirect('photos', id); let tel = fals
 async function sons(id) { const k = carnetDirect('sons', id); await micro({ feuille, X: { mot }, garde: k.garde }); await k.fin(); }
 $('#d-photo').onclick = () => photos(); $('#d-son').onclick = () => sons();
 $('#f-photo').onchange = async e => { const l = [...e.target.files], id = +e.target.dataset.id || 0; e.target.value = ''; if (!l.length) return; const k = carnetDirect('photos', id); for (const f of l) await k.garde(f); await k.fin(); };
-async function reduit(f) { try { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 2400 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); } catch { return f; } }
+async function reduit(f) { try { const b = await ouvre(f), k = Math.min(1, 2400 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); } catch { return f; } }
 /* ---------- Carnet ---------- */
 const urls = []; const lien = b => { const u = URL.createObjectURL(b); urls.push(u); if (urls.length > 200) URL.revokeObjectURL(urls.shift()); return u; };
 const date = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });

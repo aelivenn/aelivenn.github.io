@@ -1,5 +1,6 @@
 // Reconnaître une photo : une question, l'analyse, un résultat à la fois. Fiabilité mesurée sur 655 photos récentes (voir JOURNAL.md).
 const PHOTOS = { Aves: 'de profil, avec la tête et l’aile bien visibles', Mammalia: 'de profil, avec la tête et la queue', Reptilia: 'de la tête vue de côté et du dos, sans t’approcher', Amphibia: 'du dos, puis de la tête de côté', Insecta: 'du dessus, bien nette, puis de côté', Arachnida: 'du dessus, avec le dessin de l’abdomen', Mollusca: 'de la coquille de face, puis de l’ouverture', Animalia: 'd’ensemble, puis d’un détail de près', Plantae: 'de la fleur de face, puis d’une feuille entière', Fungi: 'du dessous du chapeau, puis du pied entier', Protozoa: 'de très près' };
+import { ouvre } from './rogne.js';
 import { resultats } from './resultat.js';
 import { complet, prepare, wifi } from './outils-ia.js';
 import { traces } from './traces.js';
@@ -25,7 +26,7 @@ export async function demande(o, z, X, montre) {
   if (montre) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (o.sorte && !o.e) part(o.sorte);
 }
 export const carre = (b, cx, cy, s) => { const v = document.createElement('canvas'); v.width = v.height = 224; const y = v.getContext('2d', { willReadFrequently: true }); y.imageSmoothingQuality = 'high'; y.fillStyle = '#7a7468'; y.fillRect(0, 0, 224, 224); y.drawImage(b, cx - s / 2, cy - s / 2, s, s, 0, 0, 224, 224); return y.getImageData(0, 0, 224, 224).data; };
-async function vuesDe(o) { const V = []; for (const p of o.photos.slice(-4)) { const b = await createImageBitmap(p), m = Math.min(b.width, b.height); V.push(carre(b, b.width / 2, b.height / 2, m), carre(b, b.width / 2, b.height / 2, m * .6)); b.close?.(); } return V; }
+async function vuesDe(o) { const V = []; for (const p of o.photos.slice(-4)) { const b = await ouvre(p), m = Math.min(b.width, b.height); V.push(carre(b, b.width / 2, b.height / 2, m), carre(b, b.width / 2, b.height / 2, m * .6)); b.close?.(); } return V; }
 async function analyse(o, rep, X, sorte, vues, oblige) {
   const moi = rep.moi = {}, encore = () => rep.isConnected && rep.moi === moi, dit = (t, p) => { if (encore()) rep.innerHTML = `<p>${t}</p><div class="barre2" style="--p:${p * 100}%"></div>`; };
   let n = oblige || (await complet('fin') ? 'fin' : 'vite'); rep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -43,9 +44,10 @@ async function analyse(o, rep, X, sorte, vues, oblige) {
   } catch (e) { if (!encore()) return; console.error(e); if (n === 'fin') return analyse(o, rep, X, sorte, vues, 'vite'); /* l'œil précis est trop lourd : on passe tout seul au rapide */ rep.innerHTML = '<p>L’analyse s’est arrêtée. Ferme les autres applis, puis appuie sur « Analyser ».</p>'; }
 }
 // Une plume, une galle, un nid… : BioCLIP compare avec les espèces dont l'appli connaît cette sorte de trace.
+// Pour les traces, les pourcentages sont adoucis : mesurés sur nos photos, « 40 % » y est juste 4 fois sur 10.
 export async function parmi(o, X, garde) {
   const n = await complet('fin') ? 'fin' : 'vite'; if (!await complet(n)) await prepare(n); const r = await travaille({ modele: n, vues: await vuesDe(o) }), l = []; let mx = -1e9;
-  r.ids.forEach((id, i) => { const e = X.parId.get(id); if (!e || !garde(e)) return; const s = (r.scores[i] + .5 * Math.log(e[6] + 1)) / 1.4; l.push([s, e]); if (s > mx) mx = s; }); let S = 0; for (const x of l) S += x[0] = Math.exp(x[0] - mx); for (const x of l) x[0] /= S; return l.sort((a, b) => b[0] - a[0]);
+  const doux = n === 'fin' ? 1.9 : 2.45; r.ids.forEach((id, i) => { const e = X.parId.get(id); if (!e || !garde(e)) return; const s = (r.scores[i] + .5 * Math.log(e[6] + 1)) / doux; l.push([s, e]); if (s > mx) mx = s; }); let S = 0; for (const x of l) S += x[0] = Math.exp(x[0] - mx); for (const x of l) x[0] /= S; return l.sort((a, b) => b[0] - a[0]);
 }
 function montre(o, rep, X, sorte, l, n, pres) {
   const { C, esc, maj, MOIS, choisir, garde } = X, [p, e] = l[0], g = C.g[e[3]], ge = e[1].split(' ')[0], pc = q => Math.min(99, Math.round(q * 100)) + ' %', som = f => l.slice(0, 60).filter(f).reduce((a, x) => a + x[0], 0), pg = som(x => x[1][1].startsWith(ge + ' ')), fa = e[4].at(-1), pf = som(x => x[1][4].includes(fa)), m = new Date(o.quand).getMonth();
@@ -57,7 +59,7 @@ function montre(o, rep, X, sorte, l, n, pres) {
 }
 // Pour un animal loin ou perdu dans le décor : on le place soi-même dans le carré.
 async function cadre(o, z, X, sorte) {
-  z.moi = null; const b = await createImageBitmap(o.photos.at(-1)); let k = 1, cx = b.width / 2, cy = b.height / 2; const mn = Math.min(b.width, b.height);
+  z.moi = null; const b = await ouvre(o.photos.at(-1)); let k = 1, cx = b.width / 2, cy = b.height / 2; const mn = Math.min(b.width, b.height);
   z.innerHTML = `<h2>Place-le dans le carré</h2><p>Glisse et zoome pour qu'il le remplisse.</p><canvas id="cad" width="672" height="672" style="width:100%;aspect-ratio:1;border-radius:12px;touch-action:none;background:#000"></canvas><label class="champ" style="margin:10px 0">Zoom<input id="zo" type="range" min="1" max="8" step=".05" value="1" style="padding:0;accent-color:var(--vif);height:44px"></label><button class="btn p l" id="go">Analyser ce cadre</button>`;
   const c = z.querySelector('#cad'), x = c.getContext('2d'), zo = z.querySelector('#zo'), trace = () => { const s = mn / k; cx = Math.max(s / 2, Math.min(b.width - s / 2, cx)); cy = Math.max(s / 2, Math.min(b.height - s / 2, cy)); x.drawImage(b, cx - s / 2, cy - s / 2, s, s, 0, 0, 672, 672); }; trace();
   zo.oninput = () => { k = +zo.value; trace(); }; const doigts = new Map(); let d0 = 0, k0 = 1;

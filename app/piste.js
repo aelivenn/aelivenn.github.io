@@ -2,6 +2,7 @@
 // quelle sorte de trace, puis, pour une empreinte, quel animal. Fabrication et mesures : outils/piste/ et JOURNAL.md.
 import { complet, prepare } from './outils-ia.js';
 import { travaille, parmi } from './reconnaitre.js';
+import { ouvre } from './rogne.js';
 import { loin } from './ailleurs.js';
 // Chaque classe apprise : son titre (s'il y a plusieurs espèces qu'une empreinte ne sépare pas) et ses espèces.
 export const CL = {
@@ -20,8 +21,16 @@ export const SIGNES = {
   'Une patte à doigts': [['5 doigts', 'blaireau loutre ours martre putois hermine raton herisson ecureuil rat souris ragondin castor marmotte'], ['4 doigts et des griffes', 'chien renard lievre lapin ecureuil rat souris marmotte ragondin'], ['4 doigts sans griffes', 'chat genette lievre lapin']],
   'Une patte d’oiseau': [['Une palme entre les doigts', 'canard goeland'], ['Pas de palme', 'heron faisan corbeau pigeon merle limicole poule-eau']],
 };
-const VUES = [1, .72, 0], T = 336; // au centre, plus près, puis toute la photo avec un peu de recul
-async function regards(o) { const V = []; for (const p of o.photos.slice(-3)) { const b = await createImageBitmap(p), m = Math.min(b.width, b.height), c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; for (const k of VUES) { if (!k) { const M = Math.max(b.width, b.height) * 1.2, z = T / M, w = b.width * z, h = b.height * z; x.drawImage(b, 0, 0, b.width, b.height, 0, 0, 1, 1); const [R, G, B] = x.getImageData(0, 0, 1, 1).data; x.fillStyle = `rgb(${R},${G},${B})`; x.fillRect(0, 0, T, T); x.drawImage(b, (T - w) / 2, (T - h) / 2, w, h); V.push(x.getImageData(0, 0, T, T).data); continue; } const s = m * k; x.drawImage(b, (b.width - s) / 2, (b.height - s) / 2, s, s, 0, 0, T, T); V.push(x.getImageData(0, 0, T, T).data); } b.close?.(); } return V; }
+// Toute la photo compte : un détail au bord (les ergots du sanglier) peut tout changer. On la lit entière, entière avec un peu de recul, puis au centre de plus près.
+const T = 336;
+async function regards(o) {
+  const V = []; for (const p of o.photos.slice(-4)) {
+    const b = await ouvre(p), c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const garde = () => V.push(x.getImageData(0, 0, T, T).data);
+    x.drawImage(b, 0, 0, b.width, b.height, 0, 0, 1, 1); const [R, G, B] = x.getImageData(0, 0, 1, 1).data;
+    for (const k of [1, 1.2]) { const z = T / (Math.max(b.width, b.height) * k), w = b.width * z, h = b.height * z; x.fillStyle = `rgb(${R},${G},${B})`; x.fillRect(0, 0, T, T); x.drawImage(b, (T - w) / 2, (T - h) / 2, w, h); garde(); }
+    const s = Math.min(b.width, b.height); x.drawImage(b, (b.width - s) / 2, (b.height - s) / 2, s, s, 0, 0, T, T); garde(); b.close?.();
+  } return V;
+}
 // Rend les sortes de traces et les animaux, du plus probable au moins probable. L'endroit compte : un animal jamais noté près de là recule.
 export async function lit(o, X, dit) {
   if (!await complet('pas')) await prepare('pas', p => dit('J’apprête l’œil des traces. Ça n’arrive qu’une fois.', p));
