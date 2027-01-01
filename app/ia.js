@@ -13,12 +13,30 @@ async function empreinte(px) {
   const d = new Float32Array(3 * 224 * 224); for (let i = 0; i < 224 * 224; i++) for (let c = 0; c < 3; c++) d[c * 50176 + i] = (px[i * 4 + c] / 255 - MOY[c]) / ECT[c];
   const r = await S.run({ [S.inputNames[0]]: new ort.Tensor('float32', d, [1, 3, 224, 224]) }), e = r[S.outputNames[0]].data; let s = 0; for (const v of e) s += v * v; s = Math.sqrt(s); return Float32Array.from(e, v => v / s);
 }
+// Traces : DINOv2 lit l'image par petits morceaux ; deux têtes regardent les morceaux utiles (la sorte de trace, l'animal).
+const MI = [.485, .456, .406], EI = [.229, .224, .225]; let TT;
+async function tetes() { if (TT) return TT; const J = await (await fetch(new URL('../ia/pas.json?v=1', import.meta.url))).json(), b = await (await fetch(new URL('../ia/table-pas.bin?v=1', import.meta.url))).arrayBuffer(); let o = 0; const l = n => { const v = new Float32Array(b, o, n); o += n * 4; return v; }; TT = J.map(({ noms, H, d }) => ({ noms, H, d, m: l(d), e: l(d), Q: l(H * d), W: l(H * d * noms.length), b: l(noms.length) })); return TT; }
+async function morceaux(px) {
+  const n = 336, d = new Float32Array(3 * n * n); for (let i = 0; i < n * n; i++) for (let c = 0; c < 3; c++) d[c * n * n + i] = (px[i * 4 + c] / 255 - MI[c]) / EI[c];
+  const r = await S.run({ [S.inputNames[0]]: new ort.Tensor('float32', d, [1, 3, n, n]) }), h = r[S.outputNames[0]].data, D = 384, o = new Float32Array(145 * D); o.set(h.subarray(0, D));
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const a = (1 + y * 24 + x) * D, b = (1 + (y >> 1) * 12 + (x >> 1)) * D; for (let i = 0; i < D; i++) o[b + i] += h[a + i] / 4; } return o;
+}
+function avis({ H, d, m, e, Q, W, b, noms }, M) {
+  const N = M.length / d, K = noms.length, L = Float64Array.from(b), X = new Float32Array(M.length); for (let t = 0; t < N; t++) for (let i = 0; i < d; i++) X[t * d + i] = (M[t * d + i] - m[i]) / e[i];
+  for (let q = 0; q < H; q++) { const a = new Float64Array(N); let mx = -1e9; for (let t = 0; t < N; t++) { let s = 0; for (let i = 0; i < d; i++) s += X[t * d + i] * Q[q * d + i]; a[t] = s / Math.sqrt(d); if (a[t] > mx) mx = a[t]; } let S = 0; for (let t = 0; t < N; t++) S += a[t] = Math.exp(a[t] - mx); const z = new Float64Array(d); for (let t = 0; t < N; t++) { const w = a[t] / S / H; for (let i = 0; i < d; i++) z[i] += w * X[t * d + i]; } for (let i = 0; i < d; i++) for (let k = 0, p = (q * d + i) * K; k < K; k++) L[k] += z[i] * W[p + k]; }
+  const mx = Math.max(...L); let s = 0; for (let k = 0; k < K; k++) s += L[k] = Math.exp(L[k] - mx); return L.map(v => Math.log(v / s + 1e-7));
+}
 // Les demandes passent une par une. Entre deux regards, on laisse arriver l'ordre d'arrêter.
 const STOP = new Set(); let suite = Promise.resolve();
 self.onmessage = ({ data }) => { if (data.annule) return void STOP.add(data.annule); suite = suite.then(() => STOP.has(data.no) ? 0 : fais(data)); };
 async function fais(data) {
   const dis = m => postMessage({ ...m, no: data.no }), souffle = async () => { await new Promise(r => setTimeout(r)); if (STOP.has(data.no)) throw new Error('remplacé'); };
   try {
+    if (data.pas) {
+      const E = await tetes(); if (quel !== 'pas') { await S?.release?.(); S = null; quel = null; S = await ort.InferenceSession.create(await assemble('pas'), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); quel = 'pas'; } dis({ pret: 1 }); const A = E.map(t => new Float64Array(t.noms.length));
+      for (let j = 0; j < data.pas.length; j++) { await souffle(); const M = await morceaux(data.pas[j]); E.forEach((t, k) => avis(t, M).forEach((v, i) => A[k][i] += v / data.pas.length)); dis({ avance: (j + 1) / data.pas.length }); }
+      const [K, P] = E.map((t, k) => { const mx = Math.max(...A[k]), e = Array.from(A[k], v => Math.exp(v - mx)), s = e.reduce((a, x) => a + x, 0); return t.noms.map((n, i) => [n, e[i] / s]).sort((a, b) => b[1] - a[1]); }); return dis({ K, P });
+    }
     // Plusieurs regards d'un coup (série ou vidéo) : on garde l'empreinte de chacun, et ses notes sur une ou deux listes d'espèces.
     if (data.regards) {
       const L = data.tables || [data.modele]; for (const t of L) await prepare(data.modele, t); dis({ pret: 1 }); const E = [], N = [];

@@ -30,7 +30,9 @@ async function json(u, essais = 3) {
 /* ---------- Photos ---------- */
 const AN = { sexe: 9, stade: 1, vie: 17, preuve: 22, fleur: 12, feuille: 36 };
 // Jamais d'animal mort, de chasse, de pêche ni de spécimen de collection.
-const NON = /\b(mort[es]?|dead|death|died|cadavre|carcass|carcasse|roadkill|road kill|road-kill|[ée]cras[ée]e?s?|collision|killed|tu[ée]e?s?|hunt(ed|ing|er)?|chass(e|eur|é)|shot|trophy|troph[ée]e|p[êe]che|p[êe]ch[ée]e?|caught|fishing|angl(er|ing)|gillnet|specimen|sp[ée]cimen|pinned|[ée]pingl[ée]|collected|collection|museum|mus[ée]e|taxiderm|empaill|naturalis[ée]|necropsy|n[ée]cropsie|muerto|muerta|atropellad|tot(er|es|fund)?|victime|prey remains|plum[ée]e)\b/i;
+const NON = /\b(mort[es]?|dead|death|died|cadavre|carcass|carcasse|roadkill|road kill|road-kill|[ée]cras[ée]e?s?|collision|killed|tu[ée]e?s?|hunt(ed|ing|er)?|chass(e|eur|é)|shot|trophy|troph[ée]e|p[êe]che|p[êe]ch[ée]e?|caught|fishing|angl(er|ing)|gillnet|specimen|sp[ée]cimen|pinned|[ée]pingl[ée]|collected|collection|museum|mus[ée]e|taxiderm|empaill|naturalis[ée]|necropsy|n[ée]cropsie|muerto|muerta|atropellad|tot(er|es|fund)?|victime|prey remains|plum[ée]e|skulls?|cr[âaá]neo?|calavera|restos|bones?|huesos?|ossements?|skeleton|esqueleto|squelette|domesti\w*|feral|escaped|pets?|farm(ed)?|captive|hybrid\w*)\b/i;
+// Espèces qui ont des cousins d'élevage, retournés à la nature en Amérique ou en Australie : on ne prend que des photos d'Europe.
+const EUROPE = new Set([42134, 3017, 6930, 7018, 7014, 43151, 922459, 7120, 42048, 41812, 44576, 44705, 1428, 6914]);
 const annot = o => Object.fromEntries((o.annotations || []).filter(a => (a.vote_score ?? 0) >= 0).map(a => [a.controlled_attribute_id + ':' + a.controlled_value_id, 1]));
 const refusee = o => {
   const a = annot(o);
@@ -70,7 +72,7 @@ export function choisies(t) {
   return out.slice(0, 6);
 }
 export async function photos(id, groupe, { complet = true, premiers = [] } = {}) {
-  const base = { taxon_id: id, quality_grade: 'research', photo_license: LIBRES, order_by: 'votes', per_page: 30 };
+  const base = { taxon_id: id, quality_grade: 'research', photo_license: LIBRES, order_by: 'votes', per_page: 30, ...(EUROPE.has(+id) ? { place_id: 97391 } : {}) };
   const t = type(groupe), vivant = t === 'animal' || t === 'insecte';
   const vus = new Set(premiers.map(p => p.i)), gens = {}, out = [...premiers];
   const garde = (o, genre, max, n) => {

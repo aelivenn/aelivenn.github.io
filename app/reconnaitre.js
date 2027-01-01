@@ -42,6 +42,11 @@ async function analyse(o, rep, X, sorte, vues, oblige) {
     let S = 0; for (const x of l) S += x[0] = Math.exp(x[0] - mx); for (const x of l) x[0] /= S; l.sort((a, b) => b[0] - a[0]); montre(o, rep, X, sorte, l, n, pres);
   } catch (e) { if (!encore()) return; console.error(e); if (n === 'fin') return analyse(o, rep, X, sorte, vues, 'vite'); /* l'œil précis est trop lourd : on passe tout seul au rapide */ rep.innerHTML = '<p>L’analyse s’est arrêtée. Ferme les autres applis, puis appuie sur « Analyser ».</p>'; }
 }
+// Une plume, une galle, un nid… : BioCLIP compare avec les espèces dont l'appli connaît cette sorte de trace.
+export async function parmi(o, X, garde) {
+  const n = await complet('fin') ? 'fin' : 'vite'; if (!await complet(n)) await prepare(n); const r = await travaille({ modele: n, vues: await vuesDe(o) }), l = []; let mx = -1e9;
+  r.ids.forEach((id, i) => { const e = X.parId.get(id); if (!e || !garde(e)) return; const s = (r.scores[i] + .5 * Math.log(e[6] + 1)) / 1.4; l.push([s, e]); if (s > mx) mx = s; }); let S = 0; for (const x of l) S += x[0] = Math.exp(x[0] - mx); for (const x of l) x[0] /= S; return l.sort((a, b) => b[0] - a[0]);
+}
 function montre(o, rep, X, sorte, l, n, pres) {
   const { C, esc, maj, MOIS, choisir, garde } = X, [p, e] = l[0], g = C.g[e[3]], ge = e[1].split(' ')[0], pc = q => Math.min(99, Math.round(q * 100)) + ' %', som = f => l.slice(0, 60).filter(f).reduce((a, x) => a + x[0], 0), pg = som(x => x[1][1].startsWith(ge + ' ')), fa = e[4].at(-1), pf = som(x => x[1][4].includes(fa)), m = new Date(o.quand).getMonth();
   const bons = l.filter((x, i) => i < 4 || x[0] > .02).slice(0, 8); garde(bons.slice(0, 5).map(x => ({ i: x[1][0], l: x[1][1], f: x[1][2], p: +x[0].toFixed(3) })));
