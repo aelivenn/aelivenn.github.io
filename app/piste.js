@@ -16,7 +16,7 @@ const FORMES = { 'Un sabot': 'chevreuil cerf sanglier isard mouton vache equide'
 export const forme = (L, min = .6) => { const s = {}; for (const x of L) { const t = DE[x.k]; if (t) s[t] = (s[t] || 0) + x.p; } const [t, p] = Object.entries(s).sort((a, b) => b[1] - a[1])[0] || ['', 0]; return p > min ? t : ''; };
 // Ce que l'œil humain voit mieux que l'outil : les ergots, le nombre de doigts, la palme. Chaque réponse garde les classes citées et fait reculer les autres.
 export const SIGNES = {
-  'Un sabot': [['Deux petits trous derrière', 'sanglier'], ['Rien derrière', 'chevreuil cerf isard mouton vache equide']],
+  'Un sabot': [['Deux petits trous derrière', 'sanglier'], ['Rien derrière', 'chevreuil cerf isard mouton vache equide', 'sanglier']],
   'Une patte à doigts': [['5 doigts', 'blaireau loutre ours martre putois hermine raton herisson ecureuil rat souris ragondin castor marmotte'], ['4 doigts et des griffes', 'chien renard lievre lapin ecureuil rat souris marmotte ragondin'], ['4 doigts sans griffes', 'chat genette lievre lapin']],
   'Une patte d’oiseau': [['Une palme entre les doigts', 'canard goeland'], ['Pas de palme', 'heron faisan corbeau pigeon merle limicole poule-eau']],
 };
