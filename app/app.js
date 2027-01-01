@@ -88,7 +88,7 @@ async function depart() {
   // Une version neuve est prête : on le dit, et un bouton l'ouvre tout de suite. On regarde aussi à chaque retour dans l'appli.
   if ('serviceWorker' in navigator) {
     const avant = navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!avant || $('.neuf')) return; prete = true; const d = document.createElement('div'); d.className = 'neuf'; d.innerHTML = '<span>Nouvelle version prête</span><button>Ouvrir</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); });
-    navigator.serviceWorker.register('sw.js').then(g => { let vu = Date.now(); const va = () => { if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - vu < 4e4) return; vu = Date.now(); g.update().catch(() => { }); }; addEventListener('visibilitychange', va); addEventListener('hashchange', va); setInterval(va, 12e4); }).catch(() => { });
+    navigator.serviceWorker.register('sw.js').then(g => { let vu = Date.now(); if (!g) return; const va = () => { if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - vu < 4e4) return; vu = Date.now(); g.update().catch(() => { }); }; addEventListener('visibilitychange', va); addEventListener('hashchange', va); setInterval(va, 12e4); }).catch(() => { });
   }
   navigator.storage?.persist?.();
 }
@@ -438,7 +438,7 @@ async function carnet(cat) {
   if (cat) {
     const titre = cat === 'inconnus' ? 'À identifier' : cat === 'dates' ? 'Tout, jour par jour' : nomG(cat); let corps;
     if (cat === 'dates') { const J = new Map(); for (const o of l) { const d = new Date(o.quand).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); (J.get(d) || J.set(d, []).get(d)).push([o]); } corps = [...J].map(([d, L]) => `<section><h2 class="jr">${maj(d)}</h2><div class="rangees">${L.map(vu).join('')}</div></section>`).join(''); }
-    else if (cat === 'inconnus') corps = `<div class="rangees">${sans.map(o => vu([o])).join('')}</div>`;
+    else if (cat === 'inconnus') corps = sans.length ? `<div class="rangees">${sans.map(o => vu([o])).join('')}</div>` : '<p>Tout a un nom.</p>';
     else { const S = new Map(); for (const [i, L] of par[cat] || []) { const r = parId.get(i), k = r ? groupeDe(r) : -1, t = k >= 0 ? titreG(k) : 'Autres'; (S.get(t) || S.set(t, []).get(t)).push(L); } corps = [...S].sort((a, b) => b[1].length - a[1].length).map(([t, L]) => `<section>${S.size > 1 ? `<h2 class="jr">${esc(t)}</h2>` : ''}<div class="rangees">${L.map(vu).join('')}</div></section>`).join(''); }
     vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/carnet">Ton carnet</a></div><h1>${esc(titre)}</h1>${corps || '<p>Rien ici pour l’instant.</p>'}</div>`; return;
   }
