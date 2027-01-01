@@ -6,7 +6,7 @@ import { enQuete } from './quete.js';
 import A from './ciel.js';
 import * as B from './base.js';
 import { saison, saisonDe, SAISONS } from './saison.js';
-import { blocLieu } from './lieux.js';
+
 import { leconDuJour } from './apprendre.js';
 import { actus } from './actus.js';
 import { enBalade } from './balade.js';
@@ -50,8 +50,7 @@ export async function accueil(X) {
   if (!REG.accueilli && !REG.lieu && !REG.balade && !(await B.tout('obs')).length) ouEsTu(document.querySelector('#h-o'), X, () => accueil(X));
   aSavoir(document.querySelector('#h-v'), X).catch(() => { });
   const z = document.querySelector('#h-b'), mes = (await B.tout('obs')).filter(o => o.lieu && Math.hypot(o.lieu.lat - b.lat, (o.lieu.lon - b.lon) * .73) < .02);
-  z.innerHTML = `<h2>${esc(b.nom)}</h2><p class="petit" id="b-t">Je regarde ce que d’autres ont vu autour…</p><div id="b-v"></div><div class="nb" id="b-n"></div><div class="rang"><a class="btn" href="#/carte/balade">Voir sur la carte</a><button class="btn" id="b-c">${b.approx ? 'Placer ma forêt au bon endroit' : 'Changer de lieu'}</button></div><div id="b-l"></div>`;
-  document.querySelector('#b-c').onclick = () => blocLieu(document.querySelector('#b-l'), b.approx ? null : b, async v => { if (v) { await X.regle('balade', { nom: v.nom || b.nom, lat: v.lat, lon: v.lon }); X.mot('Balade enregistrée.'); accueil(X); } }, X);
+  z.innerHTML = `<h2>${esc(b.nom)}</h2><p class="petit" id="b-t">Je regarde ce que d’autres ont vu autour…</p><div id="b-v"></div><div class="nb" id="b-n"></div><div class="rang"><a class="btn" href="#/carte/balade">Voir sur la carte</a></div>`;
   autour(b, X).then(o => {
     const t = document.querySelector('#b-t'); if (!t) return; if (!o) { t.textContent = navigator.onLine ? 'iNaturalist ne répond pas pour le moment.' : 'Sans réseau, je ne peux pas voir ce que d’autres ont noté.'; } else {
       const l = o.l.map(([i, n]) => [X.parId.get(i), n]).filter(([r]) => r && vignette(r) && (loin(b) || X.dedans(r))), k = jourN(new Date()), v = X.melange(l.map(x => x[0]), 'b' + k).sort((a, b) => (X.C.g[a[3]] === 'Aves' || X.C.g[a[3]] === 'Mammalia' ? 0 : 1) - (X.C.g[b[3]] === 'Aves' || X.C.g[b[3]] === 'Mammalia' ? 0 : 1)).slice(0, 3);
