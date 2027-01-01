@@ -188,3 +188,4 @@ Demandes : voir où et par qui une espèce a été notée ; tri par nombre d'obs
 - **Décor** : le fond de page est porté par `html`, jamais par `body`, sinon il cache `#deco` (empreintes, lignes du carnet, rose des vents).
 - **Deux temps** (v76) : `#/a/<id>` est l'écran d'analyse du terrain (photo, trois choix, résultat, « Compléter » ou « Ne pas garder ») ; `#/o/<id>` reste la prise dans le carnet, avec lieu, date et notes. Même fonction `observation(id, _, vite)`. Tout ce qui est analysé est gardé d'office, pour ne rien perdre.
 - **Symboles à la place des mots** : Rafraîchir, photo et vidéo, enregistrement, et les trois choix de l'analyse. Plus de lignes de cahier en fond : seulement les pas qui passent en fondu.
+- **Fiche toujours en haut** (v77) : plus de `scroll-behavior:smooth` sur `html` (la fiche redessinée pendant le défilement gardait une place au hasard). Retour : la liste reprend sa place.

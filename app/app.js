@@ -102,7 +102,7 @@ function lumiere() {
 }
 
 /* ---------- Navigation ---------- */
-let passage = 0; const defil = {};
+let passage = 0; const defil = {}; history.scrollRestoration = 'manual'; // c'est l'appli qui place la page, jamais le navigateur
 let avant = '';
 // Une version neuve s'ouvre toute seule au prochain changement de page, sauf si on est en train de faire quelque chose.
 let prete = false; const occupe = () => enBalade() || paquet || !feuille.hidden || $('audio,video') && [...$$('audio,video')].some(m => !m.paused) || /^#\/(balade|aube|o\/|a\/)/.test(avant ? '#' + avant : '');
