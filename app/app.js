@@ -441,19 +441,19 @@ async function reduit(f) { try { const b = await ouvre(f), k = Math.min(1, 2400 
 const urls = []; const lien = b => { const u = URL.createObjectURL(b); urls.push(u); if (urls.length > 200) URL.revokeObjectURL(urls.shift()); return u; };
 const date = d => new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 async function carnet(cat) {
+  if (cat === 'dates') return location.replace('#/carnet');
   const l = (await B.tout('obs')).sort((a, b) => b.id - a.id), g = o => { const r = parId.get(o.e.i); return r ? C.g[r[3]] : 'Animalia'; }, par = {}, sans = l.filter(o => !o.e); for (const o of l) if (o.e) ((par[g(o)] ||= new Map()).get(o.e.i) || par[g(o)].set(o.e.i, []).get(o.e.i)).push(o);
   const vu = L => { const o = L.find(o => o.photos[0]) || L[0], r = o.e && parId.get(o.e.i); return `<a href="#/o/${o.id}">${o.photos[0] || o.videos?.[0]?.im?.[0] ? `<img loading="lazy" src="${lien(o.photos[0] || o.videos[0].im[o.videos[0].im.length >> 1].b)}" alt="">` : r && vignette(r) ? img(r, 'small') : `<span class="vide">${o.sons.length ? 'son' : 'note'}</span>`}<span>${o.e ? esc(maj(o.e.f || o.e.l)) : date(o.quand)}</span>${L.length > 1 ? `<b>${L.length}</b>` : ''}</a>`; };
   if (cat) {
-    const titre = cat === 'inconnus' ? 'À identifier' : cat === 'dates' ? 'Tout, jour par jour' : nomG(cat); let corps;
-    if (cat === 'dates') { const J = new Map(); for (const o of l) { const d = new Date(o.quand).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); (J.get(d) || J.set(d, []).get(d)).push([o]); } corps = [...J].map(([d, L]) => `<section><h2 class="jr">${maj(d)}</h2><div class="rangees">${L.map(vu).join('')}</div></section>`).join(''); }
-    else if (cat === 'inconnus') corps = sans.length ? `<div class="rangees">${sans.map(o => vu([o])).join('')}</div>` : '<p>Tout a un nom.</p>';
+    const titre = cat === 'inconnus' ? 'À identifier' : nomG(cat); let corps;
+    if (cat === 'inconnus') corps = sans.length ? `<div class="rangees">${sans.map(o => vu([o])).join('')}</div>` : '<p>Tout a un nom.</p>';
     else { const S = new Map(); for (const [i, L] of par[cat] || []) { const r = parId.get(i), k = r ? groupeDe(r) : -1, t = k >= 0 ? titreG(k) : 'Autres'; (S.get(t) || S.set(t, []).get(t)).push(L); } corps = [...S].sort((a, b) => b[1].length - a[1].length).map(([t, L]) => `<section>${S.size > 1 ? `<h2 class="jr">${esc(t)}</h2>` : ''}<div class="rangees">${L.map(vu).join('')}</div></section>`).join(''); }
     vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/carnet">Ton carnet</a></div><h1>${esc(titre)}</h1>${corps || '<p>Rien ici pour l’instant.</p>'}</div>`; return;
   }
   const rap = await rappel().catch(() => 0), n = Object.values(par).reduce((a, m) => a + m.size, 0), ligne = (h, t, d, k) => `<a class="rl cat" href="#/${h}"><b>${t}</b><span>${d}</span>${k ? `<em>${nf(k)}</em>` : ''}</a>`;
   vue.innerHTML = `<div class="w tete"><h1>Ton carnet</h1><p>${l.length ? `${n} espèce${n > 1 ? 's' : ''} rencontrée${n > 1 ? 's' : ''}, ${l.length} observation${l.length > 1 ? 's' : ''}.` : 'Il est vide pour l’instant. Dès que tu croises quelque chose, appuie sur l’appareil photo ou sur le micro, en bas.'}</p>
   ${rap ? `<a class="rl cop" href="#/garder"><b>${rap} observations sans copie</b><span>Mets ton carnet à l’abri, ça prend une minute</span></a>` : ''}<section class="dehors"><a href="#/album"><b>Ton album</b><span>Les silhouettes des animaux</span></a><a href="#/herbier"><b>Ton herbier</b><span>Celles des plantes et champignons</span></a></section>
-  <section>${sans.length ? ligne('carnet/inconnus', 'À identifier', 'Ce qui attend un nom', sans.length) : ''}${GR.filter(([g]) => par[g]).map(([g, t]) => { let o = 0; for (const L of par[g].values()) o += L.length; return ligne('carnet/' + g, t, `${o} observation${o > 1 ? 's' : ''}`, par[g].size); }).join('')}${l.length ? ligne('carnet/dates', 'Tout, jour par jour', 'Du plus récent au plus ancien') : ''}</section>
+  <section>${sans.length ? ligne('carnet/inconnus', 'À identifier', 'Ce qui attend un nom', sans.length) : ''}${GR.filter(([g]) => par[g]).map(([g, t]) => { let o = 0; for (const L of par[g].values()) o += L.length; return ligne('carnet/' + g, t, `${o} observation${o > 1 ? 's' : ''}`, par[g].size); }).join('')}</section>
   <section id="c-b"></section><section>${ligne('bilan', 'Bilan du jour', 'Relire et envoyer tes observations')}${ligne('lieux', 'Mes lieux', 'La carte de tes observations')}</section><button class="btn l" id="c-n">Ajouter une observation à la main</button></div>`; billets($('#c-b'), l, OUT).catch(e => console.error(e));
   $('#c-n').onclick = () => nouvelle({}, false);
 }
