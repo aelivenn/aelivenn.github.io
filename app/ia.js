@@ -15,7 +15,7 @@ async function empreinte(px) {
 }
 // Traces : DINOv2 lit l'image par petits morceaux ; deux têtes regardent les morceaux utiles (la sorte de trace, l'animal).
 const MI = [.485, .456, .406], EI = [.229, .224, .225]; let TT;
-async function tetes() { if (TT) return TT; const J = await (await fetch(new URL('../ia/pas.json?v=1', import.meta.url))).json(), b = await (await fetch(new URL('../ia/table-pas.bin?v=1', import.meta.url))).arrayBuffer(); let o = 0; const l = n => { const v = new Float32Array(b, o, n); o += n * 4; return v; }; TT = J.map(({ noms, H, d }) => ({ noms, H, d, m: l(d), e: l(d), Q: l(H * d), W: l(H * d * noms.length), b: l(noms.length) })); return TT; }
+async function tetes() { if (TT) return TT; const J = await (await fetch(new URL('../ia/pas.json?v=2', import.meta.url))).json(), b = await (await fetch(new URL('../ia/table-pas.bin?v=2', import.meta.url))).arrayBuffer(); let o = 0; const l = n => { const v = new Float32Array(b, o, n); o += n * 4; return v; }; TT = J.map(({ noms, H, d }) => ({ noms, H, d, m: l(d), e: l(d), Q: l(H * d), W: l(H * d * noms.length), b: l(noms.length) })); return TT; }
 async function morceaux(px) {
   const n = 336, d = new Float32Array(3 * n * n); for (let i = 0; i < n * n; i++) for (let c = 0; c < 3; c++) d[c * n * n + i] = (px[i * 4 + c] / 255 - MI[c]) / EI[c];
   const r = await S.run({ [S.inputNames[0]]: new ort.Tensor('float32', d, [1, 3, n, n]) }), h = r[S.outputNames[0]].data, D = 384, o = new Float32Array(145 * D); o.set(h.subarray(0, D));
@@ -35,7 +35,9 @@ async function fais(data) {
     if (data.pas) {
       const E = await tetes(); if (quel !== 'pas') { await S?.release?.(); S = null; quel = null; S = await ort.InferenceSession.create(await assemble('pas'), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); quel = 'pas'; } dis({ pret: 1 }); const A = E.map(t => new Float64Array(t.noms.length));
       for (let j = 0; j < data.pas.length; j++) { await souffle(); const M = await morceaux(data.pas[j]); E.forEach((t, k) => avis(t, M).forEach((v, i) => A[k][i] += v / data.pas.length)); dis({ avance: (j + 1) / data.pas.length }); }
-      const [K, P] = E.map((t, k) => { const mx = Math.max(...A[k]), e = Array.from(A[k], v => Math.exp(v - mx)), s = e.reduce((a, x) => a + x, 0); return t.noms.map((n, i) => [n, e[i] / s]).sort((a, b) => b[1] - a[1]); }); return dis({ K, P });
+      // La première tête dit la sorte de trace. Les autres, apprises séparément, votent pour l'animal : la moyenne est plus stable qu'un seul avis. 1,4 : réglage pour que les pourcentages annoncés soient justes.
+      const V = E.length - 1; A[1] = A[1].map((_, i) => { let x = 0; for (let k = 1; k <= V; k++) x += A[k][i]; return 1.4 * x / V; });
+      const [K, P] = E.slice(0, 2).map((t, k) => { const mx = Math.max(...A[k]), e = Array.from(A[k], v => Math.exp(v - mx)), s = e.reduce((a, x) => a + x, 0); return t.noms.map((n, i) => [n, e[i] / s]).sort((a, b) => b[1] - a[1]); }); return dis({ K, P });
     }
     // Plusieurs regards d'un coup (série ou vidéo) : on garde l'empreinte de chacun, et ses notes sur une ou deux listes d'espèces.
     if (data.regards) {
