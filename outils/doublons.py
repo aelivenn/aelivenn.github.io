@@ -27,7 +27,10 @@ def un(k):
         o+=300
         if d['endOfRecords'] or o>=60000:break
     R[str(k)]=[nom,d['count'],n,len(S)]
-G.sort(key=lambda k:N[k])
+import sys
+if 'chauves' in sys.argv:
+    G=[int(c['name']) for c in g('occurrence/search',**B,taxonKey=734,limit=0,facet='speciesKey',facetLimit=100)['facets'][0]['counts']]
+G.sort(key=lambda k:N.get(k,0))
 with T(4) as X:
     for i,_ in enumerate(X.map(un,G)):
         if i%10==0:json.dump(R,open(F,'w'));print(i,len(G),flush=True)

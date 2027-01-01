@@ -59,15 +59,18 @@ export const memeObs = o => `${(o.eventDate || '').slice(0, 10)}|${(+o.decimalLa
 export function unique(L) { const M = new Map(), r = []; for (const o of L) { if (o.moi || o.decimalLatitude === undefined) { r.push(o); continue; } const k = memeObs(o), x = M.get(k); if (!x) { const y = { ...o }; M.set(k, y); r.push(y); } else if (x.eventDate !== o.eventDate) x.eventDate = (x.eventDate || '').slice(0, 10); } return r; }
 // En fond, après l'affichage : on relit la zone et on corrige les nombres. Petite zone : tout. Grande zone : les chauves-souris, où presque tout se répète.
 let trieur = null; export function trie(X) {
-  const z = Z; if (!z || z.net || trieur === z || !navigator.onLine) return; trieur = z; return (async () => {
+  const z = Z; if (!z || z.net === 2 || trieur === z || !navigator.onLine) return; trieur = z; return (async () => {
     await X.monde();
     const P = parNom(X), page = (p, o) => doux(() => lis('https://api.gbif.org/v1/occurrence/search?' + new URLSearchParams({ geometry: wkt(z.g), hasGeospatialIssue: 'false', occurrenceStatus: 'PRESENT', limit: 300, offset: o, ...p }), 45000)), sur = async (p, o) => { for (let e = 0; ; e++) try { return await page(p, o); } catch (x) { if (e > 4) throw x; if (x.message === '429') pasG = Math.min(2500, pasG * 1.6); await new Promise(r => setTimeout(r, 2000 * 2 ** e)); } }, S = new Map();
     const lit = async (p, max) => { const L = []; for (let o = 0; o < max; o += 300) { const d = await sur(p, o); L.push(...d.results.map(r => ({ n: r.species, decimalLatitude: r.decimalLatitude, decimalLongitude: r.decimalLongitude, eventDate: r.eventDate, datasetKey: r.datasetKey, y: r.year }))); if (d.endOfRecords) return L; } return null; };
     const range = L => { for (const o of L) { const i = o.n && P.get(o.n.toLowerCase()); if (!i) continue; const s = S.get(i) || [new Set(), new Set()]; S.set(i, s); s[o.y >= 2010 ? 0 : 1].add(memeObs(o)); } };
-    if (z.total <= 12000) { const L = await lit({}, 12600); if (L) range(L); } else { const L = await lit({ taxonKey: 734 }, 15000); if (L) range(L); }
-    for (const [i, [a, b]] of S) if ((z.base || z.n).has(i)) (z.base || z.n).set(i, a.size || b.size); z.net = 1; mele(z); if (Z === z) await B.mets('reglages', vers(z), 'zone'); const l = await B.lis('reglages', 'zones') || [], x = l.findIndex(y => pareil(y, z)); if (x >= 0) { l[x] = vers(z); await B.mets('reglages', l, 'zones'); }
+    const pose = async net => { for (const [i, [a, b]] of S) if ((z.base || z.n).has(i)) (z.base || z.n).set(i, a.size || b.size); z.net = net; mele(z); X.nette?.(); if (Z === z) await B.mets('reglages', vers(z), 'zone'); const l = await B.lis('reglages', 'zones') || [], x = l.findIndex(y => pareil(y, z)); if (x >= 0) { l[x] = vers(z); await B.mets('reglages', l, 'zones'); } };
+    if (!z.net) { const L = await lit({ taxonKey: 734 }, 15000); if (L) range(L); await pose(1); } // 1 : chauves-souris faites
+    if (z.total <= 12000) { S.clear(); const L = await lit({}, 12600); if (L) range(L); } await pose(2);
   })().catch(e => console.error(e)).finally(() => { trieur = null; });
 }
+// Tant que la zone n'est pas relue, le nombre brut des chauves-souris serait faux : on ne le montre pas.
+export const brut = r => !!Z && !Z.net && (r[4] || []).includes(40268) && (Z.n.get(r[0]) || 0) > 3;
 export async function ceMois(X) { const m = new Date().getMonth() + 1; if (!Z || Z.mois[m]) return; const { N } = await especes(Z.g, X, m); Z.mois[m] = N; await B.mets('reglages', vers(Z), 'zone'); }
 /* ---------- Trouver un lieu et son contour ---------- */
 const GENRE = p => p.admin_level === 0 ? 'Pays' : p.admin_level === 10 ? 'Région' : p.admin_level === 20 ? 'Département' : p.place_type === 101 || /natura 2000/i.test(p.name) ? 'Site Natura 2000' : p.place_type === 100 ? 'Parc ou réserve' : p.admin_level ? 'Commune' : 'Lieu';
