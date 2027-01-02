@@ -239,3 +239,5 @@ Traces : crottes, plumes et nids ont leurs propres têtes (`ia/indices.json`, `i
 **v106**. Logo 2 (chouette, sapin, renard, `outils/logo/logo2.py`, icônes `app/logo-*.png`). Zones d'Explorer et des traces : « Pyrénées-Atlantiques » seul, sans « Ici ». Album : case « En voyage » retirée. Nids : résultat mesuré 80/90 %. Mois à deux intensités et galeries locales prêts dans le code, données à venir (`pose.py`, `gal_pose.py`).
 
 **v107**. Copie de secours : elle oubliait les points, les leçons faites, la quête en cours, les écoutes de l'aube (`aube:`), le flou, la zone et l'échelle des traces. Toute nouvelle clé durable de `reglages` doit entrer dans `CLES` ou `AVEC` de `app/garde.js`. Essai aller-retour : `t107.py`.
+
+**v108**. Logo plus petit dans son carré (`compose(.54)` pour l'icône ronde ou arrondie, `.8` ailleurs).

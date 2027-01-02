@@ -15,6 +15,6 @@ def compose(z):
     def pose(b,k,cx,cy,S=S):
         c,m=sujet(b,k*z,S);im.paste(c,(round(512+(cx-512)*z-c.width/2),round(512+(cy-512)*z-c.height/2)),m)
     pose((372,446,906,1560),.80,560,530,T);pose((178,172,576,492),1.42,318,300);pose((712,1336,1078,1562),1.36,730,820);return im
-a=compose(1.0);a.save('/tmp/logo.png')
+a=compose(.8);a.save('/tmp/logo.png')
 for n in(192,512):a.resize((n,n),Image.LANCZOS).save(f'app/logo-{n}.png',optimize=True)
-compose(.7).resize((512,512),Image.LANCZOS).save('app/logo-masque.png',optimize=True)
+compose(.54).resize((512,512),Image.LANCZOS).save('app/logo-masque.png',optimize=True)
