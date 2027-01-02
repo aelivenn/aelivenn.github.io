@@ -36,6 +36,14 @@ export async function lit(o, X, dit) {
   if (!await complet('pas')) await prepare('pas', p => dit('J’apprête l’œil des traces. Ça n’arrive qu’une fois.', p));
   dit('Je regarde la trace…', .1); const V = await regards(o), r = await travaille({ pas: V }, d => dit('Je regarde la trace…', d.pret ? .3 : .3 + .7 * d.avance)), ail = loin(o.lieu);
   const par = new Map(X.C.e.map(e => [e[1], e])), P = r.P.map(([k, p]) => { const [t, L, dom] = CL[k] || [k, []], S = L.map(l => par.get(l)).filter(Boolean).sort((a, b) => b[6] - a[6] || b[5] - a[5]), n = S.reduce((s, e) => s + (ail ? e[5] : e[6]), 0); return { k, t, S, dom, p: p * (dom || k === 'chat' || k === 'insecte' ? 1 : n > 20 ? 1 : n > 3 ? .85 : n ? .45 : .06) }; }), s = P.reduce((a, x) => a + x.p, 0); for (const x of P) x.p /= s;
-  return { K: r.K, P: P.sort((a, b) => b.p - a.p) };
+  return { K: r.K, I: r.I, P: P.sort((a, b) => b.p - a.p) };
 }
-export async function parQui(o, X, sorte, D) { const l = await parmi(o, X, e => D.e[e[0]]?.some(p => p[0] === sorte)); return l.filter((x, i) => i < 4 || x[0] > .05).slice(0, 8).map(([p, e]) => ({ k: e[0], t: 0, S: [e], p })); }
+// Crotte, plume ou nid : deux avis se complètent. L'œil des traces, entraîné pour ça, et BioCLIP. Ensemble ils se trompent nettement moins que chacun seul (mesures : JOURNAL.md, v102).
+const CI = { 'Canis lupus': ['Chien', [], 1], 'Martes foina': ['Fouine ou martre', ['Martes foina', 'Martes martes']], 'Rupicapra rupicapra': ['Isard, chamois ou bouquetin', ['Rupicapra pyrenaica', 'Rupicapra rupicapra', 'Capra ibex', 'Capra pyrenaica']], 'Numida meleagris': ['Pintade', [], 1] };
+export async function parQui(o, X, sorte, D, I) {
+  const Q = I?.[sorte], dit = new Set(Q ? Q.noms.flatMap(n => [n, ...(CI[n]?.[1] || [])]) : []), l = await parmi(o, X, e => dit.has(e[1]) || D.e[e[0]]?.some(p => p[0] === sorte)); if (!Q) return l.filter((x, i) => i < 4 || x[0] > .05).slice(0, 8).map(([p, e]) => ({ k: e[0], t: 0, S: [e], p }));
+  const ail = loin(o.lieu), de = new Map(l.map(([p, e]) => [e[1], p])), par = new Map(X.C.e.map(e => [e[1], e])), R = [];
+  Q.noms.forEach((n, i) => { const [t, L, dom] = CI[n] || [0, [n]], S = L.map(x => par.get(x)).filter(Boolean).sort((a, b) => b[6] - a[6] || b[5] - a[5]); if (!S.length && !dom) return; const p = (dom ? [n] : L).reduce((a, x) => a + (de.get(x) || 0), 0), vu = S.reduce((a, e) => a + (ail ? e[5] : e[6]), 0); R.push({ k: dom || S.length > 1 ? n : S[0][0], t, S, dom, s: .9 * (Q.s[i] + .7 * Math.log(Math.max(p, 1e-6))) + Math.log(dom || vu > 20 ? 1 : vu > 3 ? .85 : vu ? .45 : .06) }); });
+  const mx = Math.max(...R.map(x => x.s)); let T = 0; for (const x of R) T += x.p = Math.exp(x.s - mx); for (const x of R) x.p *= .8 / T; for (const [p, e] of l) if (!dit.has(e[1])) R.push({ k: e[0], t: 0, S: [e], p: .2 * p }); T = R.reduce((a, x) => a + x.p, 0); for (const x of R) x.p /= T;
+  return R.sort((a, b) => b.p - a.p).filter((x, i) => i < 4 || x.p > .05).slice(0, 8);
+}

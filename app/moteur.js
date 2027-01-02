@@ -44,7 +44,7 @@ function photo(o, ph, genre) {
   const m = /photos\/(\d+)\/\w+\.(\w+)/.exec(ph.url || ''); if (!m) return null;
   const a = annot(o), d = ph.original_dimensions || {};
   return {
-    i: +m[1], e: m[2], u: ph.url.includes('inaturalist-open-data') ? 1 : 0, c: genre,
+    i: +m[1], e: m[2], u: ph.url.includes('inaturalist-open-data') ? 1 : 0, c: a['1:8'] && /^(mâle|femelle|adulte|portrait)$/.test(genre) ? 'jeune' : genre, /* l'âge passe avant le sexe */
     q: ph.attribution_name || o.user?.name || o.user?.login || 'auteur non précisé', k: ph.license_code, o: o.id,
     s: a['9:11'] ? 'mâle' : a['9:10'] ? 'femelle' : null,
     d: o.observed_on || null, w: d.width || 0, h: d.height || 0, fv: o.faves_count || 0
@@ -100,7 +100,9 @@ export async function photos(id, groupe, { complet = true, premiers = [] } = {})
 }
 
 /* ---------- Sons ---------- */
+const MUETS = new Set([27726]); // salamandre tachetée : les sons proposés par les bases ne sont pas les siens (vérifié le 2/1/2027)
 export async function sons(id) {
+  if (MUETS.has(+id)) return { liste: [] };
   const d = await inat('observations', { taxon_id: id, sounds: true, quality_grade: 'research', sound_license: LIBRES, order_by: 'votes', per_page: 30 });
   const l = [];
   for (const o of d?.results || []) {
