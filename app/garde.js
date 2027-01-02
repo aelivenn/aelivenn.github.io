@@ -1,9 +1,9 @@
 // Mettre le carnet à l'abri : une copie de tout dans un fichier, et un rappel discret quand elle devient vieille.
 import * as B from './base.js';
-const CLES = ['lieux', 'liens', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo', 'pas'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const CLES = ['lieux', 'liens', 'balade', 'quetes-faites', 'album-vus', 'album-noms', 'lieu', 'saison', 'lum', 'niveau', 'zones', 'meteo', 'pas', 'points', 'appris', 'quete', 'rendezvous', 'flou', 'mm', 'zone', 'traces-ou'], v64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 // Les balades et « Ton coin » contiennent des photos : on les transforme en texte, où qu'elles soient, puis on les remet.
 const plie = async v => v instanceof Blob ? { __b: await v64(v) } : Array.isArray(v) ? Promise.all(v.map(plie)) : v && typeof v === 'object' ? Object.fromEntries(await Promise.all(Object.entries(v).map(async ([k, x]) => [k, await plie(x)]))) : v, deplie = async v => v?.__b ? (await fetch(v.__b)).blob() : Array.isArray(v) ? Promise.all(v.map(deplie)) : v && typeof v === 'object' ? Object.fromEntries(await Promise.all(Object.entries(v).map(async ([k, x]) => [k, await deplie(x)]))) : v;
-const AVEC = k => /^(balade|coin):/.test(k);
+const AVEC = k => /^(balade|coin|aube):/.test(k);
 // La copie est une page : elle s'ouvre partout d'un toucher (téléchargements, mail, ordinateur) et se lit comme un carnet. Elle ne contient aucun programme, pour s'ouvrir aussi là où ils sont bloqués.
 // Tout à la fin, les mêmes notes écrites pour l'appli. Les photos, sons et vidéos n'y sont qu'une fois : les notes y renvoient par leur numéro (data-m).
 const e7 = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), gr = t => t ? t[0].toUpperCase() + t.slice(1) : '', jourL = d => gr(new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })).replace(' 1 ', ' 1er '), plu = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
@@ -32,7 +32,7 @@ function lisCopie(t) {
 export async function remet(f, X) {
   const d = lisCopie(await f.text()); if (!d.aelivenn) throw new Error('autre fichier'); const bl = async u => (await fetch(u)).blob(); let n = 0;
   for (const o of d.obs) { o.photos = await Promise.all((o.photos || []).map(bl)); o.sons = await Promise.all((o.sons || []).map(bl)); if (o.videos) o.videos = await Promise.all(o.videos.map(async v => ({ d: v.d, b: await bl(v.b), s: v.s ? await bl(v.s) : null, im: [] }))); await B.mets('obs', o); n++; } for (const [k, x] of d.plus || []) if (AVEC(k)) await B.mets('reglages', await deplie(x), k); for (const i of d.retirees || []) await B.mets('retirees', 1, i);
-  for (const [k, v] of Object.entries(d.reglages || {})) if (CLES.includes(k)) { const a = await B.lis('reglages', k); await B.mets('reglages', Array.isArray(v) && Array.isArray(a) ? [...a, ...v.filter(x => !a.some(y => JSON.stringify(y) === JSON.stringify(x) || y?.nom && y.nom === x?.nom))] : a ?? v, k); } return n;
+  for (const [k, v] of Object.entries(d.reglages || {})) if (CLES.includes(k)) { const a = await B.lis('reglages', k); await B.mets('reglages', Array.isArray(v) && Array.isArray(a) ? [...a, ...v.filter(x => !a.some(y => JSON.stringify(y) === JSON.stringify(x) || y?.nom && y.nom === x?.nom))] : k === 'appris' ? { ...v, ...a } : a ?? v, k); } return n;
 }
 // Rappel : au moins dix observations nouvelles et trois semaines depuis la dernière copie.
 export async function rappel() { const n = (await B.cles('obs')).length, d = await B.lis('reglages', 'copie'); return n - (d?.n || 0) >= 10 && Date.now() - (d?.le || 0) > 21 * 864e5 ? n - (d?.n || 0) : 0; }
