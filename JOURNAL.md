@@ -241,3 +241,5 @@ Traces : crottes, plumes et nids ont leurs propres têtes (`ia/indices.json`, `i
 **v107**. Copie de secours : elle oubliait les points, les leçons faites, la quête en cours, les écoutes de l'aube (`aube:`), le flou, la zone et l'échelle des traces. Toute nouvelle clé durable de `reglages` doit entrer dans `CLES` ou `AVEC` de `app/garde.js`. Essai aller-retour : `t107.py`.
 
 **v108**. Logo plus petit dans son carré (`compose(.54)` pour l'icône ronde ou arrondie, `.8` ailleurs).
+
+**v109**. Explorer : « Pyrénées- / Atlantiques » sur deux lignes ; la croix du champ de recherche ne prend plus de place quand il est vide. **Largeur réelle de son téléphone : 365 px** (et non 400 ou 412) : tous les essais se font à 365 × 795.
