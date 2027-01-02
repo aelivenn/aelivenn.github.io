@@ -243,3 +243,5 @@ Traces : crottes, plumes et nids ont leurs propres têtes (`ia/indices.json`, `i
 **v108**. Logo plus petit dans son carré (`compose(.54)` pour l'icône ronde ou arrondie, `.8` ailleurs).
 
 **v109**. Explorer : « Pyrénées- / Atlantiques » sur deux lignes ; la croix du champ de recherche ne prend plus de place quand il est vide. **Largeur réelle de son téléphone : 365 px** (et non 400 ou 412) : tous les essais se font à 365 × 795.
+
+**v110**. Logo entre les deux (`.62` et `.9`).
