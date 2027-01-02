@@ -20,16 +20,18 @@ const lieuDit = l => !l ? 'lieu non noté' : l.nom || `${l.lat.toFixed(2)}, ${l.
 const FEUILLE = 'M100,192C40,160 26,110 38,70C50,34 80,20 100,6C120,20 150,34 162,70C174,110 160,160 100,192Z', ombre = d => `<svg class="om" viewBox="-6 -6 212 212" aria-hidden="true"><path d="${d || FEUILLE}" fill-rule="evenodd"/></svg>`;
 export async function pageAlbum(livre, cle, X) {
   const { vue, esc, nom, nomG, GRP, C, lien } = X, [titre, sous, gs] = LIVRES[livre], M = await rencontres(), par = {}; if (cle && GRP.g.some(x => x[1] === cle)) return page(livre, cle, M, X);
-  for (const r of C.e) if (X.dedans(r)) (par[GRP.e[r[0]]] ||= []).push(r);
+  for (const r of C.e) if (aTrouver(r, M) && X.dedans(r)) (par[GRP.e[r[0]]] ||= []).push(r);
   const S = gs.map(g => [g, GRP.g.map((x, k) => [x, k, par[k] || []]).filter(([x, , l]) => x[0] === g && l.length).sort((a, b) => GRP.o.indexOf(a[0][3]) - GRP.o.indexOf(b[0][3]))]).filter(x => x[1].length), tout = S.flatMap(x => x[1].flatMap(y => y[2])), vus = tout.filter(r => M.has(r[0])).length;
   vue.innerHTML = `<div class="w tete"><h1>${titre}</h1><p>${sous}. Chaque silhouette attend que tu la croises. Dès que tu notes une espèce dans ton carnet, elle prend ses couleurs, avec ta photo, la date et le lieu.</p><p class="gros"><b>${vus}</b> rencontré${livre === 'herbier' ? 'e' : ''}${vus > 1 ? 's' : ''}</p><div class="rang"><a class="btn" href="#/${livre === 'album' ? 'herbier' : 'album'}">${livre === 'album' ? 'Ouvrir l’herbier' : 'Ouvrir l’album'}</a></div>
   ${S.map(([g, l]) => `<section><h2>${esc(nomG(g))}</h2>${l.map(([x, k, L]) => { const n = L.filter(r => M.has(r[0])).length; return `<a class="alb" href="#/${livre}/${x[1]}"><span class="mini" data-k="${x[1]}" data-l="${ordre(L, M).slice(0, 4).map(r => r[0]).join()}"></span><b>${esc(x[2])}</b><small>${n ? `<strong>${n}</strong> sur ` : ''}${L.length}</small></a>`; }).join('')}</section>`).join('')}<p class="src">Silhouettes tirées des photos des fiches. Quand la photo d’une espèce ne donnait rien de net, c’est la silhouette d’une proche parente.</p></div>`;
   const met = async z => { const D = z.dataset.k ? await sil(z.dataset.k) : {}; z.innerHTML = z.dataset.l.split(',').map(i => { const r = X.parId.get(+i), v = M.get(+i); return v ? `<img alt="" ${v.ph ? '' : 'crossorigin="anonymous" '}src="${v.ph ? lien(v.ph.photos[0]) : X.vignette(r, 'small') || ''}">` : ombre(D[i]); }).join(''); };
   const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); met(e.target); } }), { rootMargin: '300px' }); vue.querySelectorAll('.mini').forEach(z => io.observe(z));
 }
+// L'album attend les espèces qu'on peut vraiment croiser ici : notées au moins trois fois depuis 2010, ou aux lieux tenus secrets. Une rareté rencontrée y entre quand même.
+const aTrouver = (r, M) => r[6] >= 3 || !r[6] || M.has(r[0]);
 const ordre = (l, M) => [...l].sort((a, b) => M.has(b[0]) - M.has(a[0]) || b[6] - a[6]);
 async function page(livre, cle, M, X) {
-  const { vue, esc, nom, GRP, C, lien } = X, k = GRP.g.findIndex(x => x[1] === cle), L = ordre(C.e.filter(r => GRP.e[r[0]] === k), M), D = await sil(cle), titre = GRP.g[k][2], n = L.filter(r => M.has(r[0])).length;
+  const { vue, esc, nom, GRP, C, lien } = X, k = GRP.g.findIndex(x => x[1] === cle), L = ordre(C.e.filter(r => GRP.e[r[0]] === k && aTrouver(r, M)), M), D = await sil(cle), titre = GRP.g[k][2], n = L.filter(r => M.has(r[0])).length;
   let noms = !!await B.lis('reglages', 'album-noms'); const deja = new Set(await B.lis('reglages', 'album-vus') || []), neufs = [];
   vue.innerHTML = `<div class="w tete"><div class="fil"><a href="#/${livre}">${LIVRES[livre][0]}</a></div><h1>${esc(titre)}</h1><p>${n ? `${n} sur ${L.length}.` : `${L.length} à croiser.`}</p>${n === L.length ? '' : `<div class="puces"><button id="al-n" aria-pressed="${noms}">Montrer les noms</button></div>`}<div class="planche${noms ? ' noms' : ''}" id="al"></div><button class="btn l" id="al-p" style="margin:18px 0" hidden>En voir plus</button></div>`;
   const z = vue.querySelector('#al'), plus = vue.querySelector('#al-p'); let j = 0;

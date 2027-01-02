@@ -66,3 +66,6 @@ Cocher quand c'est en ligne et vérifié.
 
 ## Règle du 2 janvier, 09:28 : « vérifie tout »
 Quand l'utilisateur le demande, protocole complet sur toutes les espèces : chiffres (liste = fiche, ici, France, zones) ; mois (liste = graphique = carte du monde, 12 mois présents) ; photos (nombre, bonne espèce, cadrage, aucun animal mort, âge et sexe) ; sons (lisibles, pas de voix, pas d'oiseau par-dessus) ; infos (taille, poids, gestation, mode de vie, confusions, manques listés) ; rangement (catégories, comparaison INPN) ; pages et boutons. Puis contrôle à l'œil des cas douteux et des espèces les plus vues. Bilan : bon, corrigé, reste, non vérifiable. Outil : `outils/controle.py` (à construire).
+
+## Ordre revu le 2 janvier, 10:17
+Tout faire d'abord pour les **Pyrénées-Atlantiques** (toutes les modifications), il regarde et valide, **puis** la France, **puis** le monde. Comptes du monde en pause (`travail/compte/mondial.py`, reprend où il s'est arrêté).
