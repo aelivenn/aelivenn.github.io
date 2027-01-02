@@ -82,7 +82,13 @@ for r in C['e']+M['e']:
 d=collections.Counter(r[1] for r in C['e']+M['e'])
 for k,n in d.items():
     if n>1:err('espèce en double',k)
-# 7. Comparaison en direct
+# 7. L'outil photo connaît-il toutes les espèces d'ici ?
+import struct
+ok_=json.load(open('outils/ia-inconnues.json'));OT=set(G['ote'])
+for t in('fin','vite'):
+    b=open(f'ia/table-{t}.bin','rb').read();k=struct.unpack('<I',b[:4])[0];I_=set(struct.unpack(f'<{k}I',b[8:8+4*k]));m=[r for r in C['e'] if (r[6] or str(r[0]) in G['e']) and r[0] not in OT and r[0] not in I_]
+    for r in m:(avis if r[0] in ok_[t] else err)(f'espèce d’ici inconnue de l’outil photo ({t})',nom(r))
+# 8. Comparaison en direct
 if '--direct' in sys.argv:
     N=int(sys.argv[sys.argv.index('--direct')+1]);S2=json.load(open('/home/claude/travail/compte/sur.json'));random.seed()
     L=[r for r in C['e'] if r[5]>50 and S2.get(str(r[0])) and len(r)<14];ok=0

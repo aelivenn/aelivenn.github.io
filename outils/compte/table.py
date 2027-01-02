@@ -15,6 +15,8 @@ for i,r in N.items():
         if not v:non.append((r[1],r[5],[(c[1],c[2]) for c in S.get(i,[])[:2]]))
     T[i]=v
     if t=='HIGHERRANK' or v!=k:X[i]=v
+AU=json.load(open('autres.json'))
+for i,l in AU.items():X[i]=([T[i]] if T[i] else [])+l if T[i] or len(l)>1 else l[0]
 json.dump(T,open('sur.json','w'));json.dump(X,open(A+'cles-gbif.json','w'),separators=(',',':'))
 fr={str(r[0]) for r in C['e']};print(len(X),'inconnues',len(non),'dont France',sum(1 for i,v in T.items() if not v and i in fr));print([x for x in non if x[1]][:40])
 c=collections.defaultdict(list)
@@ -22,4 +24,4 @@ for i,v in T.items():
     if v:c[v].append(i)
 d=[[N[i][1] for i in l] for l in c.values() if len(l)>1];print('partagées',len(d),sum(any(i in fr for i in l) for l in c.values() if len(l)>1))
 json.dump({i:[N[j][1] for j in l if j!=i] for l in c.values() if len(l)>1 for i in l},open(A+'cles-reunies.json','w'),ensure_ascii=False,separators=(',',':'))
-print('France sans compte',[(N[i][1],N[i][5]) for i in fr if T[i] and str(T[i]) not in F][:60],sum(1 for i in fr if T[i] and str(T[i]) not in F))
+#print('France sans compte',[(N[i][1],N[i][5]) for i in fr if T[i] and str(T[i]) not in F][:60],sum(1 for i in fr if T[i] and str(T[i]) not in F))

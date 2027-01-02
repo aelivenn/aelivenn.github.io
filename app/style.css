@@ -266,3 +266,5 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #portee{grid-template-columns:1.3fr 1fr 1fr}#portee button{min-height:58px;line-height:1.2;padding:6px 4px;white-space:nowrap}input[type=search]:placeholder-shown::-webkit-search-cancel-button{display:none}
 .ligne.va svg{animation:tourne 2.6s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}:root[data-calme] .ligne.va svg{animation:none}@media(prefers-reduced-motion:reduce){.ligne.va svg{animation:none}}
 .tel{display:flex;align-items:center;gap:14px;padding:0 0 16px}.tel .barre2{flex:1;margin:0}
+.lgp{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:15px}.lgp span{display:inline-flex;align-items:center;gap:7px}.lgp i{width:14px;height:14px;border-radius:50%;background:#1f7a4a;border:2px solid #fff;box-shadow:0 0 0 1px #1f7a4a}.lgp i.f{width:18px;height:18px;background:#b3541e1f;border:2px dashed #b3541e;box-shadow:none}.lgp small{flex-basis:100%;color:var(--doux);font-size:15px}.galle{background:var(--lave);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.pobs .portee button{font-size:15px;padding:0 3px;white-space:nowrap}

@@ -144,6 +144,7 @@ export async function texte(titre) {
 // Une seule règle pour compter, partout dans l'appli : depuis 2010, lieu sans anomalie, espèce bien présente. Les listes (outils/controle.py) suivent la même.
 const JUSTES = () => ({ year: '2010,' + new Date().getFullYear(), hasGeospatialIssue: 'false', occurrenceStatus: 'PRESENT' });
 // La clé GBIF d'une espèce. Quand le nom y est ambigu ou inconnu, `donnees/cles-gbif.json` donne la bonne, trouvée par les observations d'iNaturalist elles-mêmes (0 : aucune). Jamais la clé d'une famille à la place.
+export const requete = o => { const q = new URLSearchParams(); for (const [k, v] of Object.entries(o)) for (const x of [v].flat()) q.append(k, x); return q; }; // une espèce peut avoir deux numéros dans GBIF
 let CLES; export async function cleGbif(id, latin, regne) {
   const s = (await (CLES ||= fetch('donnees/cles-gbif.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { CLES = null; return {}; })))[id]; if (s !== undefined) return s;
   const m = await json(GBIF + 'species/match?' + new URLSearchParams({ name: latin, ...(regne ? { kingdom: regne } : {}) }));
@@ -151,13 +152,13 @@ let CLES; export async function cleGbif(id, latin, regne) {
 }
 export async function gbif(latin, regne, id) {
   const k = await cleGbif(id, latin, regne); if (!k) return null;
-  const mois = async q => { const d = await json(GBIF + 'occurrence/search?' + new URLSearchParams({ taxonKey: k, limit: 0, facet: 'month', facetLimit: 12, ...JUSTES(), ...q })); const t = Array(12).fill(0); for (const c of d?.facets?.[0]?.counts || []) t[c.name - 1] = c.count; return { n: d?.count || 0, m: t }; };
-  const [statut, fr, monde] = await Promise.all([json(GBIF + `species/${k}/iucnRedListCategory`).catch(() => null), mois({ country: 'FR' }), mois({})]);
+  const mois = async q => { const d = await json(GBIF + 'occurrence/search?' + requete({ taxonKey: k, limit: 0, facet: 'month', facetLimit: 12, ...JUSTES(), ...q })); const t = Array(12).fill(0); for (const c of d?.facets?.[0]?.counts || []) t[c.name - 1] = c.count; return { n: d?.count || 0, m: t }; };
+  const [statut, fr, monde] = await Promise.all([json(GBIF + `species/${[k].flat()[0]}/iucnRedListCategory`).catch(() => null), mois({ country: 'FR' }), mois({})]);
   return { k, uicn: statut?.code || null, uicnId: statut?.iucnTaxonID || null, fr, monde };
 }
 // Les douze mois en carrés d'environ 1,4 degré : [[lon, lat, nombre]…] par mois. On regarde d'abord quels grands carreaux ont des données.
 export async function douze(k, suivi) {
-  const q = { taxonKey: k, srs: 'EPSG:4326', bin: 'square', squareSize: 64, hasCoordinate: true, ...JUSTES() }, lit = async (z, x, y, m, f) => { for (let e = 0; ; e++) try { const r = await fetch(`https://api.gbif.org/v2/map/occurrence/adhoc/${z}/${x}/${y}.mvt?` + new URLSearchParams({ ...q, ...(m ? { month: m } : {}) })); if (r.status === 204 || r.status === 404 || r.status === 400 && /layer/.test(await r.text())) return; /* GBIF répond 400 « missing layer » pour un carreau vide */ if (!r.ok) throw new Error('GBIF ' + r.status); return lireTuile(new Uint8Array(await r.arrayBuffer()), f); } catch (x) { if (e > 2) throw x; await dors(1500 * (e + 1)); } };
+  const q = { taxonKey: k, srs: 'EPSG:4326', bin: 'square', squareSize: 64, hasCoordinate: true, ...JUSTES() }, lit = async (z, x, y, m, f) => { for (let e = 0; ; e++) try { const r = await fetch(`https://api.gbif.org/v2/map/occurrence/adhoc/${z}/${x}/${y}.mvt?` + requete({ ...q, ...(m ? { month: m } : {}) })); if (r.status === 204 || r.status === 404 || r.status === 400 && /layer/.test(await r.text())) return; /* GBIF répond 400 « missing layer » pour un carreau vide */ if (!r.ok) throw new Error('GBIF ' + r.status); return lireTuile(new Uint8Array(await r.arrayBuffer()), f); } catch (x) { if (e > 2) throw x; await dors(1500 * (e + 1)); } };
   const T = new Set(); await Promise.all([0, 1].map(x => lit(0, x, 0, 0, (a, b, n) => T.add([Math.min(3, Math.max(0, Math.floor((x + a / 4096) * 2))), Math.min(1, Math.max(0, Math.floor(b / 2048)))].join()))));
   const M = Array.from({ length: 12 }, () => []), J = [...T].flatMap(t => M.map((_, i) => [...t.split(',').map(Number), i])); let fait = 0; const un = async () => { for (let j; j = J.shift();) { const [x, y, i] = j; await lit(1, x, y, i + 1, (a, b, n) => { if (a >= 0 && a < 4096 && b >= 0 && b < 4096) M[i].push([+(-180 + (x + a / 4096) * 90).toFixed(1), +(90 - (y + b / 4096) * 90).toFixed(1), n]); }); suivi?.(++fait, T.size * 12); } };
   await Promise.all(Array.from({ length: 6 }, un)); return M;
@@ -166,7 +167,7 @@ export async function douze(k, suivi) {
 export async function grille(k, mois) {
   const cases = {};
   await Promise.all([0, 1].map(async x => {
-    const r = await fetch(`https://api.gbif.org/v2/map/occurrence/adhoc/0/${x}/0.mvt?` + new URLSearchParams({ taxonKey: k, ...(mois ? { month: mois } : {}), srs: 'EPSG:4326', bin: 'square', squareSize: 64, hasCoordinate: true, hasGeospatialIssue: false, occurrenceStatus: 'PRESENT' }));
+    const r = await fetch(`https://api.gbif.org/v2/map/occurrence/adhoc/0/${x}/0.mvt?` + requete({ taxonKey: k, ...(mois ? { month: mois } : {}), srs: 'EPSG:4326', bin: 'square', squareSize: 64, hasCoordinate: true, hasGeospatialIssue: false, occurrenceStatus: 'PRESENT' }));
     if (!r.ok || r.status === 204) return; lireTuile(new Uint8Array(await r.arrayBuffer()), (cx, cy, n) => { const i = Math.floor(cx / 64) + x * 64, j = Math.floor(cy / 64); if (i >= 0 && i < 128 && j >= 0 && j < 64) cases[j * 128 + i] = (cases[j * 128 + i] || 0) + n; });
   }));
   return cases;

@@ -29,3 +29,9 @@ export const plausibles = (l, f, { parId, ote, enFrance, latin }) => l.filter(p 
   if (p.i === f.i || ote.has(p.i)) return false; const r = parId.get(p.i); if (!r || enFrance && r[12] === 1) return false;
   const a = f.lignee.filter(x => x.r === 'family' || x.r === 'order' && (f.g !== 'Mammalia' || ORDRES.includes(x.l))).map(x => x.i); return f.g === 'Aves' || r[4].some(x => a.includes(x));
 });
+// Les galles : ce qu'on photographie est une boule faite par la plante, pas l'animal. On le dit tout de suite.
+const GALLE = { Cynipidae: 'Une toute petite guêpe y a pondu ses œufs.', Cecidomyiidae: 'Une mouche minuscule y a pondu ses œufs.', Eriophyidae: 'Un acarien trop petit pour être vu à l’œil nu l’a provoquée.', Aphididae: 'Un puceron l’a provoquée.', Tenthredinidae: 'Une petite guêpe sans dard, une tenthrède, y a pondu.', Tephritidae: 'Une petite mouche y a pondu ses œufs.', Triozidae: 'Un psylle, cousin du puceron, l’a provoquée.' };
+export function galle(f) {
+  const fam = f.lignee.find(a => GALLE[a.l])?.l; if (!fam) return ''; const dit = /galle/i.test([f.f, f.texte?.intro, ...Object.values(f.texte?.p || {})].join(' ')); if (fam !== 'Cynipidae' && !dit) return '';
+  return `<p class="galle"><b>Le bouton sur la plante n’est pas l’animal : c’est une galle.</b> ${GALLE[fam]} La plante grossit autour, et les petits grandissent dedans, à l’abri et nourris.</p>`;
+}

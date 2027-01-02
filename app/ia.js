@@ -6,7 +6,7 @@ ort.env.wasm.wasmPaths = new URL('../moteur-ia/', import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)) : 1;
 let S = null, quel = null, T = {};
 async function prepare(n, t = n) {
-  if (!T[t]) { let b; if (t === n) { const r = await fetch(new URL(`../ia/table-${n}.bin?v=2`, import.meta.url)); if (!r.ok) throw new Error('table ' + r.status); b = await r.arrayBuffer(); } else b = await assemble(t); const [k, d] = new Uint32Array(b, 0, 2); T[t] = { k, d, ids: new Uint32Array(b, 8, k), e: new Float32Array(b, 8 + 4 * k, k), q: new Int8Array(b, 8 + 8 * k) }; }
+  if (!T[t]) { let b; if (t === n) { const r = await fetch(new URL(`../ia/table-${n}.bin?v=3`, import.meta.url)); if (!r.ok) throw new Error('table ' + r.status); b = await r.arrayBuffer(); } else b = await assemble(t); const [k, d] = new Uint32Array(b, 0, 2); T[t] = { k, d, ids: new Uint32Array(b, 8, k), e: new Float32Array(b, 8 + 4 * k, k), q: new Int8Array(b, 8 + 8 * k) }; }
   if (quel !== n) { await S?.release?.(); S = null; quel = null; S = await ort.InferenceSession.create(await assemble(n), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); quel = n; }
 }
 async function empreinte(px) {
