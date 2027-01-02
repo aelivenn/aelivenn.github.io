@@ -63,7 +63,7 @@ for i,l in S.items():
         v=VX.get(str(x['i']))
         if not v:avis('son pas encore écouté',x['i']);continue
         if isinstance(v[2],str):avis('son illisible',(i,x['i'],v[2]))
-        elif v[2]>=.5 and not x.get('voix'):err('voix humaine dans un son',(nom((CL.get(int(i)) or MO[int(i)])),x['i'],v[2]))
+        elif v[2]>=.1:err('voix humaine dans un son',(nom((CL.get(int(i)) or MO[int(i)])),x['i'],v[2]))
 # 5. Informations
 for r in C['e']+M['e']:
     if not vert(r) or r[0] not in ICI:continue

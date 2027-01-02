@@ -1,0 +1,247 @@
+{
+"s": {
+"ins": [
+"INPN, portrait de la Sérotine commune",
+"https://inpn.mnhn.fr/espece/cd_nom/60362"
+],
+"inv": [
+"INPN, portrait du Vison d'Amérique",
+"https://inpn.mnhn.fr/espece/cd_nom/60746"
+],
+"inc": [
+"INPN, fiche de la Cistude d'Europe",
+"https://inpn.mnhn.fr/docs-web/docs/download/440562"
+],
+"rns": [
+"Réserves naturelles de Strasbourg, Couleuvre helvétique",
+"https://reserves-naturelles.strasbourg.eu/en/foret-de-la-robertsau/discover/barred-grass-snake/"
+],
+"kwt": [
+"Kent Wildlife Trust, Natrix helvetica",
+"https://kentwildlifetrust.org.uk/wildlife-explorer/reptiles/grass-snake"
+],
+"frh": [
+"Faune-Rhône, détermination de Bufo spinosus",
+"https://cdnfiles2.biolovision.net/www.faune-rhone.org/pdffiles/news/Determination_Bufo_spinosus-9033.pdf"
+],
+"cat": [
+"Història Natural dels Països Catalans, Microtus pyrenaicus",
+"https://www.enciclopedia.cat/historia-natural-dels-paisos-catalans/talpo-pirinenc"
+]
+},
+"e": {
+"Bufo spinosus": [
+[
+"Longueur",
+"grandes femelles : plus de 10 cm",
+"frh"
+]
+],
+"Natrix helvetica": [
+[
+"Longueur",
+"mâle jusqu'à 65 cm, femelle jusqu'à 1,40 m",
+"rns"
+],
+[
+"Poids",
+"240 g",
+"kwt"
+],
+[
+"Œufs par ponte",
+"2 à 30",
+"rns"
+]
+],
+"Cnephaeus serotinus": [
+[
+"Longueur",
+"6,3 à 9 cm, 31 à 38 cm ailes ouvertes",
+"ins"
+],
+[
+"Poids",
+"18 à 35 g",
+"ins"
+],
+[
+"Longévité maximale connue",
+"24 ans",
+"ins"
+]
+],
+"Neogale vison": [
+[
+"Longueur",
+"mâle 32 à 47 cm, femelle 32 à 37 cm, sans la queue",
+"inv"
+],
+[
+"Poids du mâle",
+"0,8 à 1,8 kg",
+"inv"
+],
+[
+"Poids de la femelle",
+"0,45 à 1 kg",
+"inv"
+],
+[
+"Gestation",
+"36 à 76 jours",
+"inv"
+],
+[
+"Petits par portée",
+"1 à 12",
+"inv"
+]
+],
+"Emys orbicularis": [
+[
+"Longueur",
+"carapace de 10 à 20 cm",
+"inc"
+],
+[
+"Poids",
+"400 à 800 g",
+"inc"
+],
+[
+"Œufs par ponte",
+"3 à 13",
+"inc"
+]
+],
+"Microtus pyrenaicus": [
+[
+"Longueur",
+"9,4 à 10,5 cm sans la queue",
+"cat"
+],
+[
+"Poids",
+"18 à 24 g",
+"cat"
+]
+],
+"Rupicapra pyrenaica": [
+[
+"Longueur",
+"1 m, 70 cm au garrot",
+"wk"
+],
+[
+"Poids du mâle",
+"25 à 40 kg",
+"wk"
+],
+[
+"Poids de la femelle",
+"22 à 30 kg",
+"wk"
+],
+[
+"Gestation",
+"23 semaines",
+"wk"
+],
+[
+"Longévité maximale connue",
+"22 ans",
+"wk"
+]
+],
+"Marmota marmota": [
+[
+"Longueur",
+"70 cm, dont 20 cm de queue",
+"wk"
+]
+],
+"Zamenis longissimus": [
+[
+"Longueur",
+"1,10 à 1,60 m, rarement 2 m",
+"wk"
+]
+],
+"Natrix maura": [
+[
+"Longueur",
+"mâle moins de 70 cm, femelle plus grande",
+"wk"
+],
+[
+"Œufs par ponte",
+"3 à 16",
+"wk"
+]
+],
+"Mus musculus": [
+[
+"Longueur",
+"7 à 10 cm sans la queue",
+"wk"
+]
+],
+"Rana pyrenaica": [
+[
+"Longueur",
+"mâle jusqu'à 4,6 cm, femelle jusqu'à 5,1 cm",
+"wk"
+]
+],
+"Myotis alcathoe": [
+[
+"Longueur",
+"3,9 à 4,4 cm",
+"wk"
+]
+],
+"Leiothrix lutea": [
+[
+"Longueur",
+"15 cm",
+"wk"
+]
+],
+"Grampus griseus": [
+[
+"Longueur",
+"2,60 à 3,50 m",
+"wk"
+]
+],
+"Zamenis scalaris": [
+[
+"Longueur",
+"1,20 m, au plus 1,60 m",
+"wk"
+]
+],
+"Capreolus capreolus": [
+[
+"Longueur",
+"90 cm à 1,20 m, 57 à 72 cm au garrot",
+"wk"
+]
+],
+"Barbastella barbastellus": [
+[
+"Longueur",
+"4 à 6 cm, 20 à 29 cm ailes ouvertes",
+"wk"
+]
+],
+"Castor fiber": [
+[
+"Longueur",
+"1,35 m au plus, dont 30 cm de queue",
+"wk"
+]
+]
+}
+}

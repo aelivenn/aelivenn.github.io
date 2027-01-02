@@ -80,6 +80,7 @@ export async function photos(id, groupe, { complet = true, premiers = [] } = {})
   const vus = new Set(premiers.map(p => p.i)), gens = {}, out = [...premiers];
   const garde = (o, genre, max, n) => {
     if (n.v >= max || refusee(o) || discutee(o, id) || vus.has('o' + o.id)) return;
+    if (/^(larve|nymphe|œuf)$/.test(genre) && (o.photos || []).length > 1) return; // une série montre souvent aussi l'adulte qui vient d'éclore : l'étiquette ne vaut que pour une photo seule
     const libre = (o.photos || []).filter(p => p.license_code && LIBRES.split(',').includes(p.license_code) && !(p.flags || []).length)[0];
     if (!libre) return;
     const p = photo(o, libre, genre); if (!p || vus.has(p.i) || (gens[p.q] || 0) >= 3) return;

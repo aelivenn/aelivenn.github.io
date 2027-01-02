@@ -1,15 +1,22 @@
 """Chiffres et modes de vie, tirés de bases publiées. Chaque valeur garde le code de sa source.
 Bases lues dans la collection traitdata (RS-eco), noms d'origine conservés."""
-import sys,json; sys.path.insert(0,'outils'); sys.setrecursionlimit(10**6)
+import sys,json,re; sys.path.insert(0,'outils'); sys.setrecursionlimit(10**6)
 from rda import ouvrir
 C='/home/claude/travail/cat/'; T='/home/claude/travail/td/data/'
 noms={t['l'] for n in('france','pyrenees-atlantiques') for t in json.load(open(C+n+'.json')).values()}|{x.strip() for x in open('outils/echantillon.txt')}
+# Noms récents : les bases publiées gardent souvent l'ancien (Troglodytes troglodytes pour Nannus troglodytes). Jamais un nom qui est celui d'une autre espèce de l'appli.
+_C=json.load(open('donnees/catalogue.json'));_N=json.load(open('donnees/noms.json'));_K=json.load(open('/home/claude/travail/compte/cles.json'));_T={r[1] for r in _C['e']};noms|=_T;ALIAS={}
+for r in _C['e']:
+    for o in [*_N.get(str(r[0]),'').split('|'),(_K.get(str(r[0])) or [0,0,''])[2] or '']:
+        if len(o.split())==2 and o[:1].isupper() and o.split()[1].islower() and o not in _T:ALIAS.setdefault(o,r[1])
 def base(f):
-    d=next(iter(ouvrir(T+f+'.rda').values())); S=d['scientificNameStd']; G=d.get('Genus');E=d.get('Species'); o={}
+    d=next(iter(ouvrir(T+f+'.rda').values())); S=d['scientificNameStd']; A2={};G=d.get('Genus');E=d.get('Species'); o={}
     for i in range(len(S)):
         for n in {S[i],(f"{G[i]} {E[i]}" if G and E else None)}:
             if n in noms and n not in o: o[n]={c:d[c][i] for c in d}
-    print(f,len(o)); return o
+            elif n in ALIAS: A2.setdefault(ALIAS[n],{c:d[c][i] for c in d})
+    for n,x in A2.items(): o.setdefault(n,x)
+    print(f,len(o),'dont anciens noms',len(A2)); return o
 SRC={'eub':['Storchová et Hořák, 2018, traits de vie des oiseaux d’Europe','https://doi.org/10.1111/geb.12709'],
 'elt':['EltonTraits 1.0, Wilman et al., 2014','https://doi.org/10.1890/13-1917.1'],'pan':['PanTHERIA, Jones et al., 2009','https://doi.org/10.1890/08-1494.1'],
 'age':['AnAge, base de longévité animale','https://genomics.senescence.info/species/'],'amn':['Amniote, Myhrvold et al., 2015','https://doi.org/10.1890/15-0846R.1'],
@@ -69,7 +76,7 @@ for n in sorted(noms):
         if g('GestationLen_d'): a('Gestation',jours(g('GestationLen_d')),'pan')
         if g('LitterSize'): a('Petits par portée, en moyenne',nb(g('LitterSize')),'pan')
         if g('WeaningAge_d'): a('Sevrage',jours(g('WeaningAge_d')),'pan')
-        if g('HomeRange_km2'): a('Domaine vital',nb(g('HomeRange_km2'),2)+' km²','pan')
+        if g('HomeRange_km2'): a('Domaine vital',(lambda k:nb(k,1)+' km²' if k>=1 else nb(k*100,1)+' ha' if k*100>=.1 else nb(k*1e6)+' m²')(float(g('HomeRange_km2'))),'pan')
     x=age.get(n)
     if x and x.get('Maximum.longevity..yrs.') and not any('Longévité' in y[0] for y in v): a('Longévité maximale connue',ans(x['Maximum.longevity..yrs.'])+(' (en captivité)' if x.get('Specimen.origin')=='captivity' else ''),'age')
     m=amn.get(n)
@@ -105,6 +112,10 @@ for n in sorted(noms):
     m=poi.get(n)
     if m and m.get('MBl'): a('Longueur maximale',cm(m['MBl']),'poi')
     if v or reg or tag: R[n]=dict(v=v,**({'r':reg} if reg else {}),**({'t':sorted(tag)} if tag else {}))
+# Ce que les grandes bases n'ont pas : lu à la main sur des pages citées (outils/mesures-plus.json). Une valeur choisie remplace celle de la base.
+_P=json.load(open('outils/mesures-plus.json'));SRC.update(_P['s'])
+for n,l in _P['e'].items():
+    x=R.setdefault(n,{'v':[]});k={re.split('[ ,]',y[0])[0] for y in l};x['v']=l+[y for y in x['v'] if re.split('[ ,]',y[0])[0] not in k]
 json.dump({'s':SRC,'e':R},open('donnees/mesures.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(R)); 
 for n in('Strix aluco','Erinaceus europaeus','Salamandra salamandra','Lacerta bilineata','Vipera aspis','Gypaetus barbatus','Tursiops truncatus'): print(n,R.get(n))
