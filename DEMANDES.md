@@ -1,3 +1,7 @@
+# Décisions du 2 janvier, 9 h 25
+
+Le furet reste (changer sa photo). Pas d'améliorateur de photo. Le code reste public. Logo 2 (chouette, sapin, renard), resserré. Tout le reste est validé. Chaque mise en ligne passe d'abord par `outils/controle.py` ; dire ce qui a été vérifié et ce qui ne l'a pas été.
+
 # Demandes du 2 janvier 2027 (grand message), dans l'ordre de travail
 
 Cocher quand c'est en ligne et vérifié.
@@ -9,7 +13,7 @@ Cocher quand c'est en ligne et vérifié.
 - [ ] Fiches du monde : mêmes blocs que celles de France, carte des 12 mois
 - [ ] Étiquettes de photos : l'âge avant le sexe (hulotte jeune notée « mâle »)
 - [ ] Sons : chercher les voix humaines partout ; salamandre tachetée retirée
-- [ ] Galéopithèques hors des baleines ; furet (domestique ?) ; photo du cèdre de l'Himalaya
+- [ ] Galéopithèques hors des baleines ; furet : photo à changer ; photo du cèdre de l'Himalaya
 - [ ] Modèle commun de portrait (taille, poids, gestation, confusions) ; sevrage en mode scientifique ; plus de doublon de caractéristiques
 - [ ] Espèce absente de France : le dire clairement, avec son aire
 - [ ] Photos de catégories fixes ; rivières, lacs, étangs, océans dans la vie aquatique ; galles expliquées
@@ -41,7 +45,7 @@ Cocher quand c'est en ligne et vérifié.
 ## 5. Écran principal
 - [ ] Zone choisie, trois espèces par date récente ; symbole de journal ; crédits du carrousel en français
 - [ ] Site d'observation : ville, rayon, catégorie, points exacts
-- [ ] Amélioration douce de photo, original gardé ; météo du jour heure par heure ; envoyer sa position ; webcams (liens) ; « Qui croiser »
+- [ ] météo du jour heure par heure ; envoyer sa position ; webcams (liens) ; « Qui croiser »
 
 ## 6. Espèces et Explorer
 - [ ] Mammifères, oiseaux, reptiles, amphibiens de tout le territoire, puis le reste, puis le monde
@@ -59,3 +63,6 @@ Cocher quand c'est en ligne et vérifié.
 - [ ] Envoi vers l'INPN ou GBIF, enquêtes avec preuves, mail journalier, pages pratiques d'associations, articles
 
 ## 10. Version jeunes
+
+## Règle du 2 janvier, 09:28 : « vérifie tout »
+Quand l'utilisateur le demande, protocole complet sur toutes les espèces : chiffres (liste = fiche, ici, France, zones) ; mois (liste = graphique = carte du monde, 12 mois présents) ; photos (nombre, bonne espèce, cadrage, aucun animal mort, âge et sexe) ; sons (lisibles, pas de voix, pas d'oiseau par-dessus) ; infos (taille, poids, gestation, mode de vie, confusions, manques listés) ; rangement (catégories, comparaison INPN) ; pages et boutons. Puis contrôle à l'œil des cas douteux et des espèces les plus vues. Bilan : bon, corrigé, reste, non vérifiable. Outil : `outils/controle.py` (à construire).

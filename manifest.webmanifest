@@ -1,3 +1,3 @@
 {"id":"/","name":"Aëlivenn","short_name":"Aëlivenn","description":"Carnet d'explorateur pour reconnaître, comprendre et protéger le vivant.","lang":"fr","start_url":"/","scope":"/","display":"standalone","orientation":"portrait","background_color":"#17352b","theme_color":"#17352b","categories":["education","lifestyle"],
-"icons":[{"src":"app/crayon-192.png","sizes":"192x192","type":"image/png"},{"src":"app/crayon-512.png","sizes":"512x512","type":"image/png"},{"src":"app/crayon-masque.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"icons":[{"src":"app/logo-192.png","sizes":"192x192","type":"image/png"},{"src":"app/logo-512.png","sizes":"512x512","type":"image/png"},{"src":"app/logo-masque.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
 "shortcuts":[{"name":"Explorer","url":"/#/explorer"},{"name":"Mon carnet","url":"/#/carnet"}]}

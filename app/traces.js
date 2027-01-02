@@ -36,7 +36,7 @@ const taille = (r, c) => c === 'empreinte' && TAILLE[r[1]] ? `${cm(TAILLE[r[1]][
 const carte = (X, [r, l], c) => `<a href="#/traces/${c}.${r[0]}"><img loading="lazy" crossorigin="anonymous" src="${url(l[0], 'medium')}" alt="${CAT[c][0]} : ${X.esc(X.nom(r))}"><b>${X.esc(X.nom(r))}</b><small>${taille(r, c) || (l.length > 1 ? l.length + ' photos' : '')}</small></a>`;
 // Les plus belles photos en couverture de chaque rubrique, quand l'espèce est dans la zone choisie.
 const BELLES = {empreinte: [724470107, 73580850, 468821369], oeuf: [597147760, 718472809, 662041423], repas: [725194468, 757082763, 627642845], nid: [699425092, 123587601, 208407994], mue: [712727979, 296497192, 741513038], terrier: [768542788, 704579675, 599765497], plume: [142278542, 689551928, 582820236]}, une = (c, l) => { const v = new Map(l.flatMap(x => x[1].map(p => [p[1], p]))), b = (BELLES[c] || []).map(i => v.get(i)).filter(Boolean); return [...b, ...l.map(x => x[1][0]).filter(p => !b.includes(p))].slice(0, 3); };
-const chips = (l, on, k) => `<div class="puces" data-k="${k}">${l.map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`, ICI = [[0, 'Ici'], [1, 'France'], [2, 'Monde']];
+const chips = (l, on, k) => `<div class="puces" data-k="${k}">${l.map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`, ICI = [[0, 'Pyrénées-Atlantiques'], [1, 'France'], [2, 'Monde']];
 const mm = async () => await B.lis('reglages', 'mm') || 5.76; // pixels par millimètre : réglé avec une pièce, sinon une valeur courante de téléphone
 export async function pageTraces(b, X) {
   const { vue, esc, nom } = X, [c, i] = (b || '').split('.'); await lis(); ou ??= await B.lis('reglages', 'traces-ou') ?? 1;
@@ -89,7 +89,7 @@ export async function traces(z, X, o) {
   }; await rend();
 }
 // Mesuré le 1er janvier 2027 sur nos propres photos d'indices : bonne espèce en premier, puis dans les trois premières.
-const JUSTE = { plume: [67, 83, 1], nid: [50, 67, 1], crotte: [53, 78, 1], terrier: [44, 66], abri: [31, 57], cocon: [31, 55], toile: [46, 67], mine: [55, 76], oeuf: [29, 40], mue: [35, 61], galle: [52, 69] };
+const JUSTE = { plume: [67, 83, 1], nid: [80, 90, 1], crotte: [53, 78, 1], terrier: [44, 66], abri: [31, 57], cocon: [31, 55], toile: [46, 67], mine: [55, 76], oeuf: [29, 40], mue: [35, 61], galle: [52, 69] };
 const TL = [['Moins de 3 cm', 0, 3], ['3 à 6 cm', 3, 6], ['Plus de 6 cm', 6, 99]];
 async function aMain(z, X, c0) {
   z.innerHTML = `<h2>C’est plutôt</h2><div class="sous">${Object.entries(CAT).map(([c, [t]]) => `<button class="btn" data-c="${c}" aria-pressed="false">${t}</button>`).join('')}</div><div id="tr-q"></div><div id="tr-l"></div>`;
